@@ -7,3 +7,24 @@ JJXCAPITAL_SYNC_ENDPOINT = "https://app-1-nu-five.vercel.app/api/integrations/bi
 
 [triggers]
 crons = ["* * * * *"]
+
+# Required by `wrangler preview`, which Workers Builds runs for non-production
+# branches. Only preview versions use this block; `wrangler deploy` on main
+# keeps the production settings above.
+[previews.observability]
+enabled = true
+head_sampling_rate = 1
+
+[previews.observability.issues]
+enabled = true
+
+[previews.observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[previews.observability.traces]
+enabled = true
+head_sampling_rate = 1
+persist = true
