@@ -36,8 +36,17 @@ const countFromProfile = getProfileExportCount;
 
 // Fixed 15 USDT orders: "fixed_15_sender_v1" is bound to the wallet declared
 // before paying; "fixed_15_v1" is the older unbound variant.
-const isFixedAmountMode = (mode) => mode === "fixed_15_sender_v1" || mode === "fixed_15_v1";
+const EXCHANGE_AMOUNT_MODE = "fixed_15_exchange_v1";
+const isFixedAmountMode = (mode) =>
+  mode === "fixed_15_sender_v1" || mode === "fixed_15_v1" || mode === EXCHANGE_AMOUNT_MODE;
 const BEP20_ADDRESS_PATTERN = /^0x[a-fA-F0-9]{40}$/;
+// Binance Pay needs Merchant credentials in Vercel; the option stays hidden until they are set.
+const BINANCE_PAY_ENABLED = process.env.REACT_APP_BINANCE_PAY_ENABLED === "true";
+const PAYMENT_METHODS = [
+  { id: "wallet", label: "Mi wallet" },
+  { id: "exchange", label: "Desde un exchange" },
+  ...(BINANCE_PAY_ENABLED ? [{ id: "binance_pay", label: "Binance Pay" }] : []),
+];
 
 const formatDate = (timestamp, authDate) => {
   try {
@@ -72,6 +81,7 @@ export default function Profile() {
   const [blockchainInvoice, setBlockchainInvoice] = useState(null);
   const [blockchainTxHash, setBlockchainTxHash] = useState("");
   const [blockchainSenderAddress, setBlockchainSenderAddress] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("wallet");
   const [historyTxHashes, setHistoryTxHashes] = useState({});
   const [historyPaymentErrors, setHistoryPaymentErrors] = useState({});
   const [historyPaymentMessages, setHistoryPaymentMessages] = useState({});
@@ -138,9 +148,38 @@ export default function Profile() {
     }
   };
 
+  const selectPaymentMethod = (method) => {
+    if (method === paymentMethod) return;
+    setPaymentMethod(method);
+    setBlockchainInvoice(null);
+    setBlockchainTxHash("");
+    setPaymentError("");
+    setPaymentMessage("");
+  };
+
+  const createBinancePayOrder = async () => {
+    setPaymentActionLoading(true);
+    setPaymentAction("binance_pay");
+    setPaymentError("");
+    setPaymentMessage("");
+    try {
+      const data = await callPaymentApi("/api/payments/binance/create-order", {});
+      if (!/^https:\/\//.test(String(data.checkoutUrl || ""))) {
+        throw new Error("Binance Pay no devolvió un enlace de pago válido.");
+      }
+      setPaymentMessage("Te llevamos a Binance Pay. Cuando completes el pago, Pro se activará automáticamente.");
+      window.location.assign(data.checkoutUrl);
+    } catch (error) {
+      setPaymentError(error.message || "No se pudo crear la orden de Binance Pay.");
+      setPaymentActionLoading(false);
+      setPaymentAction("");
+    }
+  };
+
   const createBlockchainInvoice = async () => {
+    const fromExchange = paymentMethod === "exchange";
     const senderAddress = blockchainSenderAddress.trim();
-    if (!BEP20_ADDRESS_PATTERN.test(senderAddress)) {
+    if (!fromExchange && !BEP20_ADDRESS_PATTERN.test(senderAddress)) {
       setPaymentMessage("");
       setPaymentError("Introduce la dirección BEP20 de tu propia wallet desde la que enviarás el pago (0x seguido de 40 caracteres).");
       return;
@@ -150,7 +189,10 @@ export default function Profile() {
     setPaymentError("");
     setPaymentMessage("");
     try {
-      const data = await callPaymentApi("/api/payments/blockchain/create-invoice", { senderAddress });
+      const data = await callPaymentApi(
+        "/api/payments/blockchain/create-invoice",
+        fromExchange ? { mode: "exchange" } : { senderAddress }
+      );
       setBlockchainInvoice(data);
       setBlockchainTxHash("");
       setPaymentMessage(data.instructions || "Orden creada. Envía exactamente 15 USDT por BNB Smart Chain (BEP20) desde la wallet indicada, espera las confirmaciones e introduce el TxID.");
@@ -617,7 +659,7 @@ export default function Profile() {
           <div className="profile-payment-heading">
             <div>
               <h3>Pagos y comprobantes</h3>
-              <p>Paga JJXCAPITAL Pro mediante USDT en BNB Smart Chain (BEP20), con verificación automática.</p>
+              <p>Paga JJXCAPITAL Pro con USDT en BNB Smart Chain (BEP20) desde tu wallet o tu exchange{BINANCE_PAY_ENABLED ? ", o con Binance Pay" : ""}, con verificación automática.</p>
             </div>
           </div>
           <div className="profile-payment-grid">
@@ -640,6 +682,38 @@ export default function Profile() {
                 ) : (
                   <>
                 <div className="mt-5 space-y-3">
+                  <div role="radiogroup" aria-label="Cómo quieres pagar" className={"grid gap-2 " + (PAYMENT_METHODS.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+                    {PAYMENT_METHODS.map((method) => (
+                      <button
+                        key={method.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={paymentMethod === method.id}
+                        onClick={() => selectPaymentMethod(method.id)}
+                        disabled={paymentActionLoading}
+                        className={"rounded-xl border px-2 py-2.5 text-xs font-semibold transition-colors " + (paymentMethod === method.id
+                          ? "border-violet-400/60 bg-violet-400/10 text-white"
+                          : "border-white/10 bg-white/[0.02] text-slate-400 hover:text-slate-200")}
+                      >
+                        {method.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {paymentMethod === "binance_pay" ? (
+                  <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                    <p className="text-sm font-semibold text-white">Binance Pay</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-400">Paga 15 USDT desde tu cuenta de Binance con la app o escaneando un QR. No necesitas copiar direcciones ni TxID: Pro se activa en cuanto Binance confirma el pago.</p>
+                    <button
+                      type="button"
+                      onClick={createBinancePayOrder}
+                      disabled={paymentActionLoading}
+                      className="jjx-button-primary mt-4 w-full justify-center"
+                    >
+                      {paymentAction === "binance_pay" ? "Abriendo Binance Pay…" : "Pagar 15 USDT con Binance Pay"}
+                    </button>
+                  </div>
+                  ) : (
                   <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div>
@@ -663,7 +737,13 @@ export default function Profile() {
                       <p className="mt-2 break-all font-mono text-[10px] leading-5 text-slate-400">Contrato configurado: {blockchainInvoice?.tokenContract || "0x55d398326f99059fF775485246999027B3197955"}</p>
                     </div>
                     <p className="mt-3 text-xs leading-5 text-amber-100/90">Envía solo USDT por BNB Smart Chain (BEP20). No uses ERC20, TRC20 ni otra red. La red y el token deben coincidir exactamente para verificar el pago.</p>
-                    {!blockchainInvoice && (
+                    {!blockchainInvoice && paymentMethod === "exchange" && (
+                      <div className="mt-4 rounded-lg border border-white/[0.07] bg-black/10 p-3 text-[11px] leading-5 text-slate-400">
+                        <p>Retira los USDT desde Binance, Bybit, OKX u otro exchange eligiendo la red <strong className="text-slate-200">BNB Smart Chain (BEP20)</strong>.</p>
+                        <p className="mt-2"><strong className="text-amber-100">Deben llegar 15 USDT exactos.</strong> Si tu exchange descuenta la comisión del importe retirado, súmala para que lleguen 15,00 USDT.</p>
+                      </div>
+                    )}
+                    {!blockchainInvoice && paymentMethod === "wallet" && (
                       <div className="mt-4 space-y-2">
                         <label htmlFor="blockchain-sender-address" className="block text-xs font-semibold text-slate-300">Tu wallet de origen (BEP20)</label>
                         <input
@@ -678,7 +758,7 @@ export default function Profile() {
                           onChange={(event) => setBlockchainSenderAddress(event.target.value.trim())}
                           className="w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 py-3 font-mono text-xs text-white placeholder:text-slate-600 focus:border-violet-400 focus:outline-none"
                         />
-                        <p className="text-[11px] leading-5 text-slate-400">Indica la dirección de la wallet propia (MetaMask, Trust Wallet, SafePal…) desde la que enviarás los 15 USDT. Solo se aceptará una transferencia enviada desde esa dirección. <strong className="text-amber-100">No pagues con un retiro desde un exchange</strong> (Binance, Bybit, OKX…): esos retiros salen de wallets del exchange y no podrán verificarse.</p>
+                        <p className="text-[11px] leading-5 text-slate-400">Indica la dirección de la wallet propia (MetaMask, Trust Wallet, SafePal…) desde la que enviarás los 15 USDT. Solo se aceptará una transferencia enviada desde esa dirección. Si vas a pagar con un retiro desde un exchange (Binance, Bybit, OKX…), elige «Desde un exchange».</p>
                       </div>
                     )}
                     <button
@@ -687,7 +767,9 @@ export default function Profile() {
                       disabled={paymentActionLoading}
                       className="jjx-button-primary mt-4 w-full justify-center"
                     >
-                      {paymentAction === "bep20" ? "Creando orden…" : "Crear orden y pagar con BEP20"}
+                      {paymentAction === "bep20"
+                        ? "Creando orden…"
+                        : paymentMethod === "exchange" ? "Crear orden para pagar desde un exchange" : "Crear orden y pagar con BEP20"}
                     </button>
 
                     {blockchainInvoice && (
@@ -749,14 +831,21 @@ export default function Profile() {
                           onChange={(event) => setBlockchainTxHash(event.target.value.trim())}
                           className="w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 py-3 font-mono text-xs text-white placeholder:text-slate-600 focus:border-violet-400 focus:outline-none"
                         />
-                        <p role="note" className="rounded-lg border border-amber-300/20 bg-amber-300/[0.05] p-3 text-xs leading-5 text-amber-100"><strong>Seguridad:</strong> la orden solo acepta una transferencia enviada desde la wallet de origen que indicaste. Introduce únicamente el hash de tu propia transferencia; cada TxID solo puede activar un pago.</p>
-                        <p className="text-[11px] leading-5 text-slate-500">Después de enviar el importe exacto indicado, pega aquí el TxID. El servidor comprobará wallet de origen, contrato, destinatario, importe, ventana de la orden y 12 confirmaciones. Cada TxID solo puede activar un pago.</p>
+                        {blockchainInvoice.amountMode === EXCHANGE_AMOUNT_MODE ? (
+                          <p className="text-[11px] leading-5 text-slate-500">Copia el TxID (hash de transacción) del historial de retiros de tu exchange y pégalo aquí. El servidor comprobará contrato, destinatario, importe, ventana de la orden y 12 confirmaciones. Cada TxID solo puede activar un pago.</p>
+                        ) : (
+                          <>
+                            <p role="note" className="rounded-lg border border-amber-300/20 bg-amber-300/[0.05] p-3 text-xs leading-5 text-amber-100"><strong>Seguridad:</strong> la orden solo acepta una transferencia enviada desde la wallet de origen que indicaste. Introduce únicamente el hash de tu propia transferencia; cada TxID solo puede activar un pago.</p>
+                            <p className="text-[11px] leading-5 text-slate-500">Después de enviar el importe exacto indicado, pega aquí el TxID. El servidor comprobará wallet de origen, contrato, destinatario, importe, ventana de la orden y 12 confirmaciones. Cada TxID solo puede activar un pago.</p>
+                          </>
+                        )}
                         <button type="submit" disabled={paymentActionLoading} className="jjx-button-primary w-full justify-center">
                           {paymentAction === "verify" ? "Verificando en blockchain…" : "Verificar transferencia automáticamente"}
                         </button>
                       </form>
                     )}
                   </div>
+                  )}
 
                   {copyFeedback && <p role="status" className="text-xs leading-5 text-slate-300">{copyFeedback}</p>}
                   {paymentError && <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-3 text-xs leading-5 text-rose-200">{paymentError}</p>}

@@ -17,9 +17,12 @@ const {
 const {
   FIXED_SENDER_AMOUNT_MODE,
   FIXED_UNBOUND_AMOUNT_MODE,
+  EXCHANGE_AMOUNT_MODE,
   normalizeSenderAddress,
   senderIndexPath,
 } = require("../../../lib/blockchain-sender");
+
+const EXCHANGE_INSTRUCTIONS = "Retira exactamente 15 USDT desde tu exchange por BNB Smart Chain (BEP20) a la dirección de recepción. Si tu exchange descuenta la comisión del importe, aumenta el retiro para que lleguen 15 USDT exactos. Después introduce el TxID del retiro.";
 
 module.exports = async function createBlockchainInvoice(req, res) {
   if (!requirePost(req, res)) return;
@@ -32,6 +35,7 @@ module.exports = async function createBlockchainInvoice(req, res) {
     if (!user) throw new HttpError(409, "No se encontró el perfil de tu cuenta.");
 
     const body = req.body && typeof req.body === "object" ? req.body : {};
+    const fromExchange = body.mode === "exchange";
     const constants = getPaymentConstants();
     const createdAt = new Date();
     const expiresAt = new Date(createdAt.getTime() + PAYMENT_DURATION_MS);
@@ -41,6 +45,8 @@ module.exports = async function createBlockchainInvoice(req, res) {
       data?.status === "pending" &&
       // Unbound fixed invoices can no longer be verified automatically: issue a new one.
       data?.amountMode !== FIXED_UNBOUND_AMOUNT_MODE &&
+      // Reuse only an order of the kind requested (own wallet or exchange).
+      (data?.amountMode === EXCHANGE_AMOUNT_MODE) === fromExchange &&
       data?.expiresAt &&
       Date.parse(data.expiresAt) > createdAt.getTime()
     );
@@ -63,7 +69,49 @@ module.exports = async function createBlockchainInvoice(req, res) {
         expiresAt: old.expiresAt,
         instructions: boundToSender
           ? "Ya tienes una orden BEP20 pendiente. Envía exactamente 15 USDT desde la wallet " + old.senderAddress + " y después introduce el TxID."
-          : "Ya tienes una orden BEP20 pendiente creada con el importe indicado. Envía ese importe y después introduce el TxID.",
+          : old.amountMode === EXCHANGE_AMOUNT_MODE
+            ? "Ya tienes una orden pendiente para pagar desde un exchange. " + EXCHANGE_INSTRUCTIONS
+            : "Ya tienes una orden BEP20 pendiente creada con el importe indicado. Envía ese importe y después introduce el TxID.",
+      });
+    }
+
+    if (fromExchange) {
+      const paymentId = crypto.randomUUID().replace(/-/g, "");
+      const payment = {
+        paymentId,
+        uid: claims.sub,
+        provider: "blockchain_bep20",
+        status: "pending",
+        plan: "pro",
+        amount: 15,
+        amountUnits8: 1500000000,
+        amountMode: EXCHANGE_AMOUNT_MODE,
+        currency: constants.currency,
+        network: constants.network,
+        chainId: constants.chainId,
+        recipient: constants.providerAddress,
+        tokenContract: constants.tokenContract,
+        tokenDecimals: constants.tokenDecimals,
+        createdAt,
+        expiresAt,
+      };
+      await commitWrites([{
+        update: { name: documentName(userPath + "/payments/" + paymentId), fields: toFields(payment) },
+        currentDocument: { exists: false },
+      }]);
+      return sendJson(res, 201, {
+        paymentId,
+        amount: 15,
+        amountUnits8: 1500000000,
+        amountMode: EXCHANGE_AMOUNT_MODE,
+        currency: constants.currency,
+        priceUsd: constants.priceUsd,
+        network: constants.network,
+        chainId: constants.chainId,
+        recipient: constants.providerAddress,
+        tokenContract: constants.tokenContract,
+        expiresAt: expiresAt.toISOString(),
+        instructions: EXCHANGE_INSTRUCTIONS,
       });
     }
 
