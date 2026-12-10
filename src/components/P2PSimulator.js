@@ -350,7 +350,7 @@ const P2PSimulator = () => {
                   </div>
                   <h3 className="text-xl text-gray-300 mb-2">Simula una operación P2P</h3>
                   <p className="text-gray-500">
-                    Completa los campos del formulario y haz clic en "Simular" para ver los resultados
+                    Completa los campos del formulario y haz clic en «Simular» para ver los resultados
                   </p>
                 </div>
               ) : (

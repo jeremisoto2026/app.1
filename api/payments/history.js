@@ -1,5 +1,4 @@
 const {
-  HttpError,
   sendJson,
   requireFirebaseUser,
   listDocuments,

@@ -522,11 +522,6 @@ const History = () => {
     if (!exported) return;
   };
   
-  const formatDateForCSV = (timestamp) => {
-    const date = getOperationDate(timestamp);
-    return date ? format(date, 'yyyy-MM-dd HH:mm:ss') : 'N/A';
-  };
-
   const formatCurrency = (value, currency = "") => {
     if (value === null || value === undefined || value === "") return "—";
     const amount = Number(value);

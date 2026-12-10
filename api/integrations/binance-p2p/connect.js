@@ -29,7 +29,7 @@ module.exports = async function connectBinanceP2P(req, res) {
     if (requestUrl.searchParams.get("provider") === "bybit") {
       return require("../../../lib/bybit-p2p-api").connect(req, res);
     }
-  } catch (routeError) {
+  } catch {
     return sendJson(res, 400, { error: "La solicitud de integración no es válida." });
   }
 
