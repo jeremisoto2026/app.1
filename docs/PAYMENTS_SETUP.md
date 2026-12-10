@@ -23,7 +23,7 @@ La cuenta de servicio debe tener permiso de escritura/lectura en Firestore (por 
 - BSC_USDT_CONTRACT: opcional; el valor predeterminado del código es 0x55d398326f99059fF775485246999027B3197955.
 - BSC_RPC_URL: opcional; predeterminado https://bsc-dataseed.bnbchain.org.
 
-La red verificada es BNB Smart Chain Mainnet, BEP20, Chain ID 56. El código comprueba el contrato del token, destinatario, cantidad exacta y 12 confirmaciones. Cada orden incorpora una fracción identificadora inferior a 0,01 USDT al precio base de 15 USD para impedir que una transferencia visible pueda reclamarse con el mismo TxID por otra cuenta. El usuario debe enviar el importe exacto mostrado en la orden.
+La red verificada es BNB Smart Chain Mainnet, BEP20, Chain ID 56. El código comprueba la wallet de origen, el contrato del token, el destinatario, la cantidad exacta y 12 confirmaciones. Las órdenes nuevas cuestan exactamente 15 USDT y quedan vinculadas a la wallet de origen que el usuario declara al crearlas: solo se acepta una transferencia enviada desde esa wallet, y cada wallet solo puede estar en una orden pendiente a la vez (colección privada `blockchainSenderIndex`). Así una transferencia visible en la blockchain no puede reclamarse desde otra cuenta. Los retiros desde exchanges no sirven, porque salen de wallets del exchange. Las órdenes antiguas con importe fraccionario único siguen verificándose; las de 15 USDT creadas sin wallet de origen (`fixed_15_v1`) requieren revisión manual.
 
 Antes de activar los pagos, confirma en tu propia wallet que la dirección de recepción está bajo tu control y que el token que deseas recibir coincide con el contrato configurado. No todas las redes que usan direcciones 0x son la misma red.
 
