@@ -91,18 +91,20 @@ export default function UnifiedSimulator() {
               </form>
             </CardContent>
           </Card>
-          <Card className="border-rule bg-gray-900/80 text-white">
-            <CardHeader><CardTitle>Resultado estimado</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-              {!result ? <p className="text-sm text-gray-400">Completa valores válidos para ver el resultado. El cálculo se actualiza automáticamente.</p> : <>
-                {mode === "cross" && <div className="rounded-xl border border-white/10 p-3 text-sm text-gray-300">{source} → {destination}</div>}
-                <div className="rounded-xl border border-white/10 p-4"><p className="text-xs text-gray-400">Beneficio estimado en fiat</p><p className={"mt-1 text-2xl font-bold " + (result.profitFiat >= 0 ? "text-emerald-300" : "text-rose-300")}>{money(result.profitFiat, fiat)}</p></div>
-                <div className="rounded-xl border border-white/10 p-4"><p className="text-xs text-gray-400">Beneficio estimado en cripto (equivalente al precio de referencia)</p><p className={"mt-1 text-2xl font-bold " + (result.profitCrypto >= 0 ? "text-emerald-300" : "text-rose-300")}>{money(result.profitCrypto, crypto)}</p></div>
-                <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-white/5 p-3"><p className="text-xs text-gray-400">Rentabilidad</p><p className="mt-1 font-semibold">{result.percent.toFixed(4)}%</p></div><div className="rounded-xl bg-white/5 p-3"><p className="text-xs text-gray-400">Capital final estimado</p><p className="mt-1 font-semibold">{money(startWith === "crypto" ? result.finalCrypto : result.finalFiat, startWith === "crypto" ? crypto : fiat)}</p></div></div>
-                <p className="text-xs leading-5 text-gray-500">Estimación matemática con los precios y comisiones introducidos. El beneficio en cripto es una equivalencia de referencia, no una valoración de cartera ni una garantía de ejecución.</p>
-              </>}
-            </CardContent>
-          </Card>
+          <section className="jjx-receipt self-start" aria-labelledby="sim-result-title">
+            <div className="jjx-receipt-head">
+              <div><strong id="sim-result-title">Resultado estimado</strong><span>{mode === "cross" ? source + " → " + destination : "Comercio P2P · " + crypto + " / " + fiat}</span></div>
+            </div>
+            {!result ? <p className="text-sm text-ink-3">Completa valores válidos para ver el resultado. El cálculo se actualiza automáticamente.</p> : <div className="space-y-4">
+              <div><p className="text-xs text-ink-3">Beneficio estimado en fiat</p><p className={"mt-1 font-mono text-3xl font-semibold tabular-nums " + (result.profitFiat >= 0 ? "text-gain" : "text-loss")}>{money(result.profitFiat, fiat)}</p></div>
+              <div><p className="text-xs text-ink-3">Beneficio estimado en cripto (equivalente al precio de referencia)</p><p className={"mt-1 font-mono text-xl font-semibold tabular-nums " + (result.profitCrypto >= 0 ? "text-gain" : "text-loss")}>{money(result.profitCrypto, crypto)}</p></div>
+              <dl className="jjx-leaders border-t border-dashed border-rule-strong pt-4">
+                <div><dt>Rentabilidad</dt><dd>{result.percent.toFixed(4)}%</dd></div>
+                <div><dt>Capital final estimado</dt><dd>{money(startWith === "crypto" ? result.finalCrypto : result.finalFiat, startWith === "crypto" ? crypto : fiat)}</dd></div>
+              </dl>
+              <p className="jjx-receipt-foot">Estimación matemática con los precios y comisiones introducidos. El beneficio en cripto es una equivalencia de referencia, no una valoración de cartera ni una garantía de ejecución.</p>
+            </div>}
+          </section>
         </div>
       </div>
     </div>

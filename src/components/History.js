@@ -1028,8 +1028,8 @@ const History = () => {
         ) : (
           <div className="space-y-8">
             <div>
-              <h2 className="text-2xl font-bold text-green-400 mb-4 flex items-center">
-                <div className="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
+              <h2 className="history-section-title mb-4">
+                <span className="history-section-dot bg-gain" aria-hidden="true" />
                 Compras
                 <span className="history-section-count" aria-label={`${buyOperations.length} compras`}>{buyOperations.length}</span>
               </h2>
@@ -1039,8 +1039,8 @@ const History = () => {
             </div>
 
             <div className="border-t border-rule pt-8">
-              <h2 className="text-2xl font-bold text-red-400 mb-4 flex items-center">
-                <div className="w-3 h-3 bg-red-400 rounded-full mr-2"></div>
+              <h2 className="history-section-title mb-4">
+                <span className="history-section-dot bg-loss" aria-hidden="true" />
                 Ventas
                 <span className="history-section-count" aria-label={`${sellOperations.length} ventas`}>{sellOperations.length}</span>
               </h2>

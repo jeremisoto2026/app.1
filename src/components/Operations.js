@@ -268,11 +268,14 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
   if (!activeSessions.length) {
     return (
       <div className="jjx-screen p-4 md:p-8">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-rule bg-gray-900 p-8 text-center">
-          <h1 className="text-3xl font-bold text-white">Operaciones</h1>
-          <p className="mx-auto mt-3 max-w-xl text-gray-400">Primero crea un arbitraje. Las compras y ventas se guardarán dentro de ese espacio y no se mezclarán con otros pares de monedas.</p>
-          {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
-          <button type="button" onClick={onOpenArbitrages} className="mt-6 rounded-xl jjx-btn-primary px-5 py-3 font-medium text-white">Crear mi primer arbitraje</button>
+        <div className="mx-auto max-w-6xl space-y-5">
+          <header className="jjx-page-head"><div><h1>Operaciones</h1><p>Registra compras y ventas dentro de un arbitraje.</p></div></header>
+          <div className="jjx-empty">
+          <strong>Aún no tienes un arbitraje</strong>
+          <p>Primero crea un arbitraje. Las compras y ventas se guardarán dentro de ese espacio y no se mezclarán con otros pares de monedas.</p>
+          {error && <p role="alert" className="text-sm text-loss">{error}</p>}
+          <button type="button" onClick={onOpenArbitrages} className="jjx-btn jjx-btn-primary mt-2">Crear mi primer arbitraje</button>
+          </div>
         </div>
       </div>
     );
