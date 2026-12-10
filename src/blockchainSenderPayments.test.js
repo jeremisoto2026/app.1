@@ -25,6 +25,7 @@ jest.mock("../lib/payments", () => {
     TRANSFER_TOPIC: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
     USDT_DECIMALS: 18,
     REQUIRED_BSC_CONFIRMATIONS: 12,
+    DEFAULT_RECEIVER_ADDRESS: "0x4c64b783f1babc0a2fe62f174873f415393c2269",
   };
 });
 

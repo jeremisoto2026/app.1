@@ -10,6 +10,7 @@ const {
   TRANSFER_TOPIC,
   USDT_DECIMALS,
   REQUIRED_BSC_CONFIRMATIONS,
+  DEFAULT_RECEIVER_ADDRESS,
   rpc,
   errorResponse,
 } = require("../../../lib/payments");
@@ -75,7 +76,7 @@ module.exports = async function verifyBlockchainPayment(req, res) {
       chainId: Number(paymentDocument.data.chainId),
     };
     if (constants.recipient !== process.env.BLOCKCHAIN_RECEIVER_ADDRESS?.toLowerCase() &&
-        constants.recipient !== "0x4c64b783f1babc0a2fe62f174873f415393c2269") {
+        constants.recipient !== DEFAULT_RECEIVER_ADDRESS) {
       throw new HttpError(503, "La dirección de recepción configurada no coincide con esta orden. Contacta con soporte.");
     }
     if (paymentDocument.data.amountMode === FIXED_UNBOUND_AMOUNT_MODE) {
