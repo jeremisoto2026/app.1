@@ -86,7 +86,6 @@ module.exports = async function binancePayWebhook(req, res) {
       return sendJson(res, 200, { returnCode: "SUCCESS", returnMessage: null });
     }
 
-    const paymentPath = "users/*/payments/" + paymentId;
     // The payment path is resolved through the private payment index created at order time.
     const index = await getDocument("paymentOrderIndex/" + paymentId);
     if (!index?.data?.uid) {

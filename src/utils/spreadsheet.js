@@ -177,6 +177,8 @@ export const downloadExcelXml = (filename, xml) => {
   }
 
   const safeFilename = String(filename || "JJXCAPITAL-historial.xls")
+    // Control characters are not valid in file names.
+    // eslint-disable-next-line no-control-regex
     .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "-");
   const blob = new Blob(["\uFEFF", String(xml || "")], { type: "application/vnd.ms-excel;charset=utf-8;" });
   const url = URL.createObjectURL(blob);

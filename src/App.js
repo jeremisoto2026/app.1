@@ -19,8 +19,6 @@ import {
   FaFileAlt,
   FaLock,
   FaMoneyBillWave,
-  FaMoon,
-  FaSun,
   FaShieldAlt,
   FaSignInAlt,
   FaSyncAlt,

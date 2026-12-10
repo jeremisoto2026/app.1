@@ -1,5 +1,5 @@
 // AuthContext mejorado basado en JJXCAPITAL-main
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
   GoogleAuthProvider,
   signInWithPopup,
@@ -15,6 +15,33 @@ import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 
 const AuthContext = createContext();
 
+const splitDisplayName = (displayName) => {
+  const parts = String(displayName || "").trim().split(/\s+/).filter(Boolean);
+  return { firstName: parts[0] || "", lastName: parts.slice(1).join(" ") };
+};
+
+// Crea el perfil de Firestore solo si falta. Nunca reinicia el plan, los
+// contadores ni la fecha de alta de un perfil existente.
+export const ensureUserProfile = async (firebaseUser, names = {}) => {
+  const userRef = doc(db, "users", firebaseUser.uid);
+  const existingProfile = await getDoc(userRef);
+  if (existingProfile.exists()) return existingProfile;
+  const fallbackNames = splitDisplayName(firebaseUser.displayName);
+  await setDoc(userRef, {
+    uid: firebaseUser.uid,
+    email: firebaseUser.email,
+    nombre: names.firstName ?? fallbackNames.firstName,
+    apellido: names.lastName ?? fallbackNames.lastName,
+    photoURL: firebaseUser.photoURL || "",
+    plan: "free",
+    exportsUsed: 0,
+    ordersUsed: 0,
+    movementsUsed: 0,
+    createdAt: serverTimestamp(),
+  });
+  return null;
+};
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -26,11 +53,21 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Registro e inicio con Google crean el perfil ellos mismos; mientras tanto
+  // la comprobación automática no debe competir con esa escritura.
+  const profileWritesInProgress = useRef(0);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);
+      if (firebaseUser && profileWritesInProgress.current === 0) {
+        // Repara cuentas cuyo perfil no llegó a crearse (por ejemplo, si el
+        // registro falló después de crear el usuario en Firebase Auth).
+        ensureUserProfile(firebaseUser).catch((error) => {
+          console.error("No se pudo comprobar el perfil del usuario:", error);
+        });
+      }
     });
 
     return unsubscribe;
@@ -38,33 +75,28 @@ export const AuthProvider = ({ children }) => {
 
   // 🔹 Registro con email y contraseña
   const signUp = async (email, password, firstName, lastName) => {
+    profileWritesInProgress.current += 1;
     try {
       // 1️⃣ Crear usuario en Auth
       const result = await createUserWithEmailAndPassword(auth, email, password);
 
-      // 2️⃣ Actualizar nombre en el perfil de Auth
-      await updateProfile(result.user, {
-        displayName: `${firstName} ${lastName}`
-      });
+      // 2️⃣ Guardar el perfil en Firestore antes que nada más, para que la
+      // cuenta nunca quede sin perfil si falla un paso posterior.
+      await ensureUserProfile(result.user, { firstName, lastName });
 
-      // 3️⃣ Guardar en Firestore
-      await setDoc(doc(db, "users", result.user.uid), {
-        uid: result.user.uid,
-        email: result.user.email,
-        nombre: firstName,
-        apellido: lastName,
-        photoURL: result.user.photoURL || "",
-        plan: "free",          // 👈 solo plan, sin role
-        exportsUsed: 0,        // contador inicial de exportaciones
-        ordersUsed: 0,
-        movementsUsed: 0,
-        createdAt: serverTimestamp()
+      // 3️⃣ Actualizar nombre en el perfil de Auth (no crítico)
+      await updateProfile(result.user, {
+        displayName: `${firstName} ${lastName}`.trim()
+      }).catch((error) => {
+        console.error("No se pudo actualizar el nombre en Firebase Auth:", error);
       });
 
       return result;
     } catch (error) {
       console.error("Error al crear la cuenta:", error);
       throw error;
+    } finally {
+      profileWritesInProgress.current -= 1;
     }
   };
 
@@ -86,6 +118,7 @@ export const AuthProvider = ({ children }) => {
 
   // 🔹 Inicio de sesión con Google
   const signInWithGoogle = async () => {
+    profileWritesInProgress.current += 1;
     try {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
@@ -106,24 +139,15 @@ export const AuthProvider = ({ children }) => {
           { merge: true }
         );
       } else {
-        await setDoc(userRef, {
-          uid: result.user.uid,
-          email: result.user.email,
-          nombre: result.user.displayName?.split(" ")[0] || "",
-          apellido: result.user.displayName?.split(" ").slice(1).join(" ") || "",
-          photoURL: result.user.photoURL || "",
-          plan: "free",
-          exportsUsed: 0,
-          ordersUsed: 0,
-          movementsUsed: 0,
-          createdAt: serverTimestamp(),
-        });
+        await ensureUserProfile(result.user);
       }
 
       return result;
     } catch (error) {
       console.error("Error al iniciar sesión con Google:", error);
       throw error;
+    } finally {
+      profileWritesInProgress.current -= 1;
     }
   };
 

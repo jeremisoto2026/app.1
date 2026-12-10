@@ -15,7 +15,7 @@ module.exports = async function binanceP2PStatus(req, res) {
     if (requestUrl.searchParams.get("provider") === "bybit") {
       return require("../../../lib/bybit-p2p-api").status(req, res);
     }
-  } catch (routeError) {
+  } catch {
     return sendJson(res, 400, { error: "La solicitud de integración no es válida." });
   }
 

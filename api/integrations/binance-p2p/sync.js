@@ -19,11 +19,6 @@ const LOOKUP_CHUNK = 30;
 const LOCK_MS = 5 * 60 * 1000;
 const USER_SYNC_COOLDOWN_MS = 15 * 1000;
 
-function num(value) {
-  if (typeof value === "string" && !value.trim()) return NaN;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : NaN;
-}
 function parseTime(value) {
   if (value instanceof Date) return Number.isFinite(value.getTime()) ? value : null;
   if (typeof value === "number" || (typeof value === "string" && /^\d{10,16}$/.test(value.trim()))) {
@@ -159,7 +154,7 @@ async function syncBinanceP2P(req, res) {
     if (requestUrl.searchParams.get("provider") === "bybit") {
       return require("../../../lib/bybit-p2p-api").sync(req, res);
     }
-  } catch (routeError) {
+  } catch {
     return sendJson(res, 400, { error: "La solicitud de integración no es válida." });
   }
 
@@ -257,7 +252,6 @@ async function syncBinanceP2P(req, res) {
     let endTimestamp;
     let buyPage;
     let sellPage;
-    let mode;
     let pendingWindow = false;
     const backfill = state.initialBackfillComplete !== true;
 
@@ -265,7 +259,6 @@ async function syncBinanceP2P(req, res) {
     const connectionFloor = connectedAt ? connectedAt.getTime() : requestNow - 1000;
 
     if (backfill) {
-      mode = "backfill";
       const savedBackfillStart = Number(state.backfillStartTimestamp);
       startTimestamp = Math.max(
         Number.isFinite(savedBackfillStart) && savedBackfillStart > 0 ? savedBackfillStart : connectionFloor,
@@ -278,14 +271,12 @@ async function syncBinanceP2P(req, res) {
       buyPage = pageStart(state.nextBuyPage, 1);
       sellPage = pageStart(state.nextSellPage, 1);
     } else if (state.pendingWindowStart && state.pendingWindowEnd) {
-      mode = "incremental";
       pendingWindow = true;
       startTimestamp = Number(state.pendingWindowStart);
       endTimestamp = Number(state.pendingWindowEnd);
       buyPage = pageStart(state.pendingNextBuyPage, null);
       sellPage = pageStart(state.pendingNextSellPage, null);
     } else {
-      mode = "incremental";
       const previousSync = parseTime(state.lastSyncAt);
       const defaultStart = connectionFloor;
       startTimestamp = Math.max(

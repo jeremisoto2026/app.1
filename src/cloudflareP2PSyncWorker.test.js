@@ -1,5 +1,4 @@
 const workerModule = require("../cloudflare/binance-p2p-sync-worker");
-const worker = workerModule.default || workerModule;
 const runBackgroundSync = workerModule.runBackgroundSync;
 
 const PRODUCTION_ENDPOINT = "https://app-1-nu-five.vercel.app/api/integrations/binance-p2p/sync";
