@@ -3,7 +3,8 @@ const {
   HttpError, sendJson, requirePost, requireFirebaseUser, getDocument,
   listDocumentsMatchingAnyField, listAllDocuments, countDocuments, commitWrites, createWrite, documentName, toFields, errorResponse,
 } = require("../../../lib/payments");
-const { decryptCredentials, fetchHistory } = require("../../../lib/binance-p2p");
+const { decryptCredentials, fetchHistory, assertReadOnlyPermissions } = require("../../../lib/binance-p2p");
+const { enforceReadOnlyConnection } = require("../../../lib/p2p-readonly");
 const { createBinanceP2PScheduler } = require("../../../lib/binance-p2p-scheduler");
 const { normalizeOrder } = require("../../../lib/binance-p2p-normalizer");
 const { FREE_PLAN_LIMITS, getStoredPlanUsage, isProSubscriptionActive } = require("../../../lib/plans");
@@ -58,18 +59,34 @@ async function fetchSide(credentials, tradeType, startTimestamp, endTimestamp, p
     pageStart: page, maxPages: MAX_PAGES_PER_SIDE_PER_REQUEST,
   });
 }
+// Imported operations keep the Binance order number in sourceOrderId, which the
+// History editor cannot change. Matching on it as well as on order_id keeps an
+// edited order_id from looking like a new order: re-creating it would collide
+// with its deterministic document ID and fail the whole sync on every run.
+function existingOrderKey(data) {
+  if (data?.source === "binance_p2p") {
+    const sourceOrderId = String(data.sourceOrderId || "").trim();
+    if (sourceOrderId) return sourceOrderId;
+  }
+  return String(data?.order_id || "").trim();
+}
+
 async function findExistingOrderDocuments(uid, candidates) {
-  const ids = [...new Set(candidates.map((item) => item.order_id))];
+  const ids = [...new Set(candidates.map((item) => item.order_id).filter(Boolean))];
   const existing = new Map();
   for (let i = 0; i < ids.length; i += LOOKUP_CHUNK) {
-    const matches = await listDocumentsMatchingAnyField(
-      operationsPathFor(uid), "order_id", ids.slice(i, i + LOOKUP_CHUNK)
-    );
-    matches.forEach((document) => {
-      const orderId = String(document.data?.order_id || "");
+    const chunk = ids.slice(i, i + LOOKUP_CHUNK);
+    const [byOrderId, bySourceOrderId] = await Promise.all([
+      listDocumentsMatchingAnyField(operationsPathFor(uid), "order_id", chunk),
+      listDocumentsMatchingAnyField(operationsPathFor(uid), "sourceOrderId", chunk),
+    ]);
+    [...byOrderId, ...bySourceOrderId].forEach((document) => {
+      const orderId = existingOrderKey(document.data);
       if (!orderId) return;
       if (!existing.has(orderId)) existing.set(orderId, []);
-      existing.get(orderId).push(document);
+      if (!existing.get(orderId).some((item) => item.id === document.id)) {
+        existing.get(orderId).push(document);
+      }
     });
   }
   return existing;
@@ -221,10 +238,18 @@ async function syncBinanceP2P(req, res) {
     }
 
     const credentials = decryptCredentials(state.encryptedCredentials);
+    const readOnlyFields = await enforceReadOnlyConnection({
+      state,
+      integration,
+      integrationPath,
+      credentials,
+      assertReadOnlyPermissions,
+      providerLabel: "Binance",
+    });
     lockId = crypto.randomBytes(16).toString("hex");
     await commitWrites([createWrite(
       integrationPath,
-      { syncLockId: lockId, syncLockExpiresAt: new Date(requestNow + LOCK_MS), lastSyncAttemptAt: new Date(requestNow) },
+      { ...readOnlyFields, syncLockId: lockId, syncLockExpiresAt: new Date(requestNow + LOCK_MS), lastSyncAttemptAt: new Date(requestNow) },
       integration.updateTime ? { updateTime: integration.updateTime } : { exists: true }
     )]);
     ownsLock = true;

@@ -34,6 +34,7 @@ jest.mock("../lib/payments", () => {
 jest.mock("../lib/binance-p2p", () => ({
   decryptCredentials: jest.fn(),
   fetchHistory: jest.fn(),
+  assertReadOnlyPermissions: jest.fn(),
 }));
 
 const payments = require("../lib/payments");
@@ -50,6 +51,7 @@ describe("Binance P2P sync endpoint", () => {
     payments.createWrite.mockImplementation((path, data, precondition) => ({
       path, data, precondition,
     }));
+    payments.documentName.mockImplementation((path) => path);
     payments.sendJson.mockImplementation((res, status, payload) => {
       res.statusCode = status;
       res.body = payload;
@@ -98,6 +100,7 @@ describe("Binance P2P sync endpoint", () => {
       nextPage: null,
       pagesFetched: 1,
     });
+    binance.assertReadOnlyPermissions.mockResolvedValue(true);
   });
 
   test("restores sync state, decrypts credentials, acquires a lock and completes an empty history sync", async () => {
@@ -169,5 +172,73 @@ describe("Binance P2P sync endpoint", () => {
     expect(response.body.error).toMatch(/sincronización de Binance en curso/i);
     expect(binance.decryptCredentials).not.toHaveBeenCalled();
     expect(payments.commitWrites).not.toHaveBeenCalled();
+  });
+
+  test("verifies a legacy connection is read-only once and records it with the lock", async () => {
+    const response = {};
+    await syncBinanceP2P({ method: "POST", headers: {}, body: {} }, response);
+
+    expect(response.statusCode).toBe(200);
+    expect(binance.assertReadOnlyPermissions).toHaveBeenCalledTimes(1);
+    expect(payments.commitWrites.mock.calls[0][0][0].data.readOnlyVerifiedAt).toBeInstanceOf(Date);
+  });
+
+  test("skips the permission check once a connection was verified read-only", async () => {
+    integrationState.readOnlyVerifiedAt = new Date(Date.now() - 86_400_000);
+    const response = {};
+    await syncBinanceP2P({ method: "POST", headers: {}, body: {} }, response);
+
+    expect(response.statusCode).toBe(200);
+    expect(binance.assertReadOnlyPermissions).not.toHaveBeenCalled();
+  });
+
+  test("deletes a stored connection whose key can trade or withdraw", async () => {
+    binance.assertReadOnlyPermissions.mockRejectedValue(new payments.HttpError(400, "unsafe key"));
+    const response = {};
+    await syncBinanceP2P({ method: "POST", headers: {}, body: {} }, response);
+
+    expect(response.statusCode).toBe(409);
+    expect(response.body.error).toMatch(/desconectado Binance/);
+    expect(payments.commitWrites).toHaveBeenCalledTimes(1);
+    expect(payments.commitWrites.mock.calls[0][0][0]).toMatchObject({
+      delete: "users/test-user/privateIntegrations/binanceP2P",
+    });
+    expect(binance.fetchHistory).not.toHaveBeenCalled();
+  });
+
+  test("treats an imported order with an edited order_id as already imported", async () => {
+    integrationState.readOnlyVerifiedAt = new Date(Date.now() - 86_400_000);
+    binance.fetchHistory.mockImplementation(async ({ tradeType }) => ({
+      rows: tradeType === "BUY" ? [{
+        orderNumber: "22800000000000001",
+        orderStatus: "COMPLETED",
+        tradeType: "BUY",
+        asset: "USDT",
+        fiat: "EUR",
+        amount: "100",
+        totalPrice: "92",
+        unitPrice: "0.92",
+        commission: "0",
+        createTime: Date.now() - 30_000,
+      }] : [],
+      total: tradeType === "BUY" ? 1 : 0,
+      nextPage: null,
+      pagesFetched: 1,
+    }));
+    payments.listDocumentsMatchingAnyField.mockImplementation(async (path, field) =>
+      field === "sourceOrderId" ? [{
+        id: "binance-p2p-existing",
+        updateTime: "t",
+        data: { source: "binance_p2p", sourceOrderId: "22800000000000001", order_id: "edited-by-user", sessionId: "s1" },
+      }] : []
+    );
+    const response = {};
+    await syncBinanceP2P({ method: "POST", headers: {}, body: {} }, response);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body).toMatchObject({ success: true, completedOrdersFound: 1, imported: 0 });
+    const createdOperations = payments.commitWrites.mock.calls.flatMap(([writes]) => writes)
+      .filter((write) => write.update && String(write.update.name).includes("/operations/"));
+    expect(createdOperations).toHaveLength(0);
   });
 });
