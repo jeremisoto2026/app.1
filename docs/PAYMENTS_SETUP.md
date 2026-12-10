@@ -2,7 +2,7 @@
 
 ## Estado actual
 
-La interfaz y las funciones de servidor están preparadas en la rama de trabajo. Los cobros reales permanecen sin habilitar hasta configurar credenciales en Vercel y validar los flujos con el proveedor. No subas claves privadas a GitHub ni antepongas REACT_APP_ a ninguna clave secreta.
+La interfaz y las funciones de servidor están preparadas en la rama de trabajo. Los cobros reales permanecen sin habilitar hasta configurar credenciales en Vercel y validar los flujos. No subas claves privadas a GitHub ni antepongas REACT_APP_ a ninguna clave secreta.
 
 ## 1. Variables de entorno de Vercel
 
@@ -23,45 +23,27 @@ La cuenta de servicio debe tener permiso de escritura/lectura en Firestore (por 
 - BSC_USDT_CONTRACT: opcional; el valor predeterminado del código es 0x55d398326f99059fF775485246999027B3197955.
 - BSC_RPC_URL: opcional; predeterminado https://bsc-dataseed.bnbchain.org.
 
-La red verificada es BNB Smart Chain Mainnet, BEP20, Chain ID 56. El código comprueba la wallet de origen, el contrato del token, el destinatario, la cantidad exacta y 12 confirmaciones. Las órdenes nuevas cuestan exactamente 15 USDT y quedan vinculadas a la wallet de origen que el usuario declara al crearlas: solo se acepta una transferencia enviada desde esa wallet, y cada wallet solo puede estar en una orden pendiente a la vez (colección privada `blockchainSenderIndex`). Así una transferencia visible en la blockchain no puede reclamarse desde otra cuenta. Los retiros desde exchanges no sirven, porque salen de wallets del exchange. Las órdenes antiguas con importe fraccionario único siguen verificándose; las de 15 USDT creadas sin wallet de origen (`fixed_15_v1`) requieren revisión manual.
+La red verificada es BNB Smart Chain Mainnet, BEP20, Chain ID 56. El código comprueba la wallet de origen, el contrato del token, el destinatario, la cantidad exacta y 12 confirmaciones. Las órdenes nuevas cuestan exactamente 15 USDT y quedan vinculadas a la wallet de origen que el usuario declara al crearlas: solo se acepta una transferencia enviada desde esa wallet, y cada wallet solo puede estar en una orden pendiente a la vez (colección privada `blockchainSenderIndex`). Así una transferencia visible en la blockchain no puede reclamarse desde otra cuenta.
+
+Los retiros desde un exchange salen de wallets del propio exchange, así que el usuario elige «Desde un exchange» y la orden (`fixed_15_exchange_v1`) no se vincula a ninguna wallet de origen. Pro se activa en cuanto el TxID muestra exactamente 15 USDT al destinatario dentro del plazo de la orden. Se rechaza la transferencia si sale de una wallet que otra cuenta tenía reservada en ese momento. Riesgo aceptado: si alguien ve en la blockchain el TxID del retiro de otra persona y lo introduce antes, Pro se activa en la cuenta equivocada; en ese caso, revísalo con soporte.
+
+Las órdenes antiguas con importe fraccionario único siguen verificándose; las de 15 USDT creadas sin wallet de origen (`fixed_15_v1`) requieren revisión manual.
 
 Antes de activar los pagos, confirma en tu propia wallet que la dirección de recepción está bajo tu control y que el token que deseas recibir coincide con el contrato configurado. No todas las redes que usan direcciones 0x son la misma red.
 
-### Binance Pay Merchant
+## 2. Flujos implementados
 
-- BINANCE_PAY_CERTIFICATE_SN: API identity key que Binance Pay emite para autenticar las solicitudes API.
-- BINANCE_PAY_SECRET_KEY: secret key asociada a esa API identity key.
-- BINANCE_PAY_WEBHOOK_CERTIFICATE_SN: serial de la clave pública que firma los webhooks entrantes.
-- BINANCE_PAY_WEBHOOK_PUBLIC_KEY: clave pública PEM de Binance Pay para verificar la firma de los webhooks entrantes.
-
-El código usa el endpoint oficial documentado POST /binancepay/openapi/v3/order y el esquema goodsDetails de la orden V3. Binance describe el campo BinancePay-Certificate-SN como la API identity key; no necesitas una variable duplicada para el mismo dato. El ID numérico de Binance Pay 807678814 sirve como dato de recepción, pero no sustituye las credenciales de Merchant. Debes tener acceso a Binance Pay Merchant y a su API de órdenes. En el portal de Merchant puedes consultar el endpoint de certificados POST /binancepay/openapi/certificates; configura la clave pública y su serial correspondientes al webhook. El serial del webhook se guarda por separado del serial usado en las solicitudes API.
-
-## 2. URL de webhook de Binance Pay
-
-Después de desplegar la versión que debe recibir pagos, configura en Binance Pay Merchant → Developer → Webhooks esta ruta en HTTPS:
-
-https://TU-DOMINIO/api/payments/binance/webhook
-
-Sustituye TU-DOMINIO por el dominio estable que hayas verificado. No configures un enlace temporal de Preview como webhook definitivo. Selecciona notificaciones de órdenes y verifica los eventos desde el registro de notificaciones de Merchant.
-
-La función comprueba la firma RSA, la hora de la notificación, la orden guardada, la moneda y el importe. Solo un PAY_SUCCESS firmado y coincidente puede marcar la orden como pagada y activar Pro. Los eventos duplicados no vuelven a cobrar ni a crear una segunda activación.
-
-## 3. Flujos implementados
-
-- POST /api/payments/binance/create-order: crea una orden Merchant de 15 USDT y devuelve el checkout oficial de Binance.
-- POST /api/payments/binance/webhook: valida los webhooks firmados y activa/renueva la suscripción cuando el proveedor confirma el pago.
-- POST /api/payments/blockchain/create-invoice: crea una orden individual BEP20 para la cuenta autenticada con un importe compatible con cuatro decimales.
+- POST /api/payments/blockchain/create-invoice: crea una orden individual BEP20 para la cuenta autenticada de 15 USDT, vinculada a la wallet de origen o, con `mode: "exchange"`, para pagar desde un exchange.
 - POST /api/payments/blockchain/verify: verifica el TxID contra BNB Smart Chain, exige el token/destinatario/importe de la orden y evita reutilizar la misma transacción.
 - GET /api/payments/history: devuelve únicamente el historial de la cuenta autenticada.
 
 Los endpoints exigen un ID token válido de Firebase. La suscripción se escribe desde servidor con credenciales privilegiadas; el cliente no puede activarse Pro cambiando el estado desde el navegador.
 
-## 4. Puesta en marcha
+## 3. Puesta en marcha
 
 1. Configura primero las variables de Preview y guarda los cambios.
 2. Prueba la pantalla de Perfil y la creación de órdenes sin enviar fondos reales.
-3. Para Binance Pay, usa las credenciales y el entorno de pruebas que permita tu cuenta de Merchant. Confirma que llega un webhook firmado al endpoint HTTPS.
-4. Para BEP20, prueba con una transacción controlada cuando verifiques el contrato, la dirección y las confirmaciones.
-5. Solo después de completar las pruebas, configura las variables de Production y el webhook en el dominio definitivo.
+3. Para BEP20, prueba con una transacción controlada cuando verifiques el contrato, la dirección y las confirmaciones.
+4. Solo después de completar las pruebas, configura las variables de Production.
 
-No compartas la clave privada de Firebase, el secret key de Binance Pay ni ningún token de autorización. Si una llamada responde que faltan credenciales, la orden no se ha pagado ni el plan se ha activado.
+No compartas la clave privada de Firebase ni ningún token de autorización. Si una llamada responde que faltan credenciales, la orden no se ha pagado ni el plan se ha activado.
