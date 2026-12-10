@@ -21,6 +21,7 @@ jest.mock("../lib/payments", () => {
     hasDocumentsMatchingField: jest.fn(),
     listDocumentsMatchingField: jest.fn(),
     listDocuments: jest.fn(),
+    listRecentDocuments: jest.fn(),
     commitWrites: jest.fn(),
     createWrite: jest.fn((path, data, precondition) => ({ path, data, precondition })),
     documentName: jest.fn((path) => path),
@@ -53,6 +54,7 @@ function expectNoAccessToOtherUser() {
     getDocument: payments.getDocument.mock.calls,
     listAllDocuments: payments.listAllDocuments.mock.calls,
     listDocuments: payments.listDocuments.mock.calls,
+    listRecentDocuments: payments.listRecentDocuments.mock.calls,
     listDocumentsMatchingField: payments.listDocumentsMatchingField.mock.calls,
     commitWrites: payments.commitWrites.mock.calls,
     createWrite: payments.createWrite.mock.calls,
@@ -86,6 +88,7 @@ describe("Server-side user ownership boundaries", () => {
     payments.hasDocumentsMatchingField.mockResolvedValue(false);
     payments.listDocumentsMatchingField.mockResolvedValue([]);
     payments.listDocuments.mockResolvedValue([]);
+    payments.listRecentDocuments.mockResolvedValue([]);
   });
 
   test("creates an arbitrage session only under the authenticated UID", async () => {
@@ -220,7 +223,7 @@ describe("Server-side user ownership boundaries", () => {
   });
 
   test("lists only the authenticated user's payment history even with a forged UID query", async () => {
-    payments.listDocuments.mockResolvedValueOnce([
+    payments.listRecentDocuments.mockResolvedValueOnce([
       { id: "payment-1", data: { uid: OWNER_UID, provider: "blockchain_bep20", status: "pending" } },
     ]);
 
@@ -230,8 +233,9 @@ describe("Server-side user ownership boundaries", () => {
       query: { uid: OTHER_UID },
     }, res);
 
-    expect(payments.listDocuments).toHaveBeenCalledWith(
+    expect(payments.listRecentDocuments).toHaveBeenCalledWith(
       "users/" + OWNER_UID + "/payments",
+      "createdAt",
       50
     );
     expect(res.statusCode).toBe(200);

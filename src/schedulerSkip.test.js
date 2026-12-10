@@ -1,4 +1,4 @@
-const { getSchedulerSkipReason } = require("./scheduler-skip");
+const { getSchedulerSkipReason, isDueForBackgroundSync, BACKGROUND_SYNC_INTERVAL_MS } = require("../lib/scheduler-skip");
 
 describe("getSchedulerSkipReason", () => {
   test.each([
@@ -15,5 +15,22 @@ describe("getSchedulerSkipReason", () => {
     [503, "Firestore no está disponible."],
   ])("keeps real integration and server failures as errors", (statusCode, error) => {
     expect(getSchedulerSkipReason({ statusCode, body: { error } })).toBe("");
+  });
+});
+
+describe("isDueForBackgroundSync", () => {
+  const now = Date.parse("2026-12-10T12:00:00.000Z");
+
+  test("syncs accounts that were never attempted or attempted long ago", () => {
+    expect(isDueForBackgroundSync({}, now)).toBe(true);
+    expect(isDueForBackgroundSync({ lastSyncAttemptAt: new Date(now - BACKGROUND_SYNC_INTERVAL_MS).toISOString() }, now)).toBe(true);
+  });
+
+  test("skips accounts attempted within the interval", () => {
+    expect(isDueForBackgroundSync({ lastSyncAttemptAt: new Date(now - 60_000).toISOString() }, now)).toBe(false);
+  });
+
+  test("does not pause an account with a future timestamp forever", () => {
+    expect(isDueForBackgroundSync({ lastSyncAttemptAt: new Date(now + 60_000).toISOString() }, now)).toBe(true);
   });
 });

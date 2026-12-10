@@ -9,7 +9,7 @@ El Worker activo conserva su nombre y programación:
 - Nombre: `jjxcapital-binance-p2p-sync`
 - Configuración: `wrangler.toml`
 - Endpoint: `https://app-1-nu-five.vercel.app/api/integrations/binance-p2p/sync`
-- Cron: `* * * * *`
+- Cron: `*/15 * * * *` (cada 15 minutos). Cada cuenta se sincroniza en segundo plano como mucho cada 30 minutos; la sincronización manual desde Perfil sigue disponible en cualquier momento. Antes se ejecutaba cada minuto y agotaba la cuota diaria de lecturas de Firestore.
 
 Sus secretos actuales siguen siendo los de Vercel **Production**:
 
@@ -26,7 +26,7 @@ La configuración `wrangler.preview.toml` define un Worker separado:
 
 - Nombre: `jjxcapital-p2p-sync-preview`
 - Endpoint: alias estable de la rama `feat/preview-quota-model`
-- Cron: `*/5 * * * *` (cada cinco minutos)
+- Cron: `*/30 * * * *` (cada 30 minutos)
 - Datos: Firebase Preview `jjxcapital-preview`
 
 Crea en Vercel, con tipo **Secret**, objetivo **Preview** y rama `feat/preview-quota-model`, las dos variables siguientes. No las asignes a Production:

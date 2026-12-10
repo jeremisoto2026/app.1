@@ -6,7 +6,7 @@ compatibility_date = "2026-11-02"
 JJXCAPITAL_SYNC_ENDPOINT = "https://app-1-nu-five.vercel.app/api/integrations/binance-p2p/sync"
 
 [triggers]
-crons = ["* * * * *"]
+crons = ["*/15 * * * *"]
 
 # Required by `wrangler preview`, which Workers Builds runs for non-production
 # branches. Only preview versions use this block; `wrangler deploy` on main

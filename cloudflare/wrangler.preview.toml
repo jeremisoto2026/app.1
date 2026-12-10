@@ -6,4 +6,4 @@ compatibility_date = "2026-11-02"
 JJXCAPITAL_SYNC_ENDPOINT = "https://app-1-git-feat-preview-quota-model-jeremis-projects-53da5f18.vercel.app/api/integrations/binance-p2p/sync"
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["*/30 * * * *"]
