@@ -64,6 +64,7 @@ describe("Account deletion data cleanup", () => {
       }
       if (collection === "paymentOrderIndex") return [{ id: "private-order-index", updateTime: "order-version" }];
       if (collection === "blockchainAmountIndex") return [{ id: "private-amount-index", updateTime: "amount-version" }];
+      if (collection === "blockchainSenderIndex") return [{ id: "0x" + "1".repeat(40), updateTime: "sender-version" }];
       return [];
     });
     payments.listCollectionIds.mockImplementation(async (path) =>
@@ -108,6 +109,7 @@ describe("Account deletion data cleanup", () => {
       pseudonymizedPaymentTransactions: 1,
       deletedPaymentOrderIndexes: 1,
       deletedBlockchainAmountIndexes: 1,
+      deletedBlockchainSenderIndexes: 1,
       deletedUserDocuments: 4,
     });
 
@@ -132,6 +134,7 @@ describe("Account deletion data cleanup", () => {
     expect(allWrites.some((write) => write.path === markerWrite[0])).toBe(true);
     expect(allWrites.some((write) => write.delete === "doc:paymentOrderIndex/private-order-index")).toBe(true);
     expect(allWrites.some((write) => write.delete === "doc:blockchainAmountIndex/private-amount-index")).toBe(true);
+    expect(allWrites.some((write) => write.delete === "doc:blockchainSenderIndex/0x" + "1".repeat(40))).toBe(true);
     expect(allWrites.some((write) => write.delete === "doc:users/user-a/privateIntegrations/binanceP2P/secrets/secret-1")).toBe(true);
     expect(allWrites.some((write) => write.delete === "doc:users/user-a")).toBe(true);
     expect(payments.listRootDocumentsMatchingField).toHaveBeenCalledWith("paymentTransactions", "uid", "user-a");
@@ -187,7 +190,8 @@ describe("Account deletion data cleanup", () => {
     );
 
     await expect(deletion.deleteUserAccountData("user-a")).rejects.toMatchObject({ statusCode: 503 });
-    expect(payments.commitWrites).toHaveBeenCalledTimes(3);
+    // Payment transactions, order index, amount index and sender index batches.
+    expect(payments.commitWrites).toHaveBeenCalledTimes(4);
     // Global payment references/indexes may be sanitized, but no user document is deleted.
     const writes = payments.commitWrites.mock.calls.flatMap(([batch]) => batch);
     expect(writes.some((write) => write.delete?.startsWith("doc:users/"))).toBe(false);

@@ -14,6 +14,12 @@ const {
   PAYMENT_DURATION_MS,
   errorResponse,
 } = require("../../../lib/payments");
+const {
+  FIXED_SENDER_AMOUNT_MODE,
+  FIXED_UNBOUND_AMOUNT_MODE,
+  normalizeSenderAddress,
+  senderIndexPath,
+} = require("../../../lib/blockchain-sender");
 
 module.exports = async function createBlockchainInvoice(req, res) {
   if (!requirePost(req, res)) return;
@@ -25,6 +31,7 @@ module.exports = async function createBlockchainInvoice(req, res) {
     const user = await getDocument(userPath);
     if (!user) throw new HttpError(409, "No se encontró el perfil de tu cuenta.");
 
+    const body = req.body && typeof req.body === "object" ? req.body : {};
     const constants = getPaymentConstants();
     const createdAt = new Date();
     const expiresAt = new Date(createdAt.getTime() + PAYMENT_DURATION_MS);
@@ -32,17 +39,21 @@ module.exports = async function createBlockchainInvoice(req, res) {
     const existingInvoice = existingPayments.find(({ data }) =>
       data?.provider === "blockchain_bep20" &&
       data?.status === "pending" &&
+      // Unbound fixed invoices can no longer be verified automatically: issue a new one.
+      data?.amountMode !== FIXED_UNBOUND_AMOUNT_MODE &&
       data?.expiresAt &&
       Date.parse(data.expiresAt) > createdAt.getTime()
     );
 
     if (existingInvoice) {
       const old = existingInvoice.data;
+      const boundToSender = old.amountMode === FIXED_SENDER_AMOUNT_MODE;
       return sendJson(res, 200, {
         paymentId: old.paymentId,
         amount: old.amount,
         amountUnits8: old.amountUnits8,
         amountMode: old.amountMode || "legacy_fractional",
+        senderAddress: boundToSender ? old.senderAddress : undefined,
         currency: old.currency,
         priceUsd: constants.priceUsd,
         network: old.network,
@@ -50,14 +61,41 @@ module.exports = async function createBlockchainInvoice(req, res) {
         recipient: old.recipient,
         tokenContract: old.tokenContract,
         expiresAt: old.expiresAt,
-        instructions: old.amountMode === "fixed_15_v1"
-          ? "Ya tienes una orden BEP20 pendiente. Envía exactamente 15 USDT y después introduce el TxID."
+        instructions: boundToSender
+          ? "Ya tienes una orden BEP20 pendiente. Envía exactamente 15 USDT desde la wallet " + old.senderAddress + " y después introduce el TxID."
           : "Ya tienes una orden BEP20 pendiente creada con el importe indicado. Envía ese importe y después introduce el TxID.",
       });
     }
 
-    // New invoices use a fixed price. Keep returning an existing pending invoice
-    // with its original amount so an in-flight payment is not invalidated.
+    const senderAddress = normalizeSenderAddress(body.senderAddress);
+    if (!senderAddress) {
+      throw new HttpError(400, "Introduce la dirección BEP20 de tu propia wallet desde la que enviarás el pago (0x seguido de 40 caracteres).");
+    }
+    if (senderAddress === String(constants.providerAddress || "").toLowerCase()) {
+      throw new HttpError(400, "La wallet de origen no puede ser la dirección de recepción de JJXCAPITAL.");
+    }
+
+    // Reserve the sender wallet so that no two users hold a live order for the
+    // same wallet. Otherwise anyone could declare a known payer's wallet and
+    // race to claim their transfer.
+    const indexPath = senderIndexPath(senderAddress);
+    const previousIndex = await getDocument(indexPath);
+    if (previousIndex && previousIndex.data?.uid !== claims.sub) {
+      const previousExpiry = Date.parse(previousIndex.data?.expiresAt || "");
+      // Treat malformed reservations as live rather than risk a shared wallet.
+      let reservationIsLive = !Number.isFinite(previousExpiry) || previousExpiry > createdAt.getTime();
+      if (reservationIsLive && previousIndex.data?.uid &&
+          /^[a-f0-9]{32}$/.test(String(previousIndex.data?.paymentId || ""))) {
+        const previousPayment = await getDocument(
+          "users/" + previousIndex.data.uid + "/payments/" + previousIndex.data.paymentId
+        );
+        reservationIsLive = previousPayment?.data?.status === "pending";
+      }
+      if (reservationIsLive) {
+        throw new HttpError(409, "Esa wallet ya está vinculada a otra orden de pago pendiente. Usa otra wallet propia o inténtalo de nuevo cuando caduque.");
+      }
+    }
+
     const paymentId = crypto.randomUUID().replace(/-/g, "");
     const paymentPath = userPath + "/payments/" + paymentId;
     const amountUnits8 = 1500000000;
@@ -70,7 +108,8 @@ module.exports = async function createBlockchainInvoice(req, res) {
       plan: "pro",
       amount,
       amountUnits8,
-      amountMode: "fixed_15_v1",
+      amountMode: FIXED_SENDER_AMOUNT_MODE,
+      senderAddress,
       currency: constants.currency,
       network: constants.network,
       chainId: constants.chainId,
@@ -81,15 +120,32 @@ module.exports = async function createBlockchainInvoice(req, res) {
       expiresAt,
     };
 
-    await commitWrites([{
-      update: { name: documentName(paymentPath), fields: toFields(payment) },
-      currentDocument: { exists: false },
-    }]);
+    try {
+      await commitWrites([
+        {
+          update: { name: documentName(paymentPath), fields: toFields(payment) },
+          currentDocument: { exists: false },
+        },
+        {
+          update: {
+            name: documentName(indexPath),
+            fields: toFields({ uid: claims.sub, paymentId, senderAddress, createdAt, expiresAt }),
+          },
+          currentDocument: previousIndex
+            ? (previousIndex.updateTime ? { updateTime: previousIndex.updateTime } : { exists: true })
+            : { exists: false },
+        },
+      ]);
+    } catch (error) {
+      if (!(error instanceof HttpError) || error.statusCode >= 500) throw error;
+      throw new HttpError(409, "Esa wallet se acaba de vincular a otra orden. Inténtalo de nuevo en unos segundos.");
+    }
     return sendJson(res, 201, {
       paymentId,
       amount,
       amountUnits8,
-      amountMode: "fixed_15_v1",
+      amountMode: FIXED_SENDER_AMOUNT_MODE,
+      senderAddress,
       currency: constants.currency,
       priceUsd: constants.priceUsd,
       network: constants.network,
@@ -97,7 +153,7 @@ module.exports = async function createBlockchainInvoice(req, res) {
       recipient: constants.providerAddress,
       tokenContract: constants.tokenContract,
       expiresAt: expiresAt.toISOString(),
-      instructions: "Envía exactamente 15 USDT por BNB Smart Chain (BEP20). El servidor verificará el TxID, el contrato, el destinatario, el importe y las confirmaciones.",
+      instructions: "Envía exactamente 15 USDT por BNB Smart Chain (BEP20) desde la wallet " + senderAddress + ". El servidor verificará el TxID, el remitente, el contrato, el destinatario, el importe y las confirmaciones.",
     });
   } catch (error) {
     return errorResponse(res, error);
