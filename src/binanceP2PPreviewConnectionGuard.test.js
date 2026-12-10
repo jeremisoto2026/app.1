@@ -36,6 +36,12 @@ const originalVercelEnv = process.env.VERCEL_ENV;
 describe("P2P API connection guard in Preview", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // CRA enables resetMocks, which drops the factory implementation before each test.
+    payments.sendJson.mockImplementation((res, status, payload) => {
+      res.statusCode = status;
+      res.body = payload;
+      return res;
+    });
     process.env.VERCEL_ENV = "preview";
   });
 

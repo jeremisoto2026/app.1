@@ -17,6 +17,11 @@ const {
   getPaymentTransactionReferencePath,
   getLegacyPaymentTransactionPath,
 } = require("../../../lib/payment-reference");
+const {
+  FIXED_SENDER_AMOUNT_MODE,
+  FIXED_UNBOUND_AMOUNT_MODE,
+  normalizeSenderAddress,
+} = require("../../../lib/blockchain-sender");
 
 const parseTopicAddress = (topic) => {
   const value = String(topic || "").toLowerCase();
@@ -73,7 +78,18 @@ module.exports = async function verifyBlockchainPayment(req, res) {
         constants.recipient !== "0x4c64b783f1babc0a2fe62f174873f415393c2269") {
       throw new HttpError(503, "La dirección de recepción configurada no coincide con esta orden. Contacta con soporte.");
     }
-    const isFixedAmountInvoice = paymentDocument.data.amountMode === "fixed_15_v1";
+    if (paymentDocument.data.amountMode === FIXED_UNBOUND_AMOUNT_MODE) {
+      // Every unbound fixed order expects the same 15 USDT to the same public
+      // address, so the transfer cannot be attributed to this customer.
+      throw new HttpError(409, "Esta orden se creó sin wallet de origen y no puede verificarse automáticamente. Si ya enviaste el pago, contacta con soporte con el TxID; si no, crea una nueva orden.");
+    }
+    const isFixedAmountInvoice = paymentDocument.data.amountMode === FIXED_SENDER_AMOUNT_MODE;
+    const senderAddress = isFixedAmountInvoice
+      ? normalizeSenderAddress(paymentDocument.data.senderAddress)
+      : "";
+    if (isFixedAmountInvoice && !senderAddress) {
+      throw new HttpError(503, "La orden no contiene una wallet de origen válida. Crea una nueva orden.");
+    }
     const isValidFixedAmount = constants.amountUnits8 === 1500000000 && constants.amount === 15;
     const isValidLegacyAmount = Number.isSafeInteger(constants.amountUnits8) &&
       constants.amountUnits8 >= 1500010000 && constants.amountUnits8 <= 1500990000 &&
@@ -120,7 +136,7 @@ module.exports = async function verifyBlockchainPayment(req, res) {
     const blockTimestampSeconds = Number.parseInt(transactionBlock?.timestamp || "", 16);
     const blockTimestampMs = blockTimestampSeconds * 1000;
     if (!Number.isFinite(blockTimestampMs) ||
-        blockTimestampMs < invoiceCreatedAt - (isFixedAmountInvoice ? 2_000 : 120_000) ||
+        blockTimestampMs < invoiceCreatedAt - (isFixedAmountInvoice ? 0 : 120_000) ||
         blockTimestampMs > invoiceExpiresAt) {
       throw new HttpError(410, "La transferencia se incluyó fuera del periodo de validez de esta orden. Contacta con soporte para revisar el ingreso.");
     }
@@ -150,6 +166,7 @@ module.exports = async function verifyBlockchainPayment(req, res) {
       if (!Array.isArray(log.topics) ||
           String(log.topics[0] || "").toLowerCase() !== TRANSFER_TOPIC ||
           parseTopicAddress(log.topics[2]) !== recipient) continue;
+      if (isFixedAmountInvoice && parseTopicAddress(log.topics[1]) !== senderAddress) continue;
       if (!/^0x[0-9a-f]+$/i.test(String(log.data || ""))) continue;
       receivedUnits += BigInt(log.data);
       transferCount += 1;
@@ -160,7 +177,7 @@ module.exports = async function verifyBlockchainPayment(req, res) {
       (10n ** BigInt(USDT_DECIMALS - fractionalDigits));
     if (!transferCount || receivedUnits !== expectedUnits) {
       throw new HttpError(400, isFixedAmountInvoice
-        ? "No se ha encontrado una transferencia de exactamente 15 USDT del contrato BEP20 configurado a la dirección de recepción. Revisa la red, el token y el destinatario."
+        ? "No se ha encontrado una transferencia de exactamente 15 USDT desde la wallet " + senderAddress + " a la dirección de recepción con el contrato BEP20 configurado. Revisa la wallet de origen, la red, el token y el destinatario."
         : "No se ha encontrado una transferencia por el importe exacto de esta orden pendiente del contrato USDT BEP20 configurado a la dirección de recepción.");
     }
 

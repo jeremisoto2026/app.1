@@ -1,0 +1,8 @@
+{
+  "name": "jjxcapital-p2p-sync-worker",
+  "private": true,
+  "description": "Cloudflare Worker that triggers JJXCAPITAL P2P background sync. Workers Builds runs from this folder; this file keeps `npm run build` from falling through to the frontend's craco build at the repository root.",
+  "scripts": {
+    "build": "echo \"No build step: Wrangler bundles binance-p2p-sync-worker.js during deploy.\""
+  }
+}
