@@ -6,6 +6,8 @@ import {
   DocumentTextIcon,
   ClockIcon,
   UserCircleIcon,
+  ChevronDoubleLeftIcon,
+  ShieldCheckIcon,
 } from "@heroicons/react/24/outline";
 import {
   ChartBarIcon as ChartBarSolidIcon,
@@ -25,39 +27,73 @@ const tabs = [
   { id: "profile", icon: UserCircleIcon, activeIcon: UserCircleSolidIcon, label: "Perfil", mobileLabel: "Perfil" },
 ];
 
-const NavigationBar = ({ activeTab, onTabChange }) => (
-  <nav aria-label="Navegación principal" className="jjx-nav">
-    <div className="jjx-nav-inner">
-      <span className="jjx-nav-brand" aria-hidden="true">
-        <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" />
-        <span>JJXCAPITAL</span>
-      </span>
-      <div className="jjx-nav-tabs">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          const Icon = isActive ? tab.activeIcon : tab.icon;
+const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleCollapsed }) => {
+  const activeIndex = Math.max(0, tabs.findIndex((tab) => tab.id === activeTab));
 
-          return (
+  return (
+    <nav
+      aria-label="Navegación principal"
+      className={"jjx-nav" + (collapsed ? " is-collapsed" : "")}
+      style={{ "--nav-index": activeIndex, "--nav-count": tabs.length }}
+    >
+      <div className="jjx-nav-inner">
+        <span className="jjx-nav-brand" aria-hidden="true">
+          <span className="jjx-nav-brand-mark">
+            <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" />
+          </span>
+          <span className="jjx-nav-brand-name">JJXCAPITAL</span>
+        </span>
+
+        <span className="jjx-nav-section" aria-hidden="true">Menú</span>
+
+        <div className="jjx-nav-tabs">
+          <span className="jjx-nav-indicator" aria-hidden="true" />
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            const Icon = isActive ? tab.activeIcon : tab.icon;
+
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-current={isActive ? "page" : undefined}
+                aria-label={tab.label}
+                title={collapsed ? tab.label : undefined}
+                onClick={() => onTabChange(tab.id)}
+                className={"jjx-nav-tab" + (isActive ? " is-active" : "")}
+              >
+                <Icon className="jjx-nav-icon" aria-hidden="true" />
+                <span className="jjx-nav-label jjx-nav-label-mobile">{tab.mobileLabel}</span>
+                <span className="jjx-nav-label jjx-nav-label-desktop">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="jjx-nav-foot">
+          <span className="jjx-nav-status" aria-hidden="true">
+            <ShieldCheckIcon />
+            <span>
+              <strong>APIs en solo lectura</strong>
+              <small>Sin acceso a tus fondos</small>
+            </span>
+          </span>
+          {onToggleCollapsed && (
             <button
-              key={tab.id}
               type="button"
-              aria-current={isActive ? "page" : undefined}
-              aria-label={tab.label}
-              onClick={() => onTabChange(tab.id)}
-              className={"jjx-nav-tab" + (isActive ? " is-active" : "")}
+              className="jjx-nav-collapse"
+              onClick={onToggleCollapsed}
+              aria-expanded={!collapsed}
+              title={collapsed ? "Expandir menú" : "Contraer menú"}
             >
-              <Icon className="jjx-nav-icon" aria-hidden="true" />
-              <span className="jjx-nav-label jjx-nav-label-mobile">{tab.mobileLabel}</span>
-              <span className="jjx-nav-label jjx-nav-label-desktop">{tab.label}</span>
+              <ChevronDoubleLeftIcon aria-hidden="true" />
+              <span>{collapsed ? "Expandir menú" : "Contraer menú"}</span>
             </button>
-          );
-        })}
+          )}
+        </div>
       </div>
-      <span className="jjx-nav-status" aria-hidden="true">
-        <span className="jjx-nav-status-dot" /> APIs en solo lectura
-      </span>
-    </div>
-  </nav>
-);
+    </nav>
+  );
+};
 
 export default NavigationBar;

@@ -1,5 +1,5 @@
-/* JJXCAPITAL · Comprobante design system.
-   Every number reads like a transfer receipt: referenced, itemised, stamped.
+/* JJXCAPITAL · Midnight design system.
+   Deep navy surfaces, violet-to-cyan accent light, calm motion.
    Tokens are RGB triplets so Tailwind can apply alpha (rgb(var(--x) / a)). */
 
 @font-face {
@@ -40,85 +40,93 @@
 @tailwind utilities;
 
 @layer base {
-  /* Carbon: the default. Charcoal ground, hairline rules, stamp-pad violet. */
+  /* Midnight: the default. Deep navy ground, violet-to-cyan accent light. */
   :root,
   html[data-jjx-theme="dark"] {
     color-scheme: dark;
-    --canvas: 14 15 17;
-    --canvas-deep: 9 10 11;
-    --panel: 22 24 28;
-    --panel-2: 30 33 38;
-    --panel-3: 40 44 50;
-    --rule: 46 50 57;
-    --rule-strong: 64 69 78;
-    --ink: 238 240 243;
-    --ink-2: 194 199 207;
-    --ink-3: 146 152 163;
-    --ink-4: 110 116 127;
+    --canvas: 6 9 19;
+    --canvas-deep: 3 5 12;
+    --panel: 12 17 32;
+    --panel-2: 18 24 43;
+    --panel-3: 27 35 60;
+    --rule: 32 41 68;
+    --rule-strong: 50 62 98;
+    --ink: 240 243 252;
+    --ink-2: 196 204 226;
+    --ink-3: 142 153 184;
+    --ink-4: 104 115 148;
 
-    --stamp: 150 132 255;
-    --stamp-strong: 106 78 240;
-    --stamp-soft: 200 191 255;
-    --stamp-tint: 38 32 76;
+    --stamp: 139 124 255;
+    --stamp-strong: 112 92 255;
+    --stamp-soft: 199 190 255;
+    --stamp-tint: 31 27 74;
     --on-stamp: 255 255 255;
+    --accent-2: 56 189 248;
+    --accent-3: 236 72 153;
 
-    --gain: 72 214 143;
-    --gain-strong: 24 160 98;
-    --gain-soft: 170 240 203;
-    --gain-tint: 15 46 33;
+    --gain: 52 211 153;
+    --gain-strong: 16 185 129;
+    --gain-soft: 167 243 208;
+    --gain-tint: 8 46 40;
 
-    --loss: 255 118 133;
-    --loss-strong: 214 52 74;
-    --loss-soft: 255 198 204;
-    --loss-tint: 62 21 28;
+    --loss: 251 113 133;
+    --loss-strong: 225 29 72;
+    --loss-soft: 254 205 211;
+    --loss-tint: 60 14 30;
 
-    --caution: 243 189 86;
-    --caution-strong: 201 141 22;
-    --caution-soft: 251 226 174;
-    --caution-tint: 58 42 12;
+    --caution: 251 191 36;
+    --caution-strong: 217 119 6;
+    --caution-soft: 253 230 138;
+    --caution-tint: 56 38 8;
 
     --shadow-color: 0 0 0;
-    --shadow-strength: 0.45;
+    --shadow-strength: 0.5;
+    --surface-highlight: 255 255 255;
+    --surface-highlight-a: 0.05;
   }
 
-  /* Paper: cool receipt stock, near-black ink. */
+  /* Daylight: cool white surfaces, same violet accent. */
   html[data-jjx-theme="light"] {
     color-scheme: light;
-    --canvas: 238 240 243;
-    --canvas-deep: 228 231 235;
+    --canvas: 245 247 252;
+    --canvas-deep: 233 237 246;
     --panel: 255 255 255;
-    --panel-2: 247 248 250;
-    --panel-3: 234 237 241;
-    --rule: 219 223 229;
-    --rule-strong: 192 198 207;
-    --ink: 19 21 25;
-    --ink-2: 56 62 72;
-    --ink-3: 88 95 108;
-    --ink-4: 128 135 148;
+    --panel-2: 247 248 252;
+    --panel-3: 236 239 247;
+    --rule: 225 229 240;
+    --rule-strong: 200 207 224;
+    --ink: 14 18 34;
+    --ink-2: 52 60 84;
+    --ink-3: 88 98 124;
+    --ink-4: 128 138 164;
 
-    --stamp: 84 56 214;
-    --stamp-strong: 84 56 214;
-    --stamp-soft: 66 40 182;
-    --stamp-tint: 236 233 255;
+    --stamp: 92 64 230;
+    --stamp-strong: 96 70 245;
+    --stamp-soft: 72 46 200;
+    --stamp-tint: 238 235 255;
     --on-stamp: 255 255 255;
+    --accent-2: 2 132 199;
+    --accent-3: 219 39 119;
 
-    --gain: 10 120 72;
-    --gain-strong: 10 120 72;
-    --gain-soft: 8 96 58;
-    --gain-tint: 225 244 234;
+    --gain: 4 120 87;
+    --gain-strong: 5 150 105;
+    --gain-soft: 6 95 70;
+    --gain-tint: 220 247 236;
 
-    --loss: 190 38 60;
-    --loss-strong: 190 38 60;
-    --loss-soft: 150 28 46;
-    --loss-tint: 252 233 236;
+    --loss: 190 18 60;
+    --loss-strong: 225 29 72;
+    --loss-soft: 159 18 57;
+    --loss-tint: 255 230 236;
 
-    --caution: 138 90 0;
-    --caution-strong: 168 108 0;
-    --caution-soft: 106 68 0;
-    --caution-tint: 253 243 218;
+    --caution: 146 84 0;
+    --caution-strong: 217 119 6;
+    --caution-soft: 120 70 0;
+    --caution-tint: 254 243 199;
 
-    --shadow-color: 30 36 48;
-    --shadow-strength: 0.10;
+    --shadow-color: 30 40 80;
+    --shadow-strength: 0.12;
+    --surface-highlight: 255 255 255;
+    --surface-highlight-a: 0.7;
   }
 
   :root {
@@ -138,11 +146,12 @@
     --space-16: 64px;
     --space-24: 96px;
 
-    /* Radii: crisp paper corners. */
-    --radius-xs: 4px;
-    --radius-sm: 6px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
+    /* Radii: soft, consistent corners. */
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
     --radius-pill: 999px;
     --radius: 0.5rem;
 
@@ -159,9 +168,14 @@
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
     --dur-fast: 140ms;
-    --dur: 220ms;
+    --dur: 240ms;
+    --dur-slow: 560ms;
+    --ease-spring: cubic-bezier(0.3, 1.12, 0.5, 1);
+    --grad-accent: linear-gradient(135deg, rgb(var(--stamp-strong)) 0%, rgb(99 102 241) 55%, rgb(var(--accent-2)) 120%);
 
-    --mobile-nav-space: calc(92px + env(safe-area-inset-bottom, 0px));
+    --mobile-nav-space: calc(104px + env(safe-area-inset-bottom, 0px));
+    --sidebar-w: 256px;
+    --sidebar-w-collapsed: 80px;
   }
 
   *,
