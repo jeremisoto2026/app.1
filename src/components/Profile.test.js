@@ -120,23 +120,14 @@ describe("Profile", () => {
     expect(supportLink.getAttribute("rel")).toContain("noopener");
   });
 
-  test("offers an exchange payment option without the sender wallet field", async () => {
+  test("offers only the exchange payment, without a wallet choice or sender field", async () => {
     await act(async () => {
       root.render(<Profile />);
     });
 
-    expect(container.querySelector("#blockchain-sender-address")).toBeTruthy();
-    const exchangeOption = Array.from(container.querySelectorAll("[role=radio]")).find(
-      (option) => option.textContent.trim() === "Desde un exchange"
-    );
-    expect(exchangeOption).toBeTruthy();
-
-    await act(async () => {
-      exchangeOption.click();
-    });
-
-    expect(exchangeOption.getAttribute("aria-checked")).toBe("true");
+    expect(container.querySelector("[role=radiogroup]")).toBeNull();
     expect(container.querySelector("#blockchain-sender-address")).toBeNull();
+    expect(container.textContent).not.toContain("Mi wallet");
     expect(container.textContent).toContain("Deben llegar 15 USDT exactos.");
     expect(container.textContent).toContain("Crear orden para pagar desde un exchange");
   });
