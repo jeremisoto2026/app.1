@@ -31,7 +31,7 @@ Existing imported operation documents are not deleted automatically when the con
 - The Profile card offers manual connect, status, sync and disconnect.
 - The authenticated app performs a best-effort background sync while a user is active.
 - The existing protected GitHub Actions workflow runs every five minutes as a backup for Binance and Bybit using the same short-lived GitHub Actions OIDC identity.
-- The existing Cloudflare Worker `jjxcapital-binance-p2p-sync` handles both providers every minute. It sends Binance to the original endpoint and Bybit to the same endpoint with `?provider=bybit`.
+- The existing Cloudflare Worker `jjxcapital-binance-p2p-sync` handles both providers every 15 minutes (each account at most every 30 minutes). It sends Binance to the original endpoint and Bybit to the same endpoint with `?provider=bybit`.
 - Cloudflare uses separate secrets: BINANCE_P2P_SCHEDULER_SECRET and BYBIT_P2P_SCHEDULER_SECRET. Each must match its corresponding sensitive Production environment variable in Vercel.
 - The Bybit backend maintains its own Firestore scheduler lock and cursor under systemJobs/bybitP2PBackgroundSync.
 

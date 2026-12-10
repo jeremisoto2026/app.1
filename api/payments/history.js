@@ -1,7 +1,7 @@
 const {
   sendJson,
   requireFirebaseUser,
-  listDocuments,
+  listRecentDocuments,
   errorResponse,
 } = require("../../lib/payments");
 
@@ -13,7 +13,7 @@ module.exports = async function listPaymentHistory(req, res) {
 
   try {
     const claims = await requireFirebaseUser(req);
-    const documents = await listDocuments("users/" + claims.sub + "/payments", 50);
+    const documents = await listRecentDocuments("users/" + claims.sub + "/payments", "createdAt", 50);
     const payments = documents.map((document) => ({
       ...document.data,
       id: document.id,

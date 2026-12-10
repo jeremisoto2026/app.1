@@ -21,7 +21,9 @@ const {
 const {
   FIXED_SENDER_AMOUNT_MODE,
   FIXED_UNBOUND_AMOUNT_MODE,
+  EXCHANGE_AMOUNT_MODE,
   normalizeSenderAddress,
+  senderIndexPath,
 } = require("../../../lib/blockchain-sender");
 
 const parseTopicAddress = (topic) => {
@@ -84,11 +86,13 @@ module.exports = async function verifyBlockchainPayment(req, res) {
       // address, so the transfer cannot be attributed to this customer.
       throw new HttpError(409, "Esta orden se creó sin wallet de origen y no puede verificarse automáticamente. Si ya enviaste el pago, contacta con soporte con el TxID; si no, crea una nueva orden.");
     }
-    const isFixedAmountInvoice = paymentDocument.data.amountMode === FIXED_SENDER_AMOUNT_MODE;
-    const senderAddress = isFixedAmountInvoice
+    const isSenderBound = paymentDocument.data.amountMode === FIXED_SENDER_AMOUNT_MODE;
+    const isExchangeInvoice = paymentDocument.data.amountMode === EXCHANGE_AMOUNT_MODE;
+    const isFixedAmountInvoice = isSenderBound || isExchangeInvoice;
+    const senderAddress = isSenderBound
       ? normalizeSenderAddress(paymentDocument.data.senderAddress)
       : "";
-    if (isFixedAmountInvoice && !senderAddress) {
+    if (isSenderBound && !senderAddress) {
       throw new HttpError(503, "La orden no contiene una wallet de origen válida. Crea una nueva orden.");
     }
     const isValidFixedAmount = constants.amountUnits8 === 1500000000 && constants.amount === 15;
@@ -162,24 +166,44 @@ module.exports = async function verifyBlockchainPayment(req, res) {
     const recipient = constants.recipient;
     let receivedUnits = 0n;
     let transferCount = 0;
+    const transferSenders = new Set();
     for (const log of receipt.logs || []) {
       if (String(log.address || "").toLowerCase() !== constants.tokenContract) continue;
       if (!Array.isArray(log.topics) ||
           String(log.topics[0] || "").toLowerCase() !== TRANSFER_TOPIC ||
           parseTopicAddress(log.topics[2]) !== recipient) continue;
-      if (isFixedAmountInvoice && parseTopicAddress(log.topics[1]) !== senderAddress) continue;
+      if (isSenderBound && parseTopicAddress(log.topics[1]) !== senderAddress) continue;
       if (!/^0x[0-9a-f]+$/i.test(String(log.data || ""))) continue;
       receivedUnits += BigInt(log.data);
       transferCount += 1;
+      transferSenders.add(parseTopicAddress(log.topics[1]));
     }
 
     const fractionalDigits = 8;
     const expectedUnits = BigInt(String(constants.amountUnits8)) *
       (10n ** BigInt(USDT_DECIMALS - fractionalDigits));
-    if (!transferCount || receivedUnits !== expectedUnits) {
-      throw new HttpError(400, isFixedAmountInvoice
+    if (!transferCount || receivedUnits !== expectedUnits ||
+        (isExchangeInvoice && transferCount !== 1)) {
+      throw new HttpError(400, isSenderBound
         ? "No se ha encontrado una transferencia de exactamente 15 USDT desde la wallet " + senderAddress + " a la dirección de recepción con el contrato BEP20 configurado. Revisa la wallet de origen, la red, el token y el destinatario."
-        : "No se ha encontrado una transferencia por el importe exacto de esta orden pendiente del contrato USDT BEP20 configurado a la dirección de recepción.");
+        : isExchangeInvoice
+          ? "No se ha encontrado un retiro de exactamente 15 USDT a la dirección de recepción con el contrato USDT BEP20. Si tu exchange descontó la comisión y llegó menos, contacta con soporte con el TxID."
+          : "No se ha encontrado una transferencia por el importe exacto de esta orden pendiente del contrato USDT BEP20 configurado a la dirección de recepción.");
+    }
+
+    const fromAddress = [...transferSenders][0] || "";
+    if (isExchangeInvoice) {
+      // Exchange orders are not bound to a sender. Refuse a transfer sent from
+      // a wallet another account reserved for an order whose window covers the
+      // transfer, so a self-custody payment cannot be claimed by someone else.
+      const reservation = fromAddress ? await getDocument(senderIndexPath(fromAddress)) : null;
+      const reservedFrom = Date.parse(reservation?.data?.createdAt || "");
+      const reservedUntil = Date.parse(reservation?.data?.expiresAt || "");
+      const coversTransfer = !Number.isFinite(reservedFrom) || !Number.isFinite(reservedUntil) ||
+        (blockTimestampMs >= reservedFrom && blockTimestampMs <= reservedUntil);
+      if (reservation && reservation.data?.uid !== claims.sub && coversTransfer) {
+        throw new HttpError(409, "Esta transferencia se envió desde una wallet vinculada a la orden de otra cuenta y no puede usarse aquí.");
+      }
     }
 
     const userDocument = await getDocument(userPath);
@@ -202,6 +226,7 @@ module.exports = async function verifyBlockchainPayment(req, res) {
     const paymentUpdate = {
       status: "paid",
       txHash,
+      ...(fromAddress ? { fromAddress } : {}),
       blockNumber: txBlock,
       confirmations,
       verifiedAt: now,

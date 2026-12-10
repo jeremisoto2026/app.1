@@ -40,7 +40,7 @@ module.exports = async function createOperation(req, res) {
     const fee = input.fee === "" || input.fee === null || input.fee === undefined ? 0 : Number(input.fee);
     if (!EXCHANGES.includes(exchange) || !OPERATION_TYPES.includes(operationType) ||
         !CRYPTO_CURRENCIES.includes(cryptoCode) || !FIAT_CURRENCIES.includes(fiat) ||
-        cryptoCode === fiat || !sessionId ||
+        cryptoCode === fiat || !/^[a-f0-9]{32}$/i.test(sessionId) ||
         !Number.isFinite(amount) || amount <= 0 ||
         !Number.isFinite(rate) || rate <= 0 ||
         !Number.isFinite(fee) || fee < 0) {

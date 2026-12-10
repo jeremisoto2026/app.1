@@ -120,6 +120,18 @@ describe("Profile", () => {
     expect(supportLink.getAttribute("rel")).toContain("noopener");
   });
 
+  test("offers only the exchange payment, without a wallet choice or sender field", async () => {
+    await act(async () => {
+      root.render(<Profile />);
+    });
+
+    expect(container.querySelector("[role=radiogroup]")).toBeNull();
+    expect(container.querySelector("#blockchain-sender-address")).toBeNull();
+    expect(container.textContent).not.toContain("Mi wallet");
+    expect(container.textContent).toContain("Deben llegar 15 USDT exactos.");
+    expect(container.textContent).toContain("Crear orden para pagar desde un exchange");
+  });
+
   test("hides the Production payment wallet and checkout in Preview", async () => {
     const originalVercelEnvironment = process.env.REACT_APP_VERCEL_ENV;
     process.env.REACT_APP_VERCEL_ENV = "preview";

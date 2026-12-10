@@ -260,3 +260,158 @@ describe("BEP20 verification only accepts the declared sender", () => {
     expect(payments.activateProWithPayment).not.toHaveBeenCalled();
   });
 });
+
+describe("BEP20 orders paid from an exchange", () => {
+  const createdAt = new Date(Date.now() - 10 * 60 * 1000);
+  const expiresAt = new Date(createdAt.getTime() + 30 * 60 * 1000);
+  const blockTimeMs = createdAt.getTime() + 60000;
+  const EXCHANGE_HOT_WALLET = "0x" + "3".repeat(40);
+
+  const exchangePayment = () => ({
+    updateTime: "payment-version",
+    data: {
+      uid: "user-a",
+      paymentId: PAYMENT_ID,
+      provider: "blockchain_bep20",
+      status: "pending",
+      amount: 15,
+      amountUnits8: 1500000000,
+      amountMode: "fixed_15_exchange_v1",
+      recipient: RECEIVER,
+      tokenContract: payments.BSC_USDT_CONTRACT,
+      chainId: 56,
+      createdAt: createdAt.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+    },
+  });
+
+  const mockTransfer = (from, units = 15n * 10n ** 18n) => {
+    payments.rpc.mockImplementation(async (method) => {
+      if (method === "eth_getTransactionReceipt") {
+        return {
+          transactionHash: TX_HASH,
+          status: "0x1",
+          blockNumber: "0x64",
+          logs: [{
+            address: payments.BSC_USDT_CONTRACT,
+            topics: [payments.TRANSFER_TOPIC, topicFor(from), topicFor(RECEIVER)],
+            data: "0x" + units.toString(16),
+          }],
+        };
+      }
+      if (method === "eth_getBlockByNumber") return { timestamp: "0x" + Math.floor(blockTimeMs / 1000).toString(16) };
+      if (method === "eth_chainId") return "0x38";
+      if (method === "eth_blockNumber") return "0x80";
+      return null;
+    });
+  };
+
+  const useDocuments = (extra = {}) => {
+    payments.getDocument.mockImplementation(async (path) => {
+      if (path === "users/user-a") return { data: { uid: "user-a" } };
+      if (path === "users/user-a/payments/" + PAYMENT_ID) return exchangePayment();
+      return extra[path] || null;
+    });
+  };
+
+  const verify = async () => {
+    const res = {};
+    await verifyPayment({ method: "POST", body: { paymentId: PAYMENT_ID, txHash: TX_HASH } }, res);
+    return res;
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    setUpPaymentMocks();
+  });
+
+  test("creates an exchange order without a sender wallet or reservation", async () => {
+    useDocuments();
+    const res = {};
+    await createInvoice({ method: "POST", body: { mode: "exchange" } }, res);
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body).toMatchObject({ amount: 15, amountMode: "fixed_15_exchange_v1" });
+    expect(res.body.senderAddress).toBeUndefined();
+    const [writes] = payments.commitWrites.mock.calls[0];
+    expect(writes).toHaveLength(1);
+    expect(writes[0].update.fields).toMatchObject({ amountMode: "fixed_15_exchange_v1", status: "pending" });
+    expect(writes[0].update.fields.senderAddress).toBeUndefined();
+  });
+
+  test("does not hand a pending own-wallet order to an exchange request", async () => {
+    useDocuments();
+    payments.listDocuments.mockResolvedValue([{
+      data: {
+        paymentId: OTHER_PAYMENT_ID,
+        provider: "blockchain_bep20",
+        status: "pending",
+        amountMode: "fixed_15_sender_v1",
+        senderAddress: PAYER,
+        expiresAt: new Date(Date.now() + 600000).toISOString(),
+      },
+    }]);
+    const res = {};
+    await createInvoice({ method: "POST", body: { mode: "exchange" } }, res);
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.paymentId).not.toBe(OTHER_PAYMENT_ID);
+    expect(res.body.amountMode).toBe("fixed_15_exchange_v1");
+  });
+
+  test("activates Pro for a 15 USDT withdrawal from an exchange hot wallet", async () => {
+    useDocuments();
+    mockTransfer(EXCHANGE_HOT_WALLET);
+    const res = await verify();
+
+    expect(res.statusCode).toBe(200);
+    expect(payments.activateProWithPayment).toHaveBeenCalledTimes(1);
+    const [{ paymentUpdate }] = payments.activateProWithPayment.mock.calls[0];
+    expect(paymentUpdate).toMatchObject({ status: "paid", txHash: TX_HASH, fromAddress: EXCHANGE_HOT_WALLET });
+  });
+
+  test("refuses a transfer from a wallet another account reserved for that time", async () => {
+    useDocuments({
+      ["blockchainSenderIndex/" + PAYER]: {
+        data: {
+          uid: "victim",
+          paymentId: OTHER_PAYMENT_ID,
+          createdAt: new Date(blockTimeMs - 60000).toISOString(),
+          expiresAt: new Date(blockTimeMs + 60000).toISOString(),
+        },
+      },
+    });
+    mockTransfer(PAYER);
+    const res = await verify();
+
+    expect(res.statusCode).toBe(409);
+    expect(payments.activateProWithPayment).not.toHaveBeenCalled();
+  });
+
+  test("accepts a wallet whose other-account reservation does not cover the transfer", async () => {
+    useDocuments({
+      ["blockchainSenderIndex/" + PAYER]: {
+        data: {
+          uid: "someone",
+          paymentId: OTHER_PAYMENT_ID,
+          createdAt: new Date(blockTimeMs - 7200000).toISOString(),
+          expiresAt: new Date(blockTimeMs - 5400000).toISOString(),
+        },
+      },
+    });
+    mockTransfer(PAYER);
+    const res = await verify();
+
+    expect(res.statusCode).toBe(200);
+  });
+
+  test("rejects a withdrawal that arrived short after the exchange fee", async () => {
+    useDocuments();
+    mockTransfer(EXCHANGE_HOT_WALLET, 149n * 10n ** 17n);
+    const res = await verify();
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.error).toMatch(/soporte/);
+    expect(payments.activateProWithPayment).not.toHaveBeenCalled();
+  });
+});

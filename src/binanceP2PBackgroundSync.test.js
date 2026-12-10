@@ -134,6 +134,33 @@ describe("Binance P2P background scheduler endpoint", () => {
     expect(storedState.schedulerLockId).toBeNull();
   });
 
+  test("skips accounts that were synced recently without calling the sync", async () => {
+    payments.listConnectedBinanceP2PIntegrations.mockResolvedValue([
+      {
+        name: "projects/p/databases/(default)/documents/users/user-a/privateIntegrations/binanceP2P",
+        uid: "user-a",
+        data: {
+          connectionStatus: "connected",
+          encryptedCredentials: { ciphertext: "a" },
+          lastSyncAttemptAt: new Date(Date.now() - 60_000).toISOString(),
+        },
+      },
+      {
+        name: "projects/p/databases/(default)/documents/users/user-b/privateIntegrations/binanceP2P",
+        uid: "user-b",
+        data: { connectionStatus: "connected", encryptedCredentials: { ciphertext: "b" } },
+      },
+    ]);
+    const response = makeResponse();
+    await cron({
+      method: "POST",
+      headers: { authorization: "Bearer github-oidc-token" },
+    }, response);
+
+    expect(sync.syncUser).toHaveBeenCalledTimes(1);
+    expect(sync.syncUser).toHaveBeenCalledWith("user-b");
+  });
+
   test("advances the Firestore cursor so the next batch processes the next user", async () => {
     const firstResponse = makeResponse();
     await cron({
