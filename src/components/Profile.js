@@ -40,12 +40,9 @@ const EXCHANGE_AMOUNT_MODE = "fixed_15_exchange_v1";
 const isFixedAmountMode = (mode) =>
   mode === "fixed_15_sender_v1" || mode === "fixed_15_v1" || mode === EXCHANGE_AMOUNT_MODE;
 const BEP20_ADDRESS_PATTERN = /^0x[a-fA-F0-9]{40}$/;
-// Binance Pay needs Merchant credentials in Vercel; the option stays hidden until they are set.
-const BINANCE_PAY_ENABLED = process.env.REACT_APP_BINANCE_PAY_ENABLED === "true";
 const PAYMENT_METHODS = [
   { id: "wallet", label: "Mi wallet" },
   { id: "exchange", label: "Desde un exchange" },
-  ...(BINANCE_PAY_ENABLED ? [{ id: "binance_pay", label: "Binance Pay" }] : []),
 ];
 
 const formatDate = (timestamp, authDate) => {
@@ -155,25 +152,6 @@ export default function Profile() {
     setBlockchainTxHash("");
     setPaymentError("");
     setPaymentMessage("");
-  };
-
-  const createBinancePayOrder = async () => {
-    setPaymentActionLoading(true);
-    setPaymentAction("binance_pay");
-    setPaymentError("");
-    setPaymentMessage("");
-    try {
-      const data = await callPaymentApi("/api/payments/binance/create-order", {});
-      if (!/^https:\/\//.test(String(data.checkoutUrl || ""))) {
-        throw new Error("Binance Pay no devolvió un enlace de pago válido.");
-      }
-      setPaymentMessage("Te llevamos a Binance Pay. Cuando completes el pago, Pro se activará automáticamente.");
-      window.location.assign(data.checkoutUrl);
-    } catch (error) {
-      setPaymentError(error.message || "No se pudo crear la orden de Binance Pay.");
-      setPaymentActionLoading(false);
-      setPaymentAction("");
-    }
   };
 
   const createBlockchainInvoice = async () => {
@@ -659,7 +637,7 @@ export default function Profile() {
           <div className="profile-payment-heading">
             <div>
               <h3>Pagos y comprobantes</h3>
-              <p>Paga JJXCAPITAL Pro con USDT en BNB Smart Chain (BEP20) desde tu wallet o tu exchange{BINANCE_PAY_ENABLED ? ", o con Binance Pay" : ""}, con verificación automática.</p>
+              <p>Paga JJXCAPITAL Pro con USDT en BNB Smart Chain (BEP20) desde tu wallet o tu exchange, con verificación automática.</p>
             </div>
           </div>
           <div className="profile-payment-grid">
@@ -682,7 +660,7 @@ export default function Profile() {
                 ) : (
                   <>
                 <div className="mt-5 space-y-3">
-                  <div role="radiogroup" aria-label="Cómo quieres pagar" className={"grid gap-2 " + (PAYMENT_METHODS.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+                  <div role="radiogroup" aria-label="Cómo quieres pagar" className="grid grid-cols-2 gap-2">
                     {PAYMENT_METHODS.map((method) => (
                       <button
                         key={method.id}
@@ -700,20 +678,6 @@ export default function Profile() {
                     ))}
                   </div>
 
-                  {paymentMethod === "binance_pay" ? (
-                  <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
-                    <p className="text-sm font-semibold text-white">Binance Pay</p>
-                    <p className="mt-1 text-xs leading-5 text-slate-400">Paga 15 USDT desde tu cuenta de Binance con la app o escaneando un QR. No necesitas copiar direcciones ni TxID: Pro se activa en cuanto Binance confirma el pago.</p>
-                    <button
-                      type="button"
-                      onClick={createBinancePayOrder}
-                      disabled={paymentActionLoading}
-                      className="jjx-button-primary mt-4 w-full justify-center"
-                    >
-                      {paymentAction === "binance_pay" ? "Abriendo Binance Pay…" : "Pagar 15 USDT con Binance Pay"}
-                    </button>
-                  </div>
-                  ) : (
                   <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div>
@@ -845,7 +809,6 @@ export default function Profile() {
                       </form>
                     )}
                   </div>
-                  )}
 
                   {copyFeedback && <p role="status" className="text-xs leading-5 text-slate-300">{copyFeedback}</p>}
                   {paymentError && <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-3 text-xs leading-5 text-rose-200">{paymentError}</p>}
