@@ -70,6 +70,7 @@ module.exports = async function connectBinanceP2P(req, res) {
       apiKeyHint: credentials.apiKey.slice(-4),
       connectedAt: now,
       lastVerifiedAt: now,
+      readOnlyVerifiedAt: now,
       initialBackfillComplete: false,
       backfillStartTimestamp: now.getTime(),
       backfillEndTimestamp: now.getTime(),

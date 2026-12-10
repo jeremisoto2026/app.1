@@ -168,6 +168,11 @@ const History = () => {
     setIsExportDialogOpen(true);
   };
 
+  // Imported orders are deduplicated by their exchange order number, so the editor
+  // keeps it read-only: changing it would make the next sync import the order again.
+  const isImportedOperation = (operation) =>
+    operation?.source === "binance_p2p" || operation?.source === "bybit_p2p";
+
   const openEditDialog = (operation) => {
     setOperationToEdit(operation);
     setEditData({
@@ -237,7 +242,7 @@ const History = () => {
         fiat: editData.fiat,
       });
       const updates = {
-        order_id: editData.order_id.trim(),
+        ...(isImportedOperation(operationToEdit) ? {} : { order_id: editData.order_id.trim() }),
         exchange: editData.exchange,
         operation_type: editData.operation_type,
         crypto: editData.crypto,
@@ -1087,7 +1092,18 @@ const History = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="edit-order-id">Número de orden</Label>
-                <Input id="edit-order-id" value={editData.order_id} onChange={(event) => handleEditFieldChange("order_id", event.target.value)} autoComplete="off" />
+                <Input
+                  id="edit-order-id"
+                  value={editData.order_id}
+                  onChange={(event) => handleEditFieldChange("order_id", event.target.value)}
+                  autoComplete="off"
+                  readOnly={isImportedOperation(operationToEdit)}
+                  disabled={isImportedOperation(operationToEdit)}
+                  aria-describedby={isImportedOperation(operationToEdit) ? "edit-order-id-locked" : undefined}
+                />
+                {isImportedOperation(operationToEdit) && (
+                  <p id="edit-order-id-locked" className="text-xs text-gray-500">Las órdenes importadas conservan el número del exchange para no duplicarse en la próxima sincronización.</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label id="edit-exchange-label" htmlFor="edit-exchange">Plataforma *</Label>
