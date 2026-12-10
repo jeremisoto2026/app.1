@@ -189,7 +189,7 @@ export default function BybitP2PSyncCard() {
       {loadingStatus ? (
         <p className="text-sm text-slate-500" role="status">Comprobando conexión de Bybit…</p>
       ) : !status ? (
-        <p className="text-sm text-amber-600" role="status">
+        <p className="text-sm text-caution" role="status">
           No se ha podido verificar el estado de Bybit. Por seguridad, los campos para introducir API Keys permanecen ocultos hasta recuperar la sesión de Firebase.
         </p>
       ) : status.connected ? (
@@ -209,16 +209,14 @@ export default function BybitP2PSyncCard() {
               La última sincronización no terminó correctamente. Pulsa «Sincronizar ahora» para reintentar. Código interno: {status.lastSyncErrorCode || "no disponible"}.
             </div>
           )}
-          <div className="rounded-xl border border-slate-200/70 bg-slate-500/5 p-4">
+          <div className="jjx-inset">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-semibold">Bybit conectado{status.previewMode ? " · Preview" : ""}</p>
                 <p className="text-sm text-slate-500">API Key terminada en {status.apiKeyHint ? "••••" + status.apiKeyHint : "••••"}</p>
                 <p className="mt-1 text-xs text-slate-500">Cuenta conectada el {formatDate(status.connectedAt)}</p>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" /> Solo lectura
-              </span>
+              <span className="jjx-stamp jjx-stamp-gain">Solo lectura</span>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div>
@@ -231,11 +229,11 @@ export default function BybitP2PSyncCard() {
               </div>
             </div>
             {status.initialBackfillPending ? (
-              <p className="mt-3 text-sm text-amber-600">
+              <p className="mt-3 text-sm text-caution">
                 La importación inicial incluirá únicamente órdenes completadas desde el momento en que conectaste la API.
               </p>
             ) : status.hasMoreHistory ? (
-              <p className="mt-3 text-sm text-amber-600">
+              <p className="mt-3 text-sm text-caution">
                 Hay más páginas pendientes. Pulsa continuar para completar la importación inicial.
               </p>
             ) : null}
@@ -245,7 +243,7 @@ export default function BybitP2PSyncCard() {
               type="button"
               onClick={handleSync}
               disabled={!status.encryptionConfigured || syncing || disconnecting}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="jjx-btn jjx-btn-primary"
             >
               <ArrowPathIcon className={"h-4 w-4 " + (syncing ? "animate-spin" : "")} aria-hidden="true" />
               {syncing ? "Sincronizando…" : status.initialBackfillPending ? "Importar desde la conexión" : status.hasMoreHistory ? "Continuar sincronización" : "Sincronizar ahora"}
@@ -254,7 +252,7 @@ export default function BybitP2PSyncCard() {
               type="button"
               onClick={handleDisconnect}
               disabled={syncing || disconnecting}
-              className="jjx-button-secondary rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-60"
+              className="jjx-btn jjx-btn-secondary"
             >
               {disconnecting ? "Desconectando…" : "Desconectar"}
             </button>
@@ -286,7 +284,7 @@ export default function BybitP2PSyncCard() {
                 autoComplete="off"
                 value={apiKey}
                 onChange={(event) => setApiKey(event.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-black/10 px-4 py-3 text-sm text-white outline-none focus:border-violet-400/60"
+                className="jjx-input"
                 placeholder="Introduce tu API Key"
                 required
               />
@@ -298,7 +296,7 @@ export default function BybitP2PSyncCard() {
                 autoComplete="new-password"
                 value={apiSecret}
                 onChange={(event) => setApiSecret(event.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-black/10 px-4 py-3 text-sm text-white outline-none focus:border-violet-400/60"
+                className="jjx-input"
                 placeholder="Introduce tu API Secret"
                 required
               />
@@ -311,7 +309,7 @@ export default function BybitP2PSyncCard() {
           <button
             type="submit"
             disabled={status?.previewMode || connecting || !apiKey.trim() || !apiSecret.trim()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="jjx-btn jjx-btn-primary"
           >
             <LinkIcon className="h-4 w-4" aria-hidden="true" />
             {connecting ? "Verificando conexión…" : status?.previewMode ? "Conexión deshabilitada en Preview" : "Conectar Bybit"}

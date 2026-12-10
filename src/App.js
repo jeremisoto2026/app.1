@@ -12,54 +12,69 @@ import Profile from "./components/Profile";
 import SectionErrorBoundary from "./components/SectionErrorBoundary";
 import BinanceP2PAutoSync from "./components/BinanceP2PAutoSync";
 import {
-  FaArrowRight,
-  FaCalculator,
-  FaChartLine,
-  FaCheck,
-  FaFileAlt,
-  FaLock,
-  FaMoneyBillWave,
-  FaShieldAlt,
-  FaSignInAlt,
-  FaSyncAlt,
-  FaKey,
-} from "react-icons/fa";
+  ArrowRightIcon,
+  ArrowDownTrayIcon,
+  CalculatorIcon,
+  CheckIcon,
+  ShieldCheckIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 import "./App.css";
+
+// Illustrative content for the landing. None of it is real account data.
+const sampleReceiptRows = [
+  ["Exchange", "Binance P2P"],
+  ["Tipo", "Venta"],
+  ["Cantidad", "250,00 USDT"],
+  ["Precio", "1,021 EUR"],
+  ["Total recibido", "255,25 EUR"],
+  ["Comisión", "0,00 EUR"],
+  ["Arbitraje", "USDT · EUR"],
+];
+
+const permissions = [
+  ["Consultar órdenes P2P completadas", true],
+  ["Crear o modificar órdenes", false],
+  ["Liberar activos", false],
+  ["Realizar pagos", false],
+  ["Retirar fondos", false],
+];
 
 const features = [
   {
-    number: "01",
-    icon: FaMoneyBillWave,
     title: "Operaciones bajo control",
-    description:
-      "Importa automáticamente órdenes P2P completadas de Binance y Bybit, y organiza también tus operaciones manuales.",
-    tag: "BINANCE + BYBIT P2P",
+    description: "Importa automáticamente órdenes P2P completadas de Binance y Bybit, y organiza también tus operaciones manuales.",
+    tag: "Binance + Bybit P2P",
   },
   {
-    number: "02",
-    icon: FaChartLine,
     title: "Resultados comprensibles",
-    description:
-      "Consulta el beneficio realizado por moneda y separa los importes en USD, USDT, EUR y otras divisas.",
-    tag: "CÁLCULO FIFO",
+    description: "Consulta el beneficio realizado por moneda y separa los importes en USD, USDT, EUR y otras divisas.",
+    tag: "Cálculo FIFO",
   },
   {
-    number: "03",
-    icon: FaCalculator,
     title: "Simula antes de actuar",
-    description:
-      "Evalúa operaciones P2P y escenarios de arbitraje con sus comisiones, sin ejecutar órdenes.",
-    tag: "SIMULACIÓN",
+    description: "Evalúa operaciones P2P y escenarios de arbitraje con sus comisiones, sin ejecutar órdenes.",
+    tag: "Simulación",
   },
   {
-    number: "04",
-    icon: FaFileAlt,
     title: "Historial exportable",
-    description:
-      "Busca, filtra y descarga tus registros para revisarlos o analizarlos en una hoja de cálculo.",
-    tag: "EXPORTACIÓN EXCEL",
+    description: "Busca, filtra y descarga tus registros para revisarlos o analizarlos en una hoja de cálculo.",
+    tag: "Exportación Excel",
   },
 ];
+
+const sampleProfit = [
+  ["EUR", "+412,30", "gain"],
+  ["USDT", "+18,40", "gain"],
+  ["USD", "−2,10", "loss"],
+];
+
+const BrandLockup = ({ footer = false }) => (
+  <a className={"landing-brand" + (footer ? " landing-brand-footer" : "")} href="#inicio" aria-label={footer ? "Volver al inicio de JJXCAPITAL" : "JJXCAPITAL, inicio"}>
+    <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" aria-hidden="true" />
+    <span>JJXCAPITAL</span>
+  </a>
+);
 
 const MainApp = () => {
   const { user } = useAuth();
@@ -105,42 +120,26 @@ const MainApp = () => {
   if (!user) {
     return (
       <div className="jjx-landing">
-        <div className="landing-atmosphere" aria-hidden="true">
-          <span className="landing-orb landing-orb-one" />
-          <span className="landing-orb landing-orb-two" />
-          <span className="landing-grid" />
-        </div>
-
-        <header className={`landing-header ${scrolled ? "landing-header-scrolled" : ""}`}>
-          <a className="landing-brand" href="#inicio" aria-label="JJXCAPITAL, inicio">
-            <span className="landing-brand-mark" aria-hidden="true"><img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" /></span>
-            <span className="landing-brand-copy">
-              <strong>JJXCAPITAL</strong>
-              <small>CONTROL · ANÁLISIS · CLARIDAD</small>
-            </span>
-          </a>
-          <div className="landing-header-actions">
-            <span className="landing-header-note"><span className="status-dot" /> Acceso público · cuenta propia</span>
-            <button className="landing-button landing-button-quiet" type="button" onClick={() => openAuth("login")}>
-              <FaSignInAlt aria-hidden="true" />
-              Iniciar sesión
-            </button>
+        <header className={`landing-header ${scrolled ? "is-scrolled" : ""}`}>
+          <div className="landing-header-inner">
+            <BrandLockup />
+            <div className="landing-header-actions">
+              <button className="jjx-btn jjx-btn-ghost" type="button" onClick={() => openAuth("login")}>
+                Iniciar sesión
+              </button>
+              <button className="jjx-btn jjx-btn-primary landing-header-cta" type="button" onClick={() => openAuth("register")}>
+                Crear cuenta
+              </button>
+            </div>
           </div>
         </header>
 
         <main id="inicio" className="landing-main">
-          <section className="landing-hero">
+          <section className="landing-hero" aria-labelledby="landing-title">
             <div className="landing-hero-copy">
-              <div className="landing-eyebrow">
-                <span className="eyebrow-line" />
-                GESTIÓN DE OPERACIONES CRIPTO
-              </div>
-              <h1>
+              <h1 id="landing-title">
                 Binance + Bybit.
-                <br />
-                <span>P2P bajo tu control.</span>
-                <br />
-                Con claridad.
+                <span>Cada orden P2P, con su comprobante.</span>
               </h1>
               <p className="landing-lead">
                 Conecta Binance P2P y Bybit P2P con APIs de solo lectura. JJXCAPITAL importa automáticamente las órdenes completadas desde el momento de conexión y las organiza junto a tus sesiones de arbitraje.
@@ -148,193 +147,168 @@ const MainApp = () => {
 
               <div className="landing-hero-actions">
                 <button
-                  className="landing-button landing-button-primary"
+                  className="jjx-btn jjx-btn-primary jjx-btn-lg"
                   type="button"
                   onClick={() => openAuth("register")}
                   aria-label="Crear una cuenta gratis"
                 >
                   Crear cuenta gratis
-                  <FaArrowRight aria-hidden="true" />
+                  <ArrowRightIcon aria-hidden="true" />
                 </button>
-                <button
-                  className="landing-button landing-button-secondary"
-                  type="button"
-                  onClick={() => openAuth("login")}
-                >
+                <button className="jjx-btn jjx-btn-secondary jjx-btn-lg" type="button" onClick={() => openAuth("login")}>
                   Ya tengo una cuenta
                 </button>
               </div>
 
-              <div className="landing-assurances">
-                <span><FaCheck aria-hidden="true" /> Binance y Bybit P2P</span>
-                <span><FaCheck aria-hidden="true" /> APIs de solo lectura</span>
-                <span><FaCheck aria-hidden="true" /> Importación automática</span>
-              </div>
+              <ul className="landing-assurances" aria-label="Garantías de la conexión">
+                <li><CheckIcon aria-hidden="true" /> APIs de solo lectura</li>
+                <li><CheckIcon aria-hidden="true" /> Importación automática</li>
+                <li><CheckIcon aria-hidden="true" /> Beneficio por moneda</li>
+              </ul>
             </div>
 
-            <div className="landing-preview-wrap">
-              <div className="landing-preview-glow" aria-hidden="true" />
-              <section className="landing-preview" aria-label="Vista previa del panel de la aplicación">
-                <div className="preview-topbar">
-                  <div className="preview-brand">
-                    <span className="preview-brand-mark"><img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" /></span>
-                    <span><strong>JJXCAPITAL</strong><small>RESUMEN DE CUENTA</small></span>
-                  </div>
-                  <span className="preview-pill"><span className="status-dot" /> Vista previa</span>
-                </div>
-                <div className="preview-welcome">
+            <figure className="landing-receipt-stage" aria-label="Ejemplo ilustrativo de una orden P2P importada">
+              <div className="landing-receipt-slot" aria-hidden="true" />
+              <div className="jjx-receipt landing-receipt">
+                <div className="jjx-receipt-head">
+                  <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" aria-hidden="true" />
                   <div>
-                    <span className="preview-overline">TU ACTIVIDAD, DE UN VISTAZO</span>
-                    <h2>Panel financiero</h2>
-                    <p>Una vista organizada de tus registros.</p>
-                  </div>
-                  <span className="preview-spark" aria-hidden="true"><FaChartLine /></span>
-                </div>
-                <div className="preview-metrics">
-                  <div className="preview-metric preview-metric-featured">
-                    <span>Beneficio realizado</span>
-                    <strong>—</strong>
-                    <small>Por moneda · cálculo FIFO</small>
-                  </div>
-                  <div className="preview-metric">
-                    <span>Operaciones</span>
-                    <strong>—</strong>
-                    <small>Registros guardados</small>
+                    <strong>Comprobante de importación</strong>
+                    <span className="jjx-mono">REF BN-P2P-0042-7781</span>
                   </div>
                 </div>
-                <div className="preview-section-heading">
-                  <span>ÁREAS DE TRABAJO</span>
-                  <span>04 módulos</span>
+                <dl className="jjx-leaders">
+                  {sampleReceiptRows.map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="jjx-receipt-total">
+                  <span>Estado</span>
+                  <strong>Completada</strong>
                 </div>
-                <div className="preview-module-list">
-                  <div className="preview-module"><span className="module-icon module-purple"><FaMoneyBillWave /></span><span><strong>Operaciones</strong><small>Compras y ventas</small></span><FaArrowRight className="module-arrow" /></div>
-                  <div className="preview-module"><span className="module-icon module-blue"><FaCalculator /></span><span><strong>Simuladores</strong><small>P2P y arbitraje</small></span><FaArrowRight className="module-arrow" /></div>
-                  <div className="preview-module"><span className="module-icon module-teal"><FaChartLine /></span><span><strong>Historial</strong><small>Filtros y exportación</small></span><FaArrowRight className="module-arrow" /></div>
-                </div>
-                <p className="preview-disclaimer">Vista ilustrativa · No representa datos de una cuenta real</p>
-              </section>
-              <div className="landing-preview-caption"><span className="caption-lock"><FaLock aria-hidden="true" /></span> Diseñado para mantener cada operación clara y trazable.</div>
-            </div>
+                <span className="jjx-stamp landing-receipt-stamp">Solo lectura</span>
+              </div>
+              <figcaption>Ejemplo ilustrativo. No representa datos de una cuenta real.</figcaption>
+            </figure>
           </section>
 
-          <section className="landing-binance landing-exchanges" aria-labelledby="landing-exchanges-title">
-            <div className="landing-binance-copy">
-              <span className="landing-eyebrow"><span className="eyebrow-line" /> INTEGRACIONES BINANCE + BYBIT P2P</span>
-              <h2 id="landing-exchanges-title">Tus exchanges, <span>en automático.</span></h2>
+          <section className="landing-section landing-permissions" aria-labelledby="landing-exchanges-title">
+            <div className="landing-section-copy">
+              <h2 id="landing-exchanges-title">Tus exchanges, en automático. Tus fondos, fuera de alcance.</h2>
               <p>
                 Conecta Binance y/o Bybit mediante APIs limitadas a consulta. JJXCAPITAL comprueba las órdenes P2P completadas y las incorpora a tu historial desde el momento en que conectas cada API.
               </p>
-              <ul className="landing-binance-assurances">
-                <li><FaCheck aria-hidden="true" /><span>Importación automática de nuevas órdenes P2P completadas de Binance y Bybit.</span></li>
-                <li><FaCheck aria-hidden="true" /><span>Permisos de solo lectura: la API no puede crear órdenes, realizar pagos ni liberar activos.</span></li>
-                <li><FaCheck aria-hidden="true" /><span>Las operaciones quedan organizadas en tu historial y pueden vincularse a sesiones compatibles.</span></li>
+              <ul className="landing-checklist">
+                <li><CheckIcon aria-hidden="true" /><span>Importación automática de nuevas órdenes P2P completadas de Binance y Bybit.</span></li>
+                <li><CheckIcon aria-hidden="true" /><span>Permisos de solo lectura: la API no puede crear órdenes, realizar pagos ni liberar activos.</span></li>
+                <li><CheckIcon aria-hidden="true" /><span>Las operaciones quedan organizadas en tu historial y pueden vincularse a sesiones compatibles.</span></li>
               </ul>
-              <button className="landing-button landing-button-secondary landing-binance-cta" type="button" onClick={() => openAuth("register")}>
-                Crear cuenta y conectar <FaArrowRight aria-hidden="true" />
+              <button className="jjx-btn jjx-btn-secondary" type="button" onClick={() => openAuth("register")}>
+                Crear cuenta y conectar <ArrowRightIcon aria-hidden="true" />
               </button>
             </div>
 
-            <div className="landing-binance-visual" aria-label="Vista ilustrativa de las integraciones Binance y Bybit P2P">
-              <div className="binance-card-glow" aria-hidden="true" />
-              <div className="binance-card exchange-promo-card">
-                <div className="exchange-promo-heading">
-                  <div>
-                    <span>CONEXIONES P2P</span>
-                    <strong>Dos exchanges. Un historial.</strong>
-                  </div>
-                  <span className="binance-readonly-pill"><FaKey aria-hidden="true" /> Solo lectura</span>
-                </div>
-                <div className="exchange-provider-grid">
-                  <div className="exchange-provider-tile exchange-provider-tile-binance">
-                    <span className="exchange-provider-monogram">BN</span>
-                    <span className="exchange-provider-name"><strong>Binance</strong><small>Binance P2P</small></span>
-                    <FaCheck className="exchange-provider-check" aria-hidden="true" />
-                  </div>
-                  <div className="exchange-provider-tile exchange-provider-tile-bybit">
-                    <span className="exchange-provider-monogram">BY</span>
-                    <span className="exchange-provider-name"><strong>Bybit</strong><small>Bybit P2P</small></span>
-                    <FaCheck className="exchange-provider-check" aria-hidden="true" />
-                  </div>
-                </div>
-                <div className="binance-card-divider" />
-                <div className="binance-flow-heading"><span>ASÍ FUNCIONA</span><span>3 pasos</span></div>
-                <div className="binance-flow">
-                  <div className="binance-flow-step"><span className="binance-flow-index"><FaKey aria-hidden="true" /></span><span><strong>Conectas tus APIs</strong><small>Permisos de consulta únicamente</small></span><FaCheck className="binance-flow-check" aria-hidden="true" /></div>
-                  <div className="binance-flow-connector" aria-hidden="true" />
-                  <div className="binance-flow-step"><span className="binance-flow-index"><FaSyncAlt aria-hidden="true" /></span><span><strong>Se importan nuevas órdenes</strong><small>Solo operaciones P2P completadas</small></span><FaCheck className="binance-flow-check" aria-hidden="true" /></div>
-                  <div className="binance-flow-connector" aria-hidden="true" />
-                  <div className="binance-flow-step"><span className="binance-flow-index"><FaChartLine aria-hidden="true" /></span><span><strong>Analizas tu actividad</strong><small>Operaciones, sesiones y resultados</small></span><FaArrowRight className="binance-flow-arrow" aria-hidden="true" /></div>
-                </div>
-                <div className="binance-card-footer"><FaShieldAlt aria-hidden="true" /><span>Las APIs no pueden operar ni retirar fondos</span></div>
-              </div>
-              <p className="binance-visual-caption">La importación comienza al conectar cada API en tu perfil.</p>
+            <div className="jjx-receipt landing-permission-slip">
+              <div className="landing-slip-ref jjx-mono">INTEGRACIONES BINANCE + BYBIT P2P</div>
+              <table>
+                <caption className="sr-only">Permisos de las APIs conectadas</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Permiso de la API</th>
+                    <th scope="col">Binance</th>
+                    <th scope="col">Bybit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {permissions.map(([label, allowed]) => (
+                    <tr key={label} className={allowed ? "is-allowed" : "is-denied"}>
+                      <th scope="row">{label}</th>
+                      {["Binance", "Bybit"].map((exchange) => (
+                        <td key={exchange}>
+                          {allowed
+                            ? <CheckIcon aria-label="Permitido" />
+                            : <XMarkIcon aria-label="No permitido" />}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="landing-slip-foot"><ShieldCheckIcon aria-hidden="true" /> La importación comienza al conectar cada API en tu perfil.</p>
             </div>
           </section>
 
-          <section className="landing-principles" aria-label="Principios de JJXCAPITAL">
-            <div className="principle-item">
-              <span className="principle-number">01</span>
-              <div><strong>Claridad financiera</strong><p>USD, USDT y EUR no se mezclan como si fueran la misma moneda.</p></div>
+          <section className="landing-section landing-currencies" aria-labelledby="landing-currencies-title">
+            <div className="jjx-receipt landing-profit-slip" aria-label="Ejemplo ilustrativo de beneficio por moneda">
+              <div className="landing-slip-ref jjx-mono">BENEFICIO REALIZADO · FIFO</div>
+              <ul>
+                {sampleProfit.map(([currency, amount, tone]) => (
+                  <li key={currency}>
+                    <span className="jjx-currency" data-currency={currency}>{currency}</span>
+                    <span className="jjx-leader-fill" aria-hidden="true" />
+                    <strong className={"jjx-mono jjx-" + tone}>{amount} {currency}</strong>
+                  </li>
+                ))}
+              </ul>
+              <p className="landing-slip-note">Ejemplo ilustrativo · cada divisa por separado</p>
             </div>
-            <div className="principle-item">
-              <span className="principle-number">02</span>
-              <div><strong>Decisiones informadas</strong><p>Simula resultados y revisa las comisiones antes de sacar conclusiones.</p></div>
-            </div>
-            <div className="principle-item">
-              <span className="principle-number">03</span>
-              <div><strong>Control de tus datos</strong><p>Consulta tus registros y exporta el historial cuando lo necesites.</p></div>
+            <div className="landing-section-copy">
+              <h2 id="landing-currencies-title">USD, USDT y EUR no se mezclan como si fueran la misma moneda.</h2>
+              <p>
+                El beneficio realizado se calcula por moneda con el método FIFO. Cada importe conserva su divisa, para que sepas cuánto ganas de verdad en cada una.
+              </p>
+              <dl className="landing-principles">
+                <div><dt>Claridad financiera</dt><dd>Cada resultado en su propia unidad de cuenta, fiat o cripto.</dd></div>
+                <div><dt>Decisiones informadas</dt><dd>Simula resultados y revisa las comisiones antes de sacar conclusiones.</dd></div>
+                <div><dt>Control de tus datos</dt><dd>Consulta tus registros y exporta el historial cuando lo necesites.</dd></div>
+              </dl>
             </div>
           </section>
 
-          <section className="landing-features" id="funciones">
-            <div className="landing-section-heading">
-              <span className="landing-eyebrow"><span className="eyebrow-line" /> TODO LO ESENCIAL, BIEN ORGANIZADO</span>
-              <h2>Herramientas para trabajar<br /><span>con más perspectiva.</span></h2>
+          <section className="landing-section landing-features" id="funciones" aria-labelledby="landing-features-title">
+            <div className="landing-features-head">
+              <h2 id="landing-features-title">Todo lo esencial, bien organizado.</h2>
               <p>Herramientas para organizar operaciones manuales y órdenes P2P sincronizadas, revisar resultados y simular escenarios con claridad.</p>
             </div>
-            <div className="landing-feature-grid">
-              {features.map((feature) => {
-                const Icon = feature.icon;
-                return (
-                  <article className="landing-feature-card" key={feature.number}>
-                    <div className="feature-card-top">
-                      <span className="feature-icon"><Icon aria-hidden="true" /></span>
-                      <span className="feature-number">{feature.number}</span>
-                    </div>
-                    <span className="feature-tag">{feature.tag}</span>
-                    <h3>{feature.title}</h3>
-                    <p>{feature.description}</p>
-                    <span className="feature-bottom-line" aria-hidden="true" />
-                  </article>
-                );
-              })}
+            <ul className="landing-feature-list">
+              {features.map((feature) => (
+                <li key={feature.title}>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                  <span className="jjx-mono">{feature.tag}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="landing-feature-strip">
+              <span><CalculatorIcon aria-hidden="true" /> Simuladores P2P y de arbitraje</span>
+              <span><ArrowDownTrayIcon aria-hidden="true" /> Exportación a Excel</span>
+              <span><ShieldCheckIcon aria-hidden="true" /> Sin acceso a tus fondos</span>
             </div>
           </section>
 
-          <section className="landing-cta">
-            <div className="cta-emblem"><FaShieldAlt aria-hidden="true" /></div>
-            <div className="cta-copy">
-              <span className="landing-eyebrow"><span className="eyebrow-line" /> EMPIEZA CON ORDEN</span>
-              <h2>Todo empieza con<br /><span>un buen registro.</span></h2>
-              <p>Crea tu cuenta y organiza tus operaciones desde un espacio de trabajo claro y accesible.</p>
-            </div>
-            <div className="cta-actions">
-              <button className="landing-button landing-button-primary" type="button" onClick={() => openAuth("register")}>
-                Crear cuenta gratis <FaArrowRight aria-hidden="true" />
+          <section className="landing-cta" aria-labelledby="landing-cta-title">
+            <h2 id="landing-cta-title">Todo empieza con un buen registro.</h2>
+            <p>Crea tu cuenta y organiza tus operaciones desde un espacio de trabajo claro y accesible.</p>
+            <div className="landing-cta-actions">
+              <button className="jjx-btn jjx-btn-primary jjx-btn-lg" type="button" onClick={() => openAuth("register")}>
+                Crear cuenta gratis <ArrowRightIcon aria-hidden="true" />
               </button>
-              <span>Las conexiones de Binance y Bybit solo consultan historial; nunca ejecutan órdenes ni retiran fondos.</span>
+              <span className="jjx-mono">Plan Pro opcional · 15 USDT / 30 días</span>
             </div>
+            <p className="landing-cta-note">Las conexiones de Binance y Bybit solo consultan historial; nunca ejecutan órdenes ni retiran fondos.</p>
           </section>
+        </main>
 
-          <footer className="landing-footer">
-            <a className="landing-brand landing-brand-footer" href="#inicio" aria-label="Volver al inicio de JJXCAPITAL">
-              <span className="landing-brand-mark" aria-hidden="true"><img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" /></span>
-              <span className="landing-brand-copy"><strong>JJXCAPITAL</strong><small>CONTROL · ANÁLISIS · CLARIDAD</small></span>
-            </a>
+        <footer className="landing-footer">
+          <div className="landing-footer-inner">
+            <BrandLockup footer />
             <p>Herramienta de organización y simulación financiera. No constituye asesoramiento de inversión.</p>
             <a href="mailto:soportejjxcapital@gmail.com">Contactar con soporte</a>
-          </footer>
-        </main>
+          </div>
+        </footer>
 
         {showAuth && (
           <AuthForms

@@ -19,7 +19,7 @@ import {
 } from "./ui/select";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Badge } from "./ui/badge";
-import { CalculatorIcon, TrashIcon, ChartBarIcon, BoltIcon } from "@heroicons/react/24/outline";
+import { CalculatorIcon, TrashIcon, ChartBarIcon } from "@heroicons/react/24/outline";
 
 
 const ArbitrageSimulator = () => {
@@ -105,22 +105,19 @@ const ArbitrageSimulator = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-purple-950 to-black p-4 md:p-6 text-white">
+    <div className="jjx-screen p-4 md:p-6 text-white">
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-600 to-blue-600 rounded-2xl mb-4">
-            <BoltIcon className="h-8 w-8 text-white" />
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent mb-2">
-            Simulador de arbitraje
-          </h1>
-          <p className="text-gray-400 max-w-2xl mx-auto">
+        <header className="jjx-page-head">
+          <div>
+            <h1>Simulador de arbitraje</h1>
+          <p>
             Simula vender tu cripto al precio de venta y recomprarla al precio de compra. El resultado muestra cuánta cripto ganas o pierdes después de ambas comisiones.
           </p>
-        </div>
+          </div>
+        </header>
         
-        <Card className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-purple-500/20 shadow-xl p-6">
-          <CardHeader className="p-0 mb-6 border-b border-purple-500/10 pb-4">
+        <Card className="bg-panel rounded-2xl border border-rule shadow-xl p-6">
+          <CardHeader className="p-0 mb-6 border-b border-rule pb-4">
             <CardTitle className="text-xl font-bold text-white flex items-center gap-3">
               <div className="p-2 bg-purple-500/10 rounded-lg">
                 <ChartBarIcon className="h-5 w-5 text-purple-400" />
@@ -141,10 +138,10 @@ const ArbitrageSimulator = () => {
                     onValueChange={(value) => handleSelectChange("crypto", value)}
                     disabled={loading}
                   >
-                    <SelectTrigger id="arb-crypto" aria-labelledby="arb-crypto-label" className="w-full bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl">
+                    <SelectTrigger id="arb-crypto" aria-labelledby="arb-crypto-label" className="w-full bg-gray-800 border-rule text-white h-11 rounded-xl">
                       <SelectValue placeholder="Seleccionar criptomoneda" />
                     </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-purple-500/30 text-white">
+                    <SelectContent className="bg-gray-800 border-rule text-white">
                       {cryptos.map((c) => (
                         <SelectItem key={c} value={c} className="rounded-lg focus:bg-purple-500/10">
                           {c}
@@ -166,7 +163,7 @@ const ArbitrageSimulator = () => {
                     value={formData.amount}
                     onChange={handleChange}
                     placeholder="0.00000000"
-                    className="w-full bg-gray-800 border-purple-500/30 text-white placeholder-gray-500 h-11 rounded-xl"
+                    className="w-full bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl"
                     disabled={loading}
                   />
                 </div>
@@ -189,7 +186,7 @@ const ArbitrageSimulator = () => {
                     value={formData.buy_price}
                     onChange={handleChange}
                     placeholder="0.00"
-                    className="w-full bg-gray-800 border-purple-500/30 text-white placeholder-gray-500 h-11 rounded-xl"
+                    className="w-full bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl"
                     disabled={loading}
                   />
                 </div>
@@ -206,7 +203,7 @@ const ArbitrageSimulator = () => {
                     value={formData.sell_price}
                     onChange={handleChange}
                     placeholder="0.00"
-                    className="w-full bg-gray-800 border-purple-500/30 text-white placeholder-gray-500 h-11 rounded-xl"
+                    className="w-full bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl"
                     disabled={loading}
                   />
                 </div>
@@ -223,10 +220,10 @@ const ArbitrageSimulator = () => {
                     onValueChange={(value) => handleSelectChange("fiat_currency", value)}
                     disabled={loading}
                   >
-                    <SelectTrigger id="arb-fiat" aria-labelledby="arb-fiat-label" className="w-full bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl">
+                    <SelectTrigger id="arb-fiat" aria-labelledby="arb-fiat-label" className="w-full bg-gray-800 border-rule text-white h-11 rounded-xl">
                       <SelectValue placeholder="Seleccionar moneda de cotización" />
                     </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-purple-500/30 text-white">
+                    <SelectContent className="bg-gray-800 border-rule text-white">
                       {fiatCurrencies.map((f) => (
                         <SelectItem key={f} value={f} className="rounded-lg focus:bg-purple-500/10">
                           {f}
@@ -250,7 +247,7 @@ const ArbitrageSimulator = () => {
                     value={formData.buy_fee}
                     onChange={handleChange}
                     placeholder="0"
-                    className="w-full bg-gray-800 border-purple-500/30 text-white placeholder-gray-500 h-11 rounded-xl"
+                    className="w-full bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl"
                     disabled={loading}
                   />
                 </div>
@@ -266,7 +263,7 @@ const ArbitrageSimulator = () => {
                     value={formData.sell_fee}
                     onChange={handleChange}
                     placeholder="0"
-                    className="w-full bg-gray-800 border-purple-500/30 text-white placeholder-gray-500 h-11 rounded-xl"
+                    className="w-full bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl"
                     disabled={loading}
                   />
                 </div>
@@ -282,7 +279,7 @@ const ArbitrageSimulator = () => {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-medium h-11 rounded-xl transition-all duration-300 shadow-lg shadow-purple-500/20"
+                  className="flex-1 jjx-btn-primary text-white font-medium h-11 rounded-xl transition-all duration-300 shadow-lg"
                 >
                   {loading ? (
                     <div className="flex items-center gap-2">
@@ -302,7 +299,7 @@ const ArbitrageSimulator = () => {
                   variant="outline"
                   aria-label="Limpiar formulario de arbitraje"
                   title="Limpiar formulario"
-                  className="border-purple-500/30 text-gray-300 hover:bg-gray-700/50 h-11 rounded-xl"
+                  className="border-rule text-gray-300 hover:bg-gray-700/50 h-11 rounded-xl"
                   disabled={loading}
                 >
                   <TrashIcon className="h-4 w-4" />
@@ -313,7 +310,7 @@ const ArbitrageSimulator = () => {
         </Card>
 
         {loading && (
-          <Card className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-purple-500/20 shadow-xl p-6">
+          <Card className="bg-panel rounded-2xl border border-rule shadow-xl p-6">
             <CardContent className="p-0 text-center py-8">
               <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-500/10 rounded-2xl mb-4 animate-pulse">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-400"></div>
@@ -325,8 +322,8 @@ const ArbitrageSimulator = () => {
         )}
 
         {result && !loading && (
-          <Card className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-purple-500/20 shadow-xl p-6">
-            <CardHeader className="p-0 mb-6 border-b border-purple-500/10 pb-4">
+          <Card className="bg-panel rounded-2xl border border-rule shadow-xl p-6">
+            <CardHeader className="p-0 mb-6 border-b border-rule pb-4">
               <CardTitle className="text-xl font-bold text-white flex items-center gap-3">
                 <div className="p-2 bg-blue-500/10 rounded-lg">
                   <ChartBarIcon className="h-5 w-5 text-blue-400" />
@@ -336,12 +333,12 @@ const ArbitrageSimulator = () => {
             </CardHeader>
             <CardContent className="p-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-gray-800/50 rounded-xl p-5 border border-purple-500/20">
+                <div className="bg-gray-800/50 rounded-xl p-5 border border-rule">
                   <h4 className="text-white font-medium mb-4 text-lg">Resumen de la operación</h4>
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
                       <span className="text-gray-400">Criptomoneda:</span>
-                      <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30">
+                      <Badge className="bg-purple-500/20 text-purple-400 border-rule">
                         {formData.crypto}
                       </Badge>
                     </div>
@@ -360,7 +357,7 @@ const ArbitrageSimulator = () => {
                   </div>
                 </div>
 
-                <div className="bg-gray-800/50 rounded-xl p-5 border border-purple-500/20">
+                <div className="bg-gray-800/50 rounded-xl p-5 border border-rule">
                   <h4 className="text-white font-medium mb-4 text-lg">Resultados financieros</h4>
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
@@ -412,13 +409,13 @@ const ArbitrageSimulator = () => {
                     <p className="text-xs text-gray-500">
                       Es una valoración estimada de la diferencia en cripto al precio de recompra; no es dinero fiat ya cobrado.
                     </p>
-                    <div className="border-t border-purple-500/20 pt-3">
+                    <div className="border-t border-rule pt-3">
                       <div className="flex justify-between items-center">
                         <span className="text-white font-medium">Rentabilidad sobre cripto inicial:</span>
                         <Badge className={`text-lg font-semibold ${
                           result.profit_percentage > 0 
-                            ? "bg-gradient-to-r from-green-500 to-green-600 text-white" 
-                            : "bg-gradient-to-r from-red-500 to-red-600 text-white"
+                            ? "border border-gain/40 bg-gain-tint !text-gain text-white" 
+                            : "border border-loss/40 bg-loss-tint !text-loss text-white"
                         }`}>
                           {result.profit_percentage > 0 ? "+" : ""}{result.profit_percentage.toFixed(2)}%
                         </Badge>

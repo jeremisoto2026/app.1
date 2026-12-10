@@ -1,18 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { 
-  FaGoogle, 
-  FaTimes, 
-  FaEye, 
-  FaEyeSlash, 
-  FaLock, 
-  FaEnvelope, 
-  FaUser, 
-  FaSignInAlt, 
-  FaUserPlus,
-  FaShieldAlt,
-  FaRocket
-} from 'react-icons/fa';
+import { FaGoogle } from "react-icons/fa";
+import { XMarkIcon, EyeIcon, EyeSlashIcon, ShieldCheckIcon, ExclamationTriangleIcon, CheckCircleIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 
 const getAuthErrorMessage = (error) => {
   const messages = {
@@ -112,193 +101,156 @@ const AuthForms = ({ mode, onClose, onSwitchMode }) => {
     onSwitchMode(mode === 'register' ? 'login' : 'register');
   };
 
+  const title = mode === 'register' ? 'Crear cuenta' : mode === 'forgot' ? 'Restablecer contraseña' : 'Iniciar sesión';
+  const subtitle = mode === 'register'
+    ? 'Crea una cuenta para registrar y consultar tus operaciones.'
+    : mode === 'forgot' ? 'Te enviaremos instrucciones para recuperar el acceso a tu cuenta.' : 'Inicia sesión para acceder a tu historial y tus resultados.';
+
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-90 backdrop-blur-xl flex items-start sm:items-center justify-center p-4 z-50 overflow-y-auto jjx-auth-overlay">
-      <div className="bg-gradient-to-br from-gray-900 via-purple-900/20 to-black rounded-3xl p-6 sm:p-10 w-full max-w-lg max-h-[calc(100vh-2rem)] overflow-y-auto relative border border-purple-500/30 shadow-2xl shadow-purple-500/10 jjx-auth-modal">
-        {/* Elementos decorativos de fondo */}
-        <div className="absolute -top-20 -right-20 w-60 h-60 bg-purple-600/10 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-20 -left-20 w-60 h-60 bg-blue-600/10 rounded-full blur-3xl"></div>
-        
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar formulario"
-          className="absolute top-4 right-4 sm:top-6 sm:right-6 text-gray-400 hover:text-purple-400 text-xl transition-all duration-300 p-2 rounded-full hover:bg-purple-500/10 z-10"
-        >
-          <FaTimes />
-        </button>
-        
-        <div className="text-center mb-10 relative z-10">
-          <div className="relative inline-block">
-            <div className="absolute -inset-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full blur-lg opacity-70 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
-            <div className="relative w-20 h-20 bg-gradient-to-br from-purple-600 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg">
-              {mode === 'register' ? (
-                <FaUserPlus className="text-3xl text-white" />
-              ) : (
-                <FaSignInAlt className="text-3xl text-white" />
-              )}
-            </div>
-          </div>
-          
-          <h3 className="text-4xl font-bold bg-gradient-to-r from-purple-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent mb-3">
-            {mode === 'register' ? 'Crear cuenta' : mode === 'forgot' ? 'Restablecer contraseña' : 'Iniciar sesión'}
-          </h3>
-          <p className="text-gray-400 text-lg">
-            {mode === 'register' 
-              ? 'Crea una cuenta para registrar y consultar tus operaciones.' 
-              : mode === 'forgot' ? 'Te enviaremos instrucciones para recuperar el acceso a tu cuenta.' : 'Inicia sesión para acceder a tu historial y tus resultados.'}
-          </p>
+    <div className="jjx-auth-overlay">
+      <div className="jjx-auth-modal" role="dialog" aria-modal="true" aria-labelledby="jjx-auth-title">
+        <header className="jjx-auth-head">
+          <span className="jjx-auth-mark" aria-hidden="true"><img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" /></span>
+          <button type="button" onClick={onClose} aria-label="Cerrar formulario" className="jjx-icon-button">
+            <XMarkIcon aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className="jjx-auth-intro">
+          <h3 id="jjx-auth-title">{title}</h3>
+          <p>{subtitle}</p>
         </div>
 
-        {success && <div role="status" className="bg-emerald-900/30 text-emerald-200 p-4 rounded-xl mb-6 text-sm border border-emerald-700/50 relative z-10">{success}</div>}
+        {success && (
+          <div role="status" className="jjx-notice jjx-notice-gain">
+            <CheckCircleIcon aria-hidden="true" /><span>{success}</span>
+          </div>
+        )}
         {error && (
-          <div className="bg-gradient-to-r from-red-900/50 to-red-800/30 text-red-200 p-4 rounded-xl mb-8 text-sm border border-red-700/50 backdrop-blur-sm relative z-10">
-            <div className="flex items-center">
-              <FaShieldAlt className="mr-2" />
-              <span>{error}</span>
-            </div>
+          <div role="alert" className="jjx-notice jjx-notice-loss">
+            <ExclamationTriangleIcon aria-hidden="true" /><span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
+        {mode !== 'forgot' && (
+          <>
+            <button type="button" onClick={handleGoogleLogin} disabled={loading} className="jjx-btn jjx-btn-secondary jjx-auth-google">
+              <FaGoogle aria-hidden="true" />
+              <span>Continuar con Google</span>
+            </button>
+            <div className="jjx-auth-divider"><span>o con tu correo</span></div>
+          </>
+        )}
+
+        <form onSubmit={handleSubmit} className="jjx-auth-form">
           {mode === 'register' && (
-            <div className="grid grid-cols-2 gap-5">
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <FaUser className="text-purple-400/70" />
-                </div>
+            <div className="jjx-auth-row">
+              <label className="jjx-field">
+                <span className="jjx-field-name">Nombre</span>
                 <input
                   type="text"
                   aria-label="Nombre"
                   name="firstName"
                   autoComplete="given-name"
-                  placeholder="Nombre"
                   value={formData.firstName}
                   onChange={handleChange}
                   required
-                  className="w-full pl-12 pr-4 py-4 bg-gray-900/60 text-white rounded-xl border border-purple-500/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 focus:outline-none transition-all duration-300 backdrop-blur-sm placeholder-gray-500"
+                  className="jjx-input"
                 />
-              </div>
-              <div className="relative">
+              </label>
+              <label className="jjx-field">
+                <span className="jjx-field-name">Apellidos</span>
                 <input
                   type="text"
                   aria-label="Apellidos"
                   name="lastName"
                   autoComplete="family-name"
-                  placeholder="Apellidos"
                   value={formData.lastName}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-4 bg-gray-900/60 text-white rounded-xl border border-purple-500/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 focus:outline-none transition-all duration-300 backdrop-blur-sm placeholder-gray-500"
+                  className="jjx-input"
                 />
-              </div>
+              </label>
             </div>
           )}
-          
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <FaEnvelope className="text-purple-400/70" />
-            </div>
+
+          <label className="jjx-field">
+            <span className="jjx-field-name">Correo electrónico</span>
             <input
               type="email"
               aria-label="Correo electrónico"
               name="email"
               autoComplete="email"
-              placeholder="Correo electrónico"
+              placeholder="nombre@correo.com"
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full pl-12 pr-4 py-4 bg-gray-900/60 text-white rounded-xl border border-purple-500/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 focus:outline-none transition-all duration-300 backdrop-blur-sm placeholder-gray-500"
+              className="jjx-input"
             />
-          </div>
-          
-          {mode !== 'forgot' && <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <FaLock className="text-purple-400/70" />
-            </div>
-            <input
-              type={showPassword ? "text" : "password"}
-              name="password"
-              aria-label="Contraseña"
-              autoComplete={mode === "register" ? "new-password" : "current-password"}
-              placeholder="Contraseña"
-              value={formData.password}
-              onChange={handleChange}
-              required
-              className="w-full pl-12 pr-12 py-4 bg-gray-900/60 text-white rounded-xl border border-purple-500/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 focus:outline-none transition-all duration-300 backdrop-blur-sm placeholder-gray-500"
-            />
-            <button
-              type="button"
-              onClick={togglePasswordVisibility}
-              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-              aria-pressed={showPassword}
-              className="absolute inset-y-0 right-0 pr-4 flex items-center text-purple-400/70 hover:text-purple-300 transition-colors duration-200"
-            >
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </button>
-          </div>}
+          </label>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full group relative bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-4 rounded-xl transition-all duration-500 shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-700 to-blue-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <span className="relative flex items-center justify-center gap-3">
-              {loading ? (
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-              ) : (
-                <>
-                  {mode === 'register' ? 'Crear cuenta' : mode === 'forgot' ? 'Enviar instrucciones' : 'Iniciar sesión'}
-                  <FaRocket className="text-cyan-300" />
-                </>
-              )}
-            </span>
+          {mode !== 'forgot' && (
+            <div className="jjx-field">
+              <span className="jjx-field-name jjx-field-name-row">
+                <label htmlFor="jjx-auth-password">Contraseña</label>
+                {mode === 'login' && (
+                  <button type="button" onClick={() => { setError(''); setSuccess(''); onSwitchMode('forgot'); }} className="jjx-link">¿Olvidaste tu contraseña?</button>
+                )}
+              </span>
+              <span className="jjx-input-wrap">
+                <input
+                  id="jjx-auth-password"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  aria-label="Contraseña"
+                  autoComplete={mode === "register" ? "new-password" : "current-password"}
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  className="jjx-input jjx-input-with-action"
+                />
+                <button
+                  type="button"
+                  onClick={togglePasswordVisibility}
+                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-pressed={showPassword}
+                  className="jjx-input-action"
+                >
+                  {showPassword ? <EyeSlashIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
+                </button>
+              </span>
+            </div>
+          )}
+
+          <button type="submit" disabled={loading} className="jjx-btn jjx-btn-primary jjx-btn-block jjx-btn-lg">
+            {loading ? (
+              <span className="jjx-spinner" aria-label="Procesando" />
+            ) : (
+              <>
+                {mode === 'register' ? 'Crear cuenta' : mode === 'forgot' ? 'Enviar instrucciones' : 'Iniciar sesión'}
+                <ArrowRightIcon aria-hidden="true" />
+              </>
+            )}
           </button>
         </form>
 
-        {mode !== 'forgot' && <div className="mt-10 relative z-10">
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-purple-500/20"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-3 bg-gradient-to-br from-gray-900 via-purple-900/20 to-black text-purple-400/70">O continúa con</span>
-            </div>
-          </div>
+        <p className="jjx-auth-switch">
+          {mode === 'forgot' ? '¿Recordaste tu contraseña? ' : mode === 'register'
+            ? '¿Ya tienes una cuenta? '
+            : '¿Todavía no tienes una cuenta? '}
+          <button
+            type="button"
+            onClick={() => { setError(''); setSuccess(''); mode === 'forgot' ? onSwitchMode('login') : handleSwitchMode(); }}
+            className="jjx-link"
+          >
+            {mode === 'forgot' ? 'Volver al inicio de sesión' : mode === 'register' ? 'Acceder' : 'Crear cuenta'}
+          </button>
+        </p>
 
-          <div className="mt-6 flex justify-center">
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={loading}
-              className="flex items-center justify-center p-4 bg-gray-900/60 hover:bg-gray-800/60 rounded-xl border border-purple-500/20 hover:border-purple-500/40 transition-all duration-300 disabled:opacity-50 group backdrop-blur-sm"
-            >
-              <FaGoogle className="text-red-400 group-hover:text-red-300 text-xl transition-colors duration-300" />
-              <span className="ml-2">Google</span>
-            </button>
-          </div>
-        </div>}
-
-        {mode === 'login' && <div className="mt-5 text-center relative z-10"><button type="button" onClick={() => { setError(''); setSuccess(''); onSwitchMode('forgot'); }} className="text-sm text-purple-300 hover:text-purple-200 underline underline-offset-4">¿Olvidaste tu contraseña?</button></div>}
-
-        <div className="mt-8 text-center relative z-10">
-          <p className="text-gray-400 text-sm">
-            {mode === 'forgot' ? '¿Recordaste tu contraseña? ' : mode === 'register' 
-              ? '¿Ya tienes una cuenta? ' 
-              : '¿Todavía no tienes una cuenta? '}
-            <button 
-              type="button"
-              onClick={() => { setError(''); setSuccess(''); mode === 'forgot' ? onSwitchMode('login') : handleSwitchMode(); }}
-              className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400 hover:from-purple-300 hover:to-blue-300 font-medium transition-all duration-300"
-            >
-              {mode === 'forgot' ? 'Volver al inicio de sesión' : mode === 'register' ? 'Acceder' : 'Crear cuenta'}
-            </button>
-          </p>
-        </div>
-
-        {/* Elemento decorativo inferior */}
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 opacity-70"></div>
+        <footer className="jjx-auth-foot">
+          <ShieldCheckIcon aria-hidden="true" />
+          <span>Las conexiones con Binance y Bybit se configuran después, en modo de solo lectura.</span>
+        </footer>
       </div>
     </div>
   );

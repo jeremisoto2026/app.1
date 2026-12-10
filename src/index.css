@@ -1,86 +1,259 @@
+/* JJXCAPITAL · Comprobante design system.
+   Every number reads like a transfer receipt: referenced, itemised, stamped.
+   Tokens are RGB triplets so Tailwind can apply alpha (rgb(var(--x) / a)). */
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./assets/fonts/schibsted-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./assets/fonts/schibsted-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fragment Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/fragment-mono-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Fragment Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/fragment-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
+@layer base {
+  /* Carbon: the default. Charcoal ground, hairline rules, stamp-pad violet. */
+  :root,
+  html[data-jjx-theme="dark"] {
+    color-scheme: dark;
+    --canvas: 14 15 17;
+    --canvas-deep: 9 10 11;
+    --panel: 22 24 28;
+    --panel-2: 30 33 38;
+    --panel-3: 40 44 50;
+    --rule: 46 50 57;
+    --rule-strong: 64 69 78;
+    --ink: 238 240 243;
+    --ink-2: 194 199 207;
+    --ink-3: 146 152 163;
+    --ink-4: 110 116 127;
+
+    --stamp: 150 132 255;
+    --stamp-strong: 106 78 240;
+    --stamp-soft: 200 191 255;
+    --stamp-tint: 38 32 76;
+    --on-stamp: 255 255 255;
+
+    --gain: 72 214 143;
+    --gain-strong: 24 160 98;
+    --gain-soft: 170 240 203;
+    --gain-tint: 15 46 33;
+
+    --loss: 255 118 133;
+    --loss-strong: 214 52 74;
+    --loss-soft: 255 198 204;
+    --loss-tint: 62 21 28;
+
+    --caution: 243 189 86;
+    --caution-strong: 201 141 22;
+    --caution-soft: 251 226 174;
+    --caution-tint: 58 42 12;
+
+    --shadow-color: 0 0 0;
+    --shadow-strength: 0.45;
+  }
+
+  /* Paper: cool receipt stock, near-black ink. */
+  html[data-jjx-theme="light"] {
+    color-scheme: light;
+    --canvas: 238 240 243;
+    --canvas-deep: 228 231 235;
+    --panel: 255 255 255;
+    --panel-2: 247 248 250;
+    --panel-3: 234 237 241;
+    --rule: 219 223 229;
+    --rule-strong: 192 198 207;
+    --ink: 19 21 25;
+    --ink-2: 56 62 72;
+    --ink-3: 88 95 108;
+    --ink-4: 128 135 148;
+
+    --stamp: 84 56 214;
+    --stamp-strong: 84 56 214;
+    --stamp-soft: 66 40 182;
+    --stamp-tint: 236 233 255;
+    --on-stamp: 255 255 255;
+
+    --gain: 10 120 72;
+    --gain-strong: 10 120 72;
+    --gain-soft: 8 96 58;
+    --gain-tint: 225 244 234;
+
+    --loss: 190 38 60;
+    --loss-strong: 190 38 60;
+    --loss-soft: 150 28 46;
+    --loss-tint: 252 233 236;
+
+    --caution: 138 90 0;
+    --caution-strong: 168 108 0;
+    --caution-soft: 106 68 0;
+    --caution-tint: 253 243 218;
+
+    --shadow-color: 30 36 48;
+    --shadow-strength: 0.10;
+  }
+
+  :root {
+    --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "Fragment Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* Space: one 4px rhythm. */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+    --space-24: 96px;
+
+    /* Radii: crisp paper corners. */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 999px;
+    --radius: 0.5rem;
+
+    /* Type scale (1.2 for the app; display sizes only on the landing). */
+    --text-2xs: 11px;
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-md: 16px;
+    --text-lg: 18px;
+    --text-xl: 22px;
+    --text-2xl: 28px;
+    --text-3xl: 34px;
+
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-fast: 140ms;
+    --dur: 220ms;
+
+    --mobile-nav-space: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: rgb(var(--rule));
+  }
+
+  html {
+    background: rgb(var(--canvas));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scrollbar-color: rgb(var(--rule-strong)) transparent;
+  }
+
+  body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
-        "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
-        "Helvetica Neue", sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: rgb(var(--canvas));
+    color: rgb(var(--ink));
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-}
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
 
-code {
-    font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-        monospace;
-}
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
 
+  p { text-wrap: pretty; }
 
+  code, kbd, samp, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-feature-settings: "zero", "tnum";
+  }
 
-@layer base {
-  :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
-        --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 0 0% 9%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 0 0% 3.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
+  ::selection {
+    background: rgb(var(--stamp) / 0.32);
+    color: rgb(var(--ink));
+  }
+
+  input, textarea, select {
+    caret-color: rgb(var(--stamp));
+  }
+
+  /* iOS zooms the page on inputs under 16px: keep form text at 16px on phones. */
+  @media (max-width: 767px) {
+    input, select, textarea { font-size: 16px !important; }
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: rgb(var(--ink-4));
+    opacity: 1;
+  }
+
+  input[type="number"] { font-variant-numeric: tabular-nums; }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--stamp));
+    outline-offset: 2px;
+  }
+
+  a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+  button, [role="button"], a { touch-action: manipulation; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--rule-strong));
+    border-radius: 999px;
+    border: 3px solid rgb(var(--canvas));
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgb(var(--ink-4)); }
+
+  select option {
+    background: rgb(var(--panel-2));
+    color: rgb(var(--ink));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
-  .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 0 0% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 0 0% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 0 0% 9%;
-        --secondary: 0 0% 14.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 0 0% 14.9%;
-        --muted-foreground: 0 0% 63.9%;
-        --accent: 0 0% 14.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 14.9%;
-        --input: 0 0% 14.9%;
-        --ring: 0 0% 83.1%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
-    }
-}
-
-
-
-@layer base {
-  * {
-    @apply border-border;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
+  }
 }

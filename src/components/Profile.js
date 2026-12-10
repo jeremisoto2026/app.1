@@ -426,11 +426,10 @@ export default function Profile() {
   const visiblePayments = getVisiblePaymentHistory(payments, paymentStatusNow, showExpiredPayments);
 
   return (
-    <div className="jjx-page profile-page min-h-screen px-4 py-6 sm:px-6 lg:px-8">
-      <div className="profile-container mx-auto max-w-6xl space-y-6">
-        <div className="profile-page-heading">
+    <div className="jjx-screen profile-page">
+      <div className="profile-container mx-auto max-w-6xl">
+        <div className="jjx-page-head profile-page-heading">
           <div>
-            <span className="jjx-eyebrow">JJXCAPITAL · CUENTA</span>
             <h1 className="profile-page-title">Perfil y suscripción</h1>
             <p className="profile-page-subtitle">Administra tu cuenta, consulta tus límites y revisa las opciones de tu plan.</p>
           </div>
@@ -441,8 +440,7 @@ export default function Profile() {
         </div>
 
         <header className="profile-hero jjx-panel overflow-hidden">
-          <div className="profile-hero-accent" />
-          <div className="profile-hero-content">
+                    <div className="profile-hero-content">
             <div className="profile-identity">
               {photoURL ? (
                 <img src={photoURL} alt="" className="profile-avatar" referrerPolicy="no-referrer" />
@@ -483,7 +481,6 @@ export default function Profile() {
           <div className="profile-card-heading">
             <span className="jjx-icon-chip"><UserCircleIcon className="h-5 w-5" aria-hidden="true" /></span>
             <div>
-              <span className="jjx-eyebrow">DATOS PERSONALES</span>
               <h2 id="profile-account-heading">Información del perfil</h2>
               <p>Datos de contacto asociados a tu cuenta JJXCAPITAL.</p>
             </div>
@@ -576,7 +573,7 @@ export default function Profile() {
                 <article className="profile-plan-card profile-plan-card-free jjx-panel p-5 sm:p-6">
                   <div className="flex items-center justify-between gap-3">
                     <span className="jjx-eyebrow">{proActive ? "PLAN DISPONIBLE" : "PLAN ACTUAL"}</span>
-                    <span className={"rounded-full border px-2.5 py-1 text-[10px] font-bold " + (proActive ? "border-white/10 bg-white/5 text-slate-300" : "border-emerald-300/20 bg-emerald-300/5 text-emerald-200")}>{proActive ? "DISPONIBLE" : "ACTIVO"}</span>
+                    <span className={"jjx-stamp " + (proActive ? "jjx-stamp-muted" : "jjx-stamp-gain")}>{proActive ? "DISPONIBLE" : "ACTIVO"}</span>
                   </div>
                   <h3 className="mt-4 text-xl font-semibold text-white">Gratuito</h3>
                   <p className="mt-1 text-3xl font-semibold tracking-tight text-white">0 € <span className="text-xs font-medium text-slate-500">/ siempre</span></p>
@@ -590,7 +587,7 @@ export default function Profile() {
                 </article>
 
                 <article className="profile-plan-card profile-plan-card-pro relative overflow-hidden rounded-2xl border p-5 sm:p-6">
-                  <div className={"absolute right-0 top-0 rounded-bl-xl border-b border-l px-3 py-1.5 text-[10px] font-bold tracking-wide " + (proActive ? "border-emerald-300/20 bg-emerald-300/10 text-emerald-200" : "border-violet-300/20 bg-violet-300/10 text-violet-200")}>{proActive ? "PLAN ACTIVO" : "PLAN PRO"}</div>
+                  <div className={"profile-plan-stamp jjx-stamp " + (proActive ? "jjx-stamp-gain" : "")}>{proActive ? "PLAN ACTIVO" : "PLAN PRO"}</div>
                   <span className="jjx-eyebrow">PLAN AMPLIADO</span>
                   <h3 className="mt-4 text-xl font-semibold text-white">JJXCAPITAL Pro</h3>
                   <p className="mt-1 text-3xl font-semibold tracking-tight text-white">15 USDT <span className="text-xs font-medium text-slate-500">/ 30 días</span></p>
@@ -638,15 +635,15 @@ export default function Profile() {
                 ) : (
                   <>
                 <div className="mt-5 space-y-3">
-                  <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+                  <div className="profile-pay-slip">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div>
                         <p className="text-sm font-semibold text-white">USDT por blockchain · BEP20</p>
                         <p className="mt-1 text-xs text-slate-400">Importe fijo: 15 USDT exactos por 30 días de JJXCAPITAL Pro.</p>
                       </div>
-                      <span className="rounded-full border border-amber-300/20 bg-amber-300/5 px-2.5 py-1 text-[10px] font-bold text-amber-100">BNB Smart Chain</span>
+                      <span className="jjx-stamp jjx-stamp-caution jjx-stamp-flat">BNB Smart Chain</span>
                     </div>
-                    <p className="mt-4 text-[10px] uppercase tracking-wide text-slate-500">Dirección de recepción</p>
+                    <p className="mt-4 text-[11.5px] uppercase tracking-wide text-slate-500">Dirección de recepción</p>
                     <p className="mt-1 break-all font-mono text-xs leading-6 text-slate-200">{blockchainInvoice?.recipient || "0x4c64b783f1babc0a2fe62f174873f415393c2269"}</p>
                     <button
                       type="button"
@@ -656,13 +653,13 @@ export default function Profile() {
                       Copiar dirección BEP20
                     </button>
                     <div className="mt-4 rounded-lg border border-white/[0.07] bg-black/10 p-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Red obligatoria</p>
+                      <p className="text-[11.5px] font-bold uppercase tracking-wide text-slate-500">Red obligatoria</p>
                       <p className="mt-1 text-sm font-semibold text-white">BNB Smart Chain (BEP20) · Chain ID 56</p>
-                      <p className="mt-2 break-all font-mono text-[10px] leading-5 text-slate-400">Contrato configurado: {blockchainInvoice?.tokenContract || "0x55d398326f99059fF775485246999027B3197955"}</p>
+                      <p className="mt-2 break-all font-mono text-[11.5px] leading-5 text-slate-400">Contrato configurado: {blockchainInvoice?.tokenContract || "0x55d398326f99059fF775485246999027B3197955"}</p>
                     </div>
                     <p className="mt-3 text-xs leading-5 text-amber-100/90">Envía solo USDT por BNB Smart Chain (BEP20). No uses ERC20, TRC20 ni otra red. La red y el token deben coincidir exactamente para verificar el pago.</p>
                     {!blockchainInvoice && (
-                      <div className="mt-4 rounded-lg border border-white/[0.07] bg-black/10 p-3 text-[11px] leading-5 text-slate-400">
+                      <div className="mt-4 rounded-lg border border-white/[0.07] bg-black/10 p-3 text-xs leading-5 text-slate-400">
                         <p>Retira los USDT desde Binance, Bybit, OKX u otro exchange eligiendo la red <strong className="text-slate-200">BNB Smart Chain (BEP20)</strong>.</p>
                         <p className="mt-2"><strong className="text-amber-100">Deben llegar 15 USDT exactos.</strong> Si tu exchange descuenta la comisión del importe retirado, súmala para que lleguen 15,00 USDT.</p>
                       </div>
@@ -716,11 +713,11 @@ export default function Profile() {
                           </div>
                           {blockchainInvoice.senderAddress && (
                             <div className="rounded-lg border border-white/[0.07] bg-black/10 p-3">
-                              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Envía desde esta wallet</p>
+                              <p className="text-[11.5px] font-bold uppercase tracking-wide text-slate-500">Envía desde esta wallet</p>
                               <p className="mt-1 break-all font-mono text-xs text-slate-200">{blockchainInvoice.senderAddress}</p>
                             </div>
                           )}
-                          <p className="break-all font-mono text-[10px] text-slate-400">Orden: {blockchainInvoice.paymentId}</p>
+                          <p className="break-all font-mono text-[11.5px] text-slate-400">Orden: {blockchainInvoice.paymentId}</p>
                           <p className="text-sm font-semibold text-slate-300">Red obligatoria: BNB Smart Chain (BEP20)</p>
                           <p className="text-xs text-slate-500">Caduca: {formatPaymentDate(blockchainInvoice.expiresAt)}</p>
                         </div>
@@ -735,14 +732,14 @@ export default function Profile() {
                           placeholder="0x…"
                           value={blockchainTxHash}
                           onChange={(event) => setBlockchainTxHash(event.target.value.trim())}
-                          className="w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 py-3 font-mono text-xs text-white placeholder:text-slate-600 focus:border-violet-400 focus:outline-none"
+                          className="jjx-input font-mono text-sm"
                         />
                         {blockchainInvoice.amountMode === EXCHANGE_AMOUNT_MODE ? (
-                          <p className="text-[11px] leading-5 text-slate-500">Copia el TxID (hash de transacción) del historial de retiros de tu exchange y pégalo aquí. El servidor comprobará contrato, destinatario, importe, ventana de la orden y 12 confirmaciones. Cada TxID solo puede activar un pago.</p>
+                          <p className="text-xs leading-5 text-slate-500">Copia el TxID (hash de transacción) del historial de retiros de tu exchange y pégalo aquí. El servidor comprobará contrato, destinatario, importe, ventana de la orden y 12 confirmaciones. Cada TxID solo puede activar un pago.</p>
                         ) : (
                           <>
                             <p role="note" className="rounded-lg border border-amber-300/20 bg-amber-300/[0.05] p-3 text-xs leading-5 text-amber-100"><strong>Seguridad:</strong> la orden solo acepta una transferencia enviada desde la wallet de origen que indicaste. Introduce únicamente el hash de tu propia transferencia; cada TxID solo puede activar un pago.</p>
-                            <p className="text-[11px] leading-5 text-slate-500">Después de enviar el importe exacto indicado, pega aquí el TxID. El servidor comprobará wallet de origen, contrato, destinatario, importe, ventana de la orden y 12 confirmaciones. Cada TxID solo puede activar un pago.</p>
+                            <p className="text-xs leading-5 text-slate-500">Después de enviar el importe exacto indicado, pega aquí el TxID. El servidor comprobará wallet de origen, contrato, destinatario, importe, ventana de la orden y 12 confirmaciones. Cada TxID solo puede activar un pago.</p>
                           </>
                         )}
                         <button type="submit" disabled={paymentActionLoading} className="jjx-button-primary w-full justify-center">
@@ -803,7 +800,7 @@ export default function Profile() {
                             {payment.txHash && (
                               <a className="mt-2 inline-block break-all text-xs text-violet-300 underline underline-offset-2" href={"https://bscscan.com/tx/" + payment.txHash} target="_blank" rel="noreferrer">Ver transacción en BscScan</a>
                             )}
-                            {payment.transactionId && <p className="mt-2 break-all text-[10px] text-slate-500">Referencia: {payment.transactionId}</p>}
+                            {payment.transactionId && <p className="mt-2 break-all text-[11.5px] text-slate-500">Referencia: {payment.transactionId}</p>}
                             {payment.provider === "blockchain_bep20" && payment.status === "pending" &&
                               ["pending", "expired"].includes(effectiveStatus) && (
                               <div className="mt-3 max-w-md space-y-2">
@@ -833,10 +830,10 @@ export default function Profile() {
                                         const historyId = payment.paymentId || payment.id;
                                         setHistoryTxHashes((current) => ({ ...current, [historyId]: event.target.value.trim() }));
                                       }}
-                                      className="w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 py-2.5 font-mono text-xs text-white placeholder:text-slate-600 focus:border-violet-400 focus:outline-none"
+                                      className="jjx-input font-mono text-sm"
                                     />
                                     <p role="note" className="rounded-lg border border-amber-300/20 bg-amber-300/[0.05] p-3 text-xs leading-5 text-amber-100">Introduce el hash de tu propio pago. Debe haberse enviado desde la wallet de origen de esta orden y cada TxID solo puede activar un pago.</p>
-                                    <p className="text-[11px] leading-5 text-slate-500">Esta verificación corresponde únicamente a esta orden. Solo se aceptará si la transferencia se incluyó dentro de sus 30 minutos de validez.</p>
+                                    <p className="text-xs leading-5 text-slate-500">Esta verificación corresponde únicamente a esta orden. Solo se aceptará si la transferencia se incluyó dentro de sus 30 minutos de validez.</p>
                                     {historyPaymentErrors[payment.paymentId || payment.id] && (
                                       <p role="alert" className="text-xs leading-5 text-rose-200">{historyPaymentErrors[payment.paymentId || payment.id]}</p>
                                     )}
@@ -865,12 +862,12 @@ export default function Profile() {
                               </div>
                             )}
                           </div>
-                          <span className={"inline-flex w-fit shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold " + (
+                          <span className={"jjx-stamp w-fit shrink-0 " + (
                             effectiveStatus === "paid"
-                              ? "border-emerald-300/20 bg-emerald-300/5 text-emerald-200"
+                              ? "jjx-stamp-gain"
                               : ["failed", "expired"].includes(effectiveStatus)
-                                ? "border-rose-300/20 bg-rose-300/5 text-rose-200"
-                                : "border-amber-300/20 bg-amber-300/5 text-amber-100"
+                                ? "jjx-stamp-loss"
+                                : "jjx-stamp-caution"
                           )}>{paymentStatusLabel(effectiveStatus)}</span>
                         </div>
                         );

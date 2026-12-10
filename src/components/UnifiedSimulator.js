@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { CalculatorIcon, ArrowsRightLeftIcon, BoltIcon } from "@heroicons/react/24/outline";
+import { ArrowsRightLeftIcon, BoltIcon } from "@heroicons/react/24/outline";
 import { formatCurrencyAmount } from "../utils/numberFormatting";
 
 const CRYPTOS = ["USDT", "USDC", "BTC", "ETH", "BNB", "SOL", "XRP", "LTC"];
@@ -50,13 +50,12 @@ export default function UnifiedSimulator() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-purple-950 to-black p-4 pt-24 text-white md:p-8">
+    <div className="jjx-screen p-4 text-white md:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
-        <header className="text-center">
-          <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 to-blue-600"><CalculatorIcon className="h-7 w-7" /></div>
-          <h1 className="text-3xl font-bold md:text-4xl">Simulador integrado</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-gray-400">Un solo espacio para comparar una operativa P2P o un arbitraje entre plataformas. Simulación manual: no conecta exchanges ni ejecuta órdenes.</p>
-        </header>
+        <header className="jjx-page-head"><div>
+          <h1>Simulador integrado</h1>
+          <p>Un solo espacio para comparar una operativa P2P o un arbitraje entre plataformas. Simulación manual: no conecta exchanges ni ejecuta órdenes.</p>
+        </div></header>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <button type="button" onClick={() => changeMode("p2p")} className={"rounded-2xl border p-4 text-left " + (mode === "p2p" ? "border-purple-400 bg-purple-500/10" : "border-white/10 bg-gray-900/60")}>
             <span className="flex items-center gap-2 font-semibold"><ArrowsRightLeftIcon className="h-5 w-5" /> Comercio P2P</span><span className="mt-1 block text-sm text-gray-400">Elige si comienzas con fiat o con criptomoneda.</span>
@@ -66,7 +65,7 @@ export default function UnifiedSimulator() {
           </button>
         </div>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_0.9fr]">
-          <Card className="border-purple-500/20 bg-gray-900/80 text-white">
+          <Card className="border-rule bg-gray-900/80 text-white">
             <CardHeader><CardTitle>{mode === "p2p" ? "Configuración P2P" : "Ruta entre plataformas"}</CardTitle></CardHeader>
             <CardContent>
               <form className="space-y-5" onSubmit={submit}>
@@ -88,11 +87,11 @@ export default function UnifiedSimulator() {
                   <div className="space-y-2"><Label>Comisión venta (%)</Label><Input type="number" min="0" max="99.99" step="any" value={sellFee} onChange={e=>setSellFee(e.target.value)} /></div>
                 </div>
                 {error && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
-                <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-5 py-3 font-semibold">Calcular escenario</button>
+                <button type="submit" className="w-full rounded-xl jjx-btn-primary px-5 py-3 font-semibold">Calcular escenario</button>
               </form>
             </CardContent>
           </Card>
-          <Card className="border-purple-500/20 bg-gray-900/80 text-white">
+          <Card className="border-rule bg-gray-900/80 text-white">
             <CardHeader><CardTitle>Resultado estimado</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               {!result ? <p className="text-sm text-gray-400">Completa valores válidos para ver el resultado. El cálculo se actualiza automáticamente.</p> : <>

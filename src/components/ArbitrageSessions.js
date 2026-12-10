@@ -426,16 +426,13 @@ export default function ArbitrageSessions({ onOpenOperations }) {
   const sellOperations = sessionOperations.filter(item => item.operation_type === "Venta");
 
   return (
-    <div className="mx-auto min-h-screen max-w-6xl space-y-5 bg-transparent px-4 pb-28 pt-5 md:pt-24">
-      <header className="jjx-panel p-6 sm:p-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="jjx-screen"><div className="mx-auto max-w-6xl space-y-5">
+      <header className="jjx-page-head">
           <div>
-            <span className="jjx-eyebrow">ESPACIOS INDEPENDIENTES DE TRABAJO</span>
-            <h1 className="mt-2 text-3xl font-semibold text-white">Mis arbitrajes</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Cada arbitraje tiene su par de monedas, sus compras y ventas, su saldo y su resultado. Al terminarlo, queda guardado con todo su historial.</p>
+            <h1>Mis arbitrajes</h1>
+            <p>Cada arbitraje tiene su par de monedas, sus compras y ventas, su saldo y su resultado. Al terminarlo, queda guardado con todo su historial.</p>
           </div>
           <button type="button" onClick={() => setShowCreate(value => !value)} className="jjx-button-primary"><PlusIcon className="h-4 w-4" /> Nuevo arbitraje</button>
-        </div>
       </header>
 
       {error && <div role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/5 px-4 py-3 text-sm text-rose-200">{error}</div>}
@@ -608,6 +605,7 @@ export default function ArbitrageSessions({ onOpenOperations }) {
           )}
         </section>
       </div>
+    </div>
     </div>
   );
 }
