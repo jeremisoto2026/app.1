@@ -140,7 +140,7 @@ export default function BybitP2PSyncCard() {
           <p className="p2p-sync-card-description">
             {status?.previewMode
               ? "Estás en Preview: las operaciones se mantienen aisladas de tus datos financieros de Producción."
-              : "Las órdenes importadas se incorporan a tu historial y participan en los cálculos y sesiones de JJXCAPITAL."}
+              : "La importación comienza desde que conectas la API: no se importan órdenes anteriores. Las órdenes importadas se incorporan a tu historial y participan en los cálculos y sesiones de JJXCAPITAL."}
           </p>
         </div>
         <span className="p2p-sync-provider-badge p2p-sync-provider-badge-bybit">
