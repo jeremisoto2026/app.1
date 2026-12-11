@@ -397,6 +397,8 @@ export default function Profile() {
   const fullName = [firstName, asText(profileData.apellido)].filter(Boolean).join(" ");
   const photoURL = asText(profileData.photoURL) || asText(user?.photoURL);
   const proActive = isProSubscriptionActive(profileData);
+  // Free closed beta: no payments until REACT_APP_PAYMENTS_ENABLED is "true".
+  const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
   const planLabel = proActive ? "Pro activo" : "Plan gratuito";
   const storedArbitrageCounters = [profileData.arbitragesUsed, profileData.ordersUsed]
     .map(Number).filter((value) => Number.isFinite(value) && value >= 0);
@@ -561,7 +563,9 @@ export default function Profile() {
             <div>
               <span className="jjx-eyebrow">PLANES Y FACTURACIÓN</span>
               <h2 id="billing-heading">Elige cómo quieres trabajar</h2>
-              <p>Empieza gratis o amplía el acceso con JJXCAPITAL Pro por 15 USDT durante 30 días.</p>
+              <p>{paymentsPaused
+                ? "JJXCAPITAL está en beta gratuita: usa el plan gratuito sin coste. Pro llegará al terminar la beta."
+                : "Empieza gratis o amplía el acceso con JJXCAPITAL Pro por 15 USDT durante 30 días."}</p>
             </div>
             <span className={`profile-billing-status ${proActive ? "profile-billing-status-active" : "profile-billing-status-pending"}`}>
               <span className="profile-status-dot" />
@@ -600,11 +604,11 @@ export default function Profile() {
                   <button
                     type="button"
                     onClick={() => document.getElementById("payment-method-heading")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                    disabled={proActive}
-                    className={"jjx-button-primary mt-6 w-full justify-center" + (proActive ? " opacity-60" : "")}
-                    title={proActive ? "Tu suscripción ya está activa" : "Ir al pago seguro mediante blockchain"}
+                    disabled={proActive || paymentsPaused}
+                    className={"jjx-button-primary mt-6 w-full justify-center" + (proActive || paymentsPaused ? " opacity-60" : "")}
+                    title={proActive ? "Tu suscripción ya está activa" : paymentsPaused ? "Los pagos están en pausa durante la beta" : "Ir al pago seguro mediante blockchain"}
                   >
-                    {proActive ? "Pro activo · vence " + currentExpiryLabel : "Elegir Pro y pagar con blockchain"}
+                    {proActive ? "Pro activo · vence " + currentExpiryLabel : paymentsPaused ? "Disponible al terminar la beta" : "Elegir Pro y pagar con blockchain"}
                   </button>
                 </article>
               </section>
@@ -630,6 +634,13 @@ export default function Profile() {
                     <p className="text-sm font-semibold text-amber-100">Pagos deshabilitados en Preview</p>
                     <p className="mt-2 text-xs leading-6 text-slate-300">
                       No envíes USDT desde esta versión. El pago BEP20 solo se habilitará cuando exista una cartera y una configuración de pruebas independientes.
+                    </p>
+                  </div>
+                ) : paymentsPaused ? (
+                  <div className="mt-5 rounded-xl border border-violet-300/20 bg-violet-300/[0.05] p-4" role="status">
+                    <p className="text-sm font-semibold text-violet-100">Beta gratuita: pagos en pausa</p>
+                    <p className="mt-2 text-xs leading-6 text-slate-300">
+                      Durante la beta no se cobra nada y no debes enviar USDT. Te avisaremos antes de activar JJXCAPITAL Pro.
                     </p>
                   </div>
                 ) : (

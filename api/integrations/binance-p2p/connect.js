@@ -7,7 +7,9 @@ const {
   commitWrites,
   createWrite,
   errorResponse,
+  listConnectedBinanceP2PIntegrations,
 } = require("../../../lib/payments");
+const { assertBetaCapacity } = require("../../../lib/beta-capacity");
 const {
   encryptCredentials,
   verifyCredentials,
@@ -54,6 +56,12 @@ module.exports = async function connectBinanceP2P(req, res) {
       ? { updateTime: guard.updateTime }
       : { exists: false })]);
     await verifyCredentials(credentials);
+    await assertBetaCapacity({
+      uid: claims.sub,
+      exchangeName: "Binance",
+      listConnected: listConnectedBinanceP2PIntegrations,
+      existing: await getDocument(INTEGRATION_PATH(claims.sub)),
+    });
 
     const path = INTEGRATION_PATH(claims.sub);
     const existing = await getDocument(path);
