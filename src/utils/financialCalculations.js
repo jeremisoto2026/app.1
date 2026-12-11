@@ -413,7 +413,8 @@ export const calculateDashboardSummaryMetrics = (operations = [], sessions = [],
         operation,
         index,
         date: getOperationDate(operation.timestamp),
-        cryptoAmount: toFiniteNumber(operation.crypto_amount),
+        // Same net quantities as the session result, so a fee-driven loss is never a win.
+        cryptoAmount: getAccountingCryptoAmount(operation),
         fiatAmount: toFiniteNumber(operation.fiat_amount),
       }))
       .filter(({ operation, date, cryptoAmount, fiatAmount }) =>
