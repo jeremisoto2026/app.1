@@ -2,6 +2,7 @@ const {
   getBetaConnectionLimit,
   countActiveConnections,
   assertBetaCapacity,
+  resetBetaCapacityCache,
 } = require("../lib/beta-capacity");
 
 const connected = (uid) => ({
@@ -11,6 +12,8 @@ const connected = (uid) => ({
 });
 
 describe("closed beta connection capacity", () => {
+  beforeEach(() => resetBetaCapacityCache());
+
   test("defaults to 15 spots and can be disabled with 0", () => {
     expect(getBetaConnectionLimit({})).toBe(15);
     expect(getBetaConnectionLimit({ BETA_MAX_CONNECTIONS_PER_EXCHANGE: "20" })).toBe(20);
@@ -53,5 +56,16 @@ describe("closed beta connection capacity", () => {
       uid: "new", exchangeName: "Binance", listConnected, existing: null,
       env: { BETA_MAX_CONNECTIONS_PER_EXCHANGE: "2" },
     })).resolves.toMatchObject({ active: 1, limit: 2 });
+  });
+
+  test("reuses a recent count instead of scanning the database on every attempt", async () => {
+    const listConnected = jest.fn().mockResolvedValue([connected("a"), connected("b")]);
+    const attempt = () => assertBetaCapacity({
+      uid: "new", exchangeName: "Binance", listConnected, existing: null,
+      env: { BETA_MAX_CONNECTIONS_PER_EXCHANGE: "2" },
+    });
+    await expect(attempt()).rejects.toMatchObject({ statusCode: 403 });
+    await expect(attempt()).rejects.toMatchObject({ statusCode: 403 });
+    expect(listConnected).toHaveBeenCalledTimes(1);
   });
 });

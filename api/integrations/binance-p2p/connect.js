@@ -55,13 +55,13 @@ module.exports = async function connectBinanceP2P(req, res) {
     await commitWrites([createWrite(guardPath, { lastAttemptAt: new Date() }, guard?.updateTime
       ? { updateTime: guard.updateTime }
       : { exists: false })]);
+    await verifyCredentials(credentials);
     await assertBetaCapacity({
       uid: claims.sub,
       exchangeName: "Binance",
       listConnected: listConnectedBinanceP2PIntegrations,
       existing: await getDocument(INTEGRATION_PATH(claims.sub)),
     });
-    await verifyCredentials(credentials);
 
     const path = INTEGRATION_PATH(claims.sub);
     const existing = await getDocument(path);
