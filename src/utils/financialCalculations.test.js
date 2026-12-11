@@ -446,3 +446,17 @@ describe("calculateCryptoArbitrage", () => {
     })).toThrow(/comisión/i);
   });
 });
+
+describe("calculateDashboardSummaryMetrics with Binance P2P crypto fees", () => {
+  it("does not count a crypto cycle as winning when the fees turn it into a loss", () => {
+    const session = { id: "C", initialCapitalType: "crypto", initialCapital: 100, crypto: "USDT", fiat: "EUR" };
+    const operations = [
+      { id: "s", sessionId: "C", source: "binance_p2p", operation_type: "Venta", crypto: "USDT", fiat: "EUR", crypto_amount: 100, fee: 0.1, fee_currency: "USDT", fiat_amount: 95, timestamp: new Date("2026-12-01T10:00:00Z") },
+      { id: "b", sessionId: "C", source: "binance_p2p", operation_type: "Compra", crypto: "USDT", fiat: "EUR", crypto_amount: 100.05, fee: 0.1, fee_currency: "USDT", fiat_amount: 95, timestamp: new Date("2026-12-02T10:00:00Z") },
+    ];
+    const result = calculateDashboardSummaryMetrics(operations, [session], new Date("2026-12-03T10:00:00Z"));
+    expect(result.profitByCurrency.USDT).toBeCloseTo(-0.15, 10);
+    expect(result.closedSales).toBe(1);
+    expect(result.winningSales).toBe(0);
+  });
+});
