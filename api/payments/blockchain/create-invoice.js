@@ -26,6 +26,11 @@ const EXCHANGE_INSTRUCTIONS = "Retira exactamente 15 USDT desde tu exchange por 
 
 module.exports = async function createBlockchainInvoice(req, res) {
   if (!requirePost(req, res)) return;
+  // Free closed beta: no new payment orders until PAYMENTS_ENABLED is "true".
+  // Verifying an order that already exists stays available in verify.js.
+  if (process.env.PAYMENTS_ENABLED !== "true") {
+    return sendJson(res, 403, { error: "Los pagos están en pausa durante la beta gratuita de JJXCAPITAL." });
+  }
   try {
     const claims = await requireFirebaseUser(req);
     assertPaymentConfiguration();

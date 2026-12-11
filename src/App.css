@@ -1313,6 +1313,10 @@ html:not(.jjx-reveal-ready) .landing-profit-bar { transform: scaleX(1); }
 .landing-footer p { flex: 1 1 320px; font-size: 13px; color: rgb(var(--ink-4)); }
 .landing-footer a:not(.landing-brand) { font-size: 14px; font-weight: 600; color: rgb(var(--ink-2)); }
 .landing-brand-footer { font-size: 13px; }
+.jjx-auth-legal { margin: 0; text-align: center; font-size: 12.5px; line-height: 1.5; color: rgb(var(--ink-3)); }
+.jjx-auth-legal a { color: rgb(var(--ink-2)); text-decoration: underline; text-underline-offset: 2px; }
+.landing-footer-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.landing-footer-links a:hover { color: rgb(var(--ink)); }
 
 /* Scroll reveal: only hides content once JavaScript can reveal it again. */
 .jjx-reveal-ready [data-reveal] {

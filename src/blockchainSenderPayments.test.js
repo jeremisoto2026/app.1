@@ -80,6 +80,30 @@ function setUpPaymentMocks() {
   paymentReference.getLegacyPaymentTransactionPath.mockReturnValue("paymentTransactions/legacy");
 }
 
+const originalPaymentsEnabled = process.env.PAYMENTS_ENABLED;
+beforeAll(() => { process.env.PAYMENTS_ENABLED = "true"; });
+afterAll(() => {
+  if (originalPaymentsEnabled === undefined) delete process.env.PAYMENTS_ENABLED;
+  else process.env.PAYMENTS_ENABLED = originalPaymentsEnabled;
+});
+
+describe("BEP20 invoice creation during the free beta", () => {
+  test("refuses new payment orders while PAYMENTS_ENABLED is not true", async () => {
+    jest.clearAllMocks();
+    setUpPaymentMocks();
+    process.env.PAYMENTS_ENABLED = "";
+    try {
+      const res = {};
+      await createInvoice({ method: "POST", body: { mode: "exchange" } }, res);
+      expect(res.statusCode).toBe(403);
+      expect(res.body.error).toContain("beta gratuita");
+      expect(payments.commitWrites).not.toHaveBeenCalled();
+    } finally {
+      process.env.PAYMENTS_ENABLED = "true";
+    }
+  });
+});
+
 describe("BEP20 invoice creation binds the sender wallet", () => {
   beforeEach(() => {
     jest.clearAllMocks();

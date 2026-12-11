@@ -44,13 +44,34 @@ describe("Profile", () => {
   let root;
   let consoleError;
 
+  const originalPaymentsEnabled = process.env.REACT_APP_PAYMENTS_ENABLED;
+
   beforeAll(() => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    process.env.REACT_APP_PAYMENTS_ENABLED = "true";
     Profile = require("./Profile").default;
   });
 
   afterAll(() => {
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+    if (originalPaymentsEnabled === undefined) delete process.env.REACT_APP_PAYMENTS_ENABLED;
+    else process.env.REACT_APP_PAYMENTS_ENABLED = originalPaymentsEnabled;
+  });
+
+  test("pauses payments during the free beta", async () => {
+    process.env.REACT_APP_PAYMENTS_ENABLED = "";
+    try {
+      await act(async () => {
+        root.render(<Profile />);
+      });
+
+      expect(container.textContent).toContain("Beta gratuita: pagos en pausa");
+      expect(container.textContent).toContain("Disponible al terminar la beta");
+      expect(container.textContent).not.toContain("Crear orden para pagar desde un exchange");
+      expect(container.textContent).not.toContain("0x4c64b783f1babc0a2fe62f174873f415393c2269");
+    } finally {
+      process.env.REACT_APP_PAYMENTS_ENABLED = "true";
+    }
   });
 
   beforeEach(() => {

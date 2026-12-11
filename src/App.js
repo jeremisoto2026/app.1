@@ -184,6 +184,9 @@ const trackSpotlight = (event) => {
   card.style.setProperty("--my", `${event.clientY - rect.top}px`);
 };
 
+// Free closed beta: no payments until REACT_APP_PAYMENTS_ENABLED is "true".
+const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
+
 const MainApp = () => {
   const { user } = useAuth();
   const [showAuth, setShowAuth] = useState(null);
@@ -268,7 +271,7 @@ const MainApp = () => {
             <div className="landing-hero-copy">
               <span className="landing-pill landing-enter" style={{ "--d": 0 }}>
                 <span className="landing-pill-dot" aria-hidden="true" />
-                Binance P2P + Bybit P2P · Importación en vivo
+                {paymentsPaused ? "Beta gratuita · Plazas limitadas" : "Binance P2P + Bybit P2P · Importación en vivo"}
               </span>
               <h1 id="landing-title" className="landing-enter" style={{ "--d": 1 }}>
                 Binance + Bybit.
@@ -522,10 +525,12 @@ const MainApp = () => {
                 <button className="jjx-btn jjx-btn-secondary jjx-btn-block" type="button" onClick={() => openAuth("register")}>Empezar gratis</button>
               </article>
               <article className="landing-plan is-pro" data-reveal style={{ "--d": 1 }}>
-                <span className="landing-plan-badge">Pro</span>
+                <span className="landing-plan-badge">{paymentsPaused ? "Tras la beta" : "Pro"}</span>
                 <h3>JJXCAPITAL Pro</h3>
                 <p className="landing-plan-price"><strong className="jjx-mono">15 USDT</strong><span>/ 30 días</span></p>
-                <p className="landing-plan-copy">Sin límites de uso. Pago en USDT (BEP20) desde tu exchange.</p>
+                <p className="landing-plan-copy">{paymentsPaused
+                  ? "Llegará al terminar la beta gratuita. Durante la beta no se cobra nada."
+                  : "Sin límites de uso. Pago en USDT (BEP20) desde tu exchange."}</p>
                 <ul>
                   <li><CheckIcon aria-hidden="true" /> Órdenes y arbitrajes ilimitados</li>
                   <li><CheckIcon aria-hidden="true" /> Registros y exportaciones ilimitadas</li>
@@ -556,7 +561,11 @@ const MainApp = () => {
           <div className="landing-footer-inner">
             <BrandLockup footer />
             <p>Herramienta de organización y simulación financiera. No constituye asesoramiento de inversión.</p>
-            <a href="mailto:soportejjxcapital@gmail.com">Contactar con soporte</a>
+            <nav className="landing-footer-links" aria-label="Información legal">
+              <a href={`${process.env.PUBLIC_URL}/privacidad.html`}>Privacidad</a>
+              <a href={`${process.env.PUBLIC_URL}/terminos.html`}>Términos</a>
+              <a href="mailto:soportejjxcapital@gmail.com">Contactar con soporte</a>
+            </nav>
           </div>
         </footer>
 

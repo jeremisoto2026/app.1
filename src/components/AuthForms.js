@@ -232,6 +232,14 @@ const AuthForms = ({ mode, onClose, onSwitchMode }) => {
               </>
             )}
           </button>
+          {mode === 'register' && (
+            <p className="jjx-auth-legal">
+              Al crear tu cuenta aceptas los{' '}
+              <a href={`${process.env.PUBLIC_URL}/terminos.html`} target="_blank" rel="noopener noreferrer">Términos de uso</a>
+              {' '}y la{' '}
+              <a href={`${process.env.PUBLIC_URL}/privacidad.html`} target="_blank" rel="noopener noreferrer">Política de privacidad</a>.
+            </p>
+          )}
         </form>
 
         <p className="jjx-auth-switch">
