@@ -630,9 +630,9 @@ const History = () => {
       {visibleOperations.map((operation, index) => (
       <Card
         key={operation.id || index}
-        className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-purple-500/20 shadow-lg hover:shadow-xl transition-all duration-300"
+        className="bg-panel rounded-2xl border border-rule shadow-lg hover:shadow-xl transition-all duration-300"
       >
-        <CardHeader className="border-b border-purple-500/10 pb-4">
+        <CardHeader className="border-b border-rule pb-4">
           <div className="flex justify-between items-center">
             <div className="flex-1">
               <span className="text-purple-400 font-semibold">Orden #{operation.order_id || "N/A"}</span>
@@ -677,7 +677,7 @@ const History = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
             <div className="flex items-center">
               <span className="text-gray-400 w-28">Criptomoneda:</span>
-              <Badge className="ml-2 bg-purple-500/10 text-purple-400 border-purple-500/30">
+              <Badge className="ml-2 bg-purple-500/10 text-purple-400 border-rule">
                 {operation.crypto_amount === null || operation.crypto_amount === undefined || operation.crypto_amount === "" ? "—" : Number.isFinite(Number(operation.crypto_amount)) ? Number(operation.crypto_amount).toFixed(8) + " " + (operation.crypto || "") : "—"}
               </Badge>
             </div>
@@ -711,7 +711,7 @@ const History = () => {
             </div>
           </div>
           {operation.operation_type === "Venta" && (
-            <div className="rounded-xl border border-purple-500/20 bg-gray-950/50 p-3">
+            <div className="rounded-xl border border-rule bg-gray-950/50 p-3">
               {realizedProfitByOperation[operation.id] && realizedProfitByOperation[operation.id].matchedQuantity > 0 ? (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -770,7 +770,7 @@ const History = () => {
 
   // ---------- NUEVO: Función para obtener estilos según el tipo de diálogo ----------
   const getDialogStyles = (type) => {
-    const baseStyles = "sm:max-w-[425px] bg-gradient-to-br from-gray-900 to-gray-800 border rounded-2xl text-white";
+    const baseStyles = "sm:max-w-[425px] bg-panel border rounded-2xl text-white";
     
     switch (type) {
       case 'warning':
@@ -778,7 +778,7 @@ const History = () => {
       case 'error':
         return `${baseStyles} border-red-500/30`;
       default:
-        return `${baseStyles} border-purple-500/30`;
+        return `${baseStyles} border-rule`;
     }
   };
 
@@ -794,22 +794,19 @@ const History = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-purple-950 to-black p-4 md:p-6">
+    <div className="jjx-screen p-4 md:p-6">
       <div className="max-w-6xl mx-auto space-y-6">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-600 to-blue-600 rounded-2xl mb-4">
-            <DocumentArrowDownIcon className="h-8 w-8 text-white" />
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent mb-2">
-            Historial de operaciones
-          </h1>
-          <p className="text-gray-400 max-w-2xl mx-auto">
+        <header className="jjx-page-head">
+          <div>
+            <h1>Historial de operaciones</h1>
+          <p>
             Consulta y organiza tus operaciones de compra y venta en un solo lugar
           </p>
-        </div>
+          </div>
+        </header>
 
         {sessionResults.length > 0 && (
-          <Card className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-purple-500/20 shadow-xl p-6">
+          <Card className="bg-panel rounded-2xl border border-rule shadow-xl p-6">
             <CardHeader className="p-0 mb-4">
               <CardTitle className="text-xl font-bold text-white">Resultado por arbitraje</CardTitle>
               <p className="text-sm text-gray-400">El beneficio se calcula en la moneda elegida al iniciar cada arbitraje. El ROI solo se muestra cuando hay un capital inicial registrado.</p>
@@ -833,8 +830,8 @@ const History = () => {
         )}
 
         {/* Filtros */}
-        <Card className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-purple-500/20 shadow-xl p-6">
-          <CardHeader className="p-0 mb-6 border-b border-purple-500/10 pb-4">
+        <Card className="bg-panel rounded-2xl border border-rule shadow-xl p-6">
+          <CardHeader className="p-0 mb-6 border-b border-rule pb-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <CardTitle className="text-xl font-bold text-white flex items-center gap-3">
                 <div className="p-2 bg-purple-500/10 rounded-lg">
@@ -852,7 +849,7 @@ const History = () => {
                   setBuyPage(1);
                   setSellPage(1);
                 }}
-                className="h-9 rounded-lg bg-transparent border-purple-500/20 text-gray-300 hover:text-white"
+                className="h-9 rounded-lg bg-transparent border-rule text-gray-300 hover:text-white"
               >
                 <ArrowPathIcon className="h-4 w-4 mr-2" />
                 Limpiar filtros
@@ -864,10 +861,10 @@ const History = () => {
               <div className="space-y-2">
                 <Label id="history-session-label" htmlFor="history-session" className="text-gray-300 font-medium">Arbitraje</Label>
                 <Select value={sessionFilter} onValueChange={setSessionFilter}>
-                  <SelectTrigger id="history-session" aria-labelledby="history-session-label" className="bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl">
+                  <SelectTrigger id="history-session" aria-labelledby="history-session-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
                     <SelectValue placeholder="Todos los arbitrajes" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-purple-500/30 text-white">
+                  <SelectContent className="bg-gray-800 border-rule text-white">
                     <SelectItem value="all">Todos los arbitrajes</SelectItem>
                     {sessions.map(session => <SelectItem key={session.id} value={session.id}>{session.name} ({session.fiat || "EUR"} / {session.crypto || "USDT"})</SelectItem>)}
                     <SelectItem value="__legacy__">Operaciones antiguas sin arbitraje</SelectItem>
@@ -877,10 +874,10 @@ const History = () => {
               <div className="space-y-2">
                 <Label id="history-crypto-label" htmlFor="history-crypto" className="text-gray-300 font-medium">Criptomoneda</Label>
                 <Select value={filters.crypto || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, crypto: value === "__all__" ? "" : value }))}>
-                  <SelectTrigger id="history-crypto" aria-labelledby="history-crypto-label" className="bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl">
+                  <SelectTrigger id="history-crypto" aria-labelledby="history-crypto-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
                     <SelectValue placeholder="Todas las criptomonedas" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-purple-500/30 text-white">
+                  <SelectContent className="bg-gray-800 border-rule text-white">
                     <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas las criptomonedas</SelectItem>
                     {getUniqueValues("crypto").map((crypto) => (
                       <SelectItem key={crypto} value={crypto} className="rounded-lg focus:bg-purple-500/10">
@@ -894,10 +891,10 @@ const History = () => {
               <div className="space-y-2">
                 <Label id="history-fiat-label" htmlFor="history-fiat" className="text-gray-300 font-medium">Moneda de cotización</Label>
                 <Select value={filters.fiat || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, fiat: value === "__all__" ? "" : value }))}>
-                  <SelectTrigger id="history-fiat" aria-labelledby="history-fiat-label" className="bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl">
+                  <SelectTrigger id="history-fiat" aria-labelledby="history-fiat-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
                     <SelectValue placeholder="Todas las monedas de cotización" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-purple-500/30 text-white">
+                  <SelectContent className="bg-gray-800 border-rule text-white">
                     <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas las monedas de cotización</SelectItem>
                     {getUniqueValues("fiat").map((fiat) => (
                       <SelectItem key={fiat} value={fiat} className="rounded-lg focus:bg-purple-500/10">
@@ -911,10 +908,10 @@ const History = () => {
               <div className="space-y-2">
                 <Label id="history-exchange-label" htmlFor="history-exchange" className="text-gray-300 font-medium">Plataforma</Label>
                 <Select value={filters.exchange || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, exchange: value === "__all__" ? "" : value }))}>
-                  <SelectTrigger id="history-exchange" aria-labelledby="history-exchange-label" className="bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl">
+                  <SelectTrigger id="history-exchange" aria-labelledby="history-exchange-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
                     <SelectValue placeholder="Todas las plataformas" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-purple-500/30 text-white">
+                  <SelectContent className="bg-gray-800 border-rule text-white">
                     <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas las plataformas</SelectItem>
                     {getUniqueValues("exchange").map((exchange) => (
                       <SelectItem key={exchange} value={exchange} className="rounded-lg focus:bg-purple-500/10">
@@ -928,10 +925,10 @@ const History = () => {
               <div className="space-y-2">
                 <Label id="history-sort-label" htmlFor="history-sort" className="text-gray-300 font-medium">Ordenar por fecha</Label>
                 <Select value={sortOrder} onValueChange={setSortOrder}>
-                  <SelectTrigger id="history-sort" aria-labelledby="history-sort-label" className="bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl">
+                  <SelectTrigger id="history-sort" aria-labelledby="history-sort-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
                     <SelectValue placeholder="Elegir orden" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-purple-500/30 text-white">
+                  <SelectContent className="bg-gray-800 border-rule text-white">
                     <SelectItem value="newest">Más recientes primero</SelectItem>
                     <SelectItem value="oldest">Más antiguas primero</SelectItem>
                   </SelectContent>
@@ -948,7 +945,7 @@ const History = () => {
                     placeholder="Buscar por orden, criptomoneda o plataforma..."
                     value={filters.search}
                     onChange={(e) => setFilters((previous) => ({ ...previous, search: e.target.value }))}
-                    className="bg-gray-800 border-purple-500/30 text-white placeholder-gray-500 h-11 rounded-xl pl-10"
+                    className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl pl-10"
                   />
                 </div>
               </div>
@@ -957,8 +954,8 @@ const History = () => {
         </Card>
 
         {/* Exportar */}
-        <Card className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-purple-500/20 shadow-xl p-4 sm:p-5 md:p-6">
-          <CardHeader className="p-0 mb-5 border-b border-purple-500/10 pb-4">
+        <Card className="bg-panel rounded-2xl border border-rule shadow-xl p-4 sm:p-5 md:p-6">
+          <CardHeader className="p-0 mb-5 border-b border-rule pb-4">
             <CardTitle className="text-lg sm:text-xl font-bold text-white flex items-center gap-3">
               <div className="p-2 bg-blue-500/10 rounded-lg shrink-0">
                 <DocumentArrowDownIcon className="h-5 w-5 text-blue-400" />
@@ -978,7 +975,7 @@ const History = () => {
                       type="date"
                       value={exportStartDate}
                       onChange={(e) => setExportStartDate(e.target.value)}
-                      className="w-full min-w-0 box-border bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl pl-10"
+                      className="w-full min-w-0 box-border bg-gray-800 border-rule text-white h-11 rounded-xl pl-10"
                     />
                   </div>
                 </div>
@@ -991,14 +988,14 @@ const History = () => {
                       type="date"
                       value={exportEndDate}
                       onChange={(e) => setExportEndDate(e.target.value)}
-                      className="w-full min-w-0 box-border bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl pl-10"
+                      className="w-full min-w-0 box-border bg-gray-800 border-rule text-white h-11 rounded-xl pl-10"
                     />
                   </div>
                 </div>
               </div>
               <Button
                 onClick={handleExport}
-                className="w-full md:w-auto shrink-0 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white h-11 rounded-xl transition-all duration-300 shadow-lg shadow-purple-500/20"
+                className="w-full md:w-auto shrink-0 jjx-btn-primary text-white h-11 rounded-xl transition-all duration-300 shadow-lg"
               >
                 <DocumentArrowDownIcon className="h-4 w-4 mr-2" />
                 Exportar Excel
@@ -1031,8 +1028,8 @@ const History = () => {
         ) : (
           <div className="space-y-8">
             <div>
-              <h2 className="text-2xl font-bold text-green-400 mb-4 flex items-center">
-                <div className="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
+              <h2 className="history-section-title mb-4">
+                <span className="history-section-dot bg-gain" aria-hidden="true" />
                 Compras
                 <span className="history-section-count" aria-label={`${buyOperations.length} compras`}>{buyOperations.length}</span>
               </h2>
@@ -1041,9 +1038,9 @@ const History = () => {
               </div>
             </div>
 
-            <div className="border-t border-purple-500/20 pt-8">
-              <h2 className="text-2xl font-bold text-red-400 mb-4 flex items-center">
-                <div className="w-3 h-3 bg-red-400 rounded-full mr-2"></div>
+            <div className="border-t border-rule pt-8">
+              <h2 className="history-section-title mb-4">
+                <span className="history-section-dot bg-loss" aria-hidden="true" />
                 Ventas
                 <span className="history-section-count" aria-label={`${sellOperations.length} ventas`}>{sellOperations.length}</span>
               </h2>
@@ -1060,7 +1057,7 @@ const History = () => {
         setIsEditDialogOpen(open);
         if (!open) setEditError("");
       }}>
-        <DialogContent className="jjx-edit-dialog sm:max-w-[620px] bg-gradient-to-br from-gray-900 to-gray-800 border border-purple-500/20 rounded-2xl text-white">
+        <DialogContent className="jjx-edit-dialog sm:max-w-[620px] bg-panel border border-rule rounded-2xl text-white">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-white">Editar operación</DialogTitle>
             <DialogDescription className="text-gray-400">
@@ -1153,7 +1150,7 @@ const History = () => {
             <p className="text-xs text-gray-500">La comisión se introduce en la unidad indicada, no como porcentaje. La fecha histórica no se modifica.</p>
             <DialogFooter className="flex gap-3">
               <Button type="button" variant="outline" disabled={isSavingEdit} onClick={() => setIsEditDialogOpen(false)} className="flex-1">Cancelar</Button>
-              <Button type="submit" disabled={isSavingEdit} className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 text-white">
+              <Button type="submit" disabled={isSavingEdit} className="flex-1 jjx-btn-primary text-white">
                 {isSavingEdit ? "Guardando..." : "Guardar cambios"}
               </Button>
             </DialogFooter>
@@ -1163,7 +1160,7 @@ const History = () => {
 
       {/* Diálogo de confirmación de eliminación */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] bg-gradient-to-br from-gray-900 to-gray-800 border border-purple-500/20 rounded-2xl text-white">
+        <DialogContent className="sm:max-w-[425px] bg-panel border border-rule rounded-2xl text-white">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-white">Confirmar eliminación</DialogTitle>
             <DialogDescription className="text-gray-400">
@@ -1174,13 +1171,13 @@ const History = () => {
             <Button 
               variant="outline" 
               onClick={() => setIsDeleteDialogOpen(false)}
-              className="bg-gray-800 border-purple-500/30 text-gray-300 hover:bg-gray-700/50 flex-1 rounded-xl"
+              className="bg-gray-800 border-rule text-gray-300 hover:bg-gray-700/50 flex-1 rounded-xl"
             >
               Cancelar
             </Button>
             <Button 
               onClick={handleDelete}
-              className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white flex-1 rounded-xl"
+              className="bg-loss-strong hover:bg-loss-strong/90 jjx-on-fill text-white flex-1 rounded-xl"
             >
               Eliminar
             </Button>
@@ -1214,10 +1211,10 @@ const History = () => {
               onClick={() => setIsExportDialogOpen(false)}
               className={`w-full rounded-xl ${
                 exportDialogConfig.type === 'warning' ? 
-                  'bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800' :
+                  'bg-caution-strong hover:bg-caution-strong/90 jjx-on-fill' :
                 exportDialogConfig.type === 'error' ? 
-                  'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800' :
-                  'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700'
+                  'bg-loss-strong hover:bg-loss-strong/90 jjx-on-fill' :
+                  'jjx-btn-primary'
               } text-white`}
             >
               Entendido

@@ -117,25 +117,22 @@ const P2PSimulator = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-purple-950 to-black p-4 md:p-6">
+    <div className="jjx-screen p-4 md:p-6">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-600 to-blue-600 rounded-2xl mb-4">
-            <CalculatorIcon className="h-8 w-8 text-white" />
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent mb-2">
-            Simulador P2P
-          </h1>
-          <p className="text-gray-400 max-w-2xl mx-auto">
+        <header className="jjx-page-head">
+          <div>
+            <h1>Simulador P2P</h1>
+          <p>
             Calcula las cantidades brutas y netas tras la comisión. Para conocer la ganancia real, también necesitas el coste al que adquiriste la criptomoneda.
           </p>
-        </div>
+          </div>
+        </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
           {/* Simulation Form */}
-          <Card className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-purple-500/20 shadow-xl">
-            <CardHeader className="border-b border-purple-500/10">
+          <Card className="bg-panel rounded-2xl border border-rule shadow-xl">
+            <CardHeader className="border-b border-rule">
               <CardTitle className="text-xl font-bold text-white flex items-center gap-3">
                 <div className="p-2 bg-purple-500/10 rounded-lg">
                   <ChartBarIcon className="h-5 w-5 text-purple-400" />
@@ -162,10 +159,10 @@ const P2PSimulator = () => {
                       onValueChange={(value) => handleInputChange('crypto', value)}
                       disabled={loading}
                     >
-                      <SelectTrigger id="p2p-crypto" aria-labelledby="p2p-crypto-label" className="bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl disabled:opacity-50">
+                      <SelectTrigger id="p2p-crypto" aria-labelledby="p2p-crypto-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl disabled:opacity-50">
                         <SelectValue placeholder="Seleccionar criptomoneda" />
                       </SelectTrigger>
-                      <SelectContent className="bg-gray-800 border-purple-500/30 text-white">
+                      <SelectContent className="bg-gray-800 border-rule text-white">
                         {cryptos.map(crypto => (
                           <SelectItem key={crypto} value={crypto} className="rounded-lg focus:bg-purple-500/10">
                             {crypto}
@@ -185,10 +182,10 @@ const P2PSimulator = () => {
                       onValueChange={(value) => handleInputChange('fiat', value)}
                       disabled={loading}
                     >
-                      <SelectTrigger id="p2p-fiat" aria-labelledby="p2p-fiat-label" className="bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl disabled:opacity-50">
+                      <SelectTrigger id="p2p-fiat" aria-labelledby="p2p-fiat-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl disabled:opacity-50">
                         <SelectValue placeholder="Seleccionar moneda de cotización" />
                       </SelectTrigger>
-                      <SelectContent className="bg-gray-800 border-purple-500/30 text-white">
+                      <SelectContent className="bg-gray-800 border-rule text-white">
                         {fiats.map(fiat => (
                           <SelectItem key={fiat} value={fiat} className="rounded-lg focus:bg-purple-500/10">
                             {fiat}
@@ -209,10 +206,10 @@ const P2PSimulator = () => {
                     onValueChange={(value) => handleInputChange('operation_type', value)}
                     disabled={loading}
                   >
-                    <SelectTrigger id="p2p-operation-type" aria-labelledby="p2p-operation-type-label" className="bg-gray-800 border-purple-500/30 text-white h-11 rounded-xl disabled:opacity-50">
+                    <SelectTrigger id="p2p-operation-type" aria-labelledby="p2p-operation-type-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl disabled:opacity-50">
                       <SelectValue placeholder="Seleccionar tipo" />
                     </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-purple-500/30 text-white">
+                    <SelectContent className="bg-gray-800 border-rule text-white">
                       {operationTypes.map(type => (
                         <SelectItem key={type} value={type} className="rounded-lg focus:bg-purple-500/10">
                           {type}
@@ -241,7 +238,7 @@ const P2PSimulator = () => {
                       placeholder="0.00000000"
                       value={formData.amount}
                       onChange={(e) => handleInputChange('amount', e.target.value)}
-                      className="bg-gray-800 border-purple-500/30 text-white placeholder-gray-500 h-11 rounded-xl disabled:opacity-50"
+                      className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl disabled:opacity-50"
                       disabled={loading}
                     />
                   </div>
@@ -259,7 +256,7 @@ const P2PSimulator = () => {
                       placeholder="0.00"
                       value={formData.exchange_rate}
                       onChange={(e) => handleInputChange('exchange_rate', e.target.value)}
-                      className="bg-gray-800 border-purple-500/30 text-white placeholder-gray-500 h-11 rounded-xl disabled:opacity-50"
+                      className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl disabled:opacity-50"
                       disabled={loading}
                     />
                     <p className="text-xs text-gray-500">
@@ -282,7 +279,7 @@ const P2PSimulator = () => {
                     placeholder="0.00"
                     value={formData.fee}
                     onChange={(e) => handleInputChange('fee', e.target.value)}
-                    className="bg-gray-800 border-purple-500/30 text-white placeholder-gray-500 h-11 rounded-xl disabled:opacity-50"
+                    className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl disabled:opacity-50"
                     disabled={loading}
                   />
                 </div>
@@ -292,7 +289,7 @@ const P2PSimulator = () => {
                   <Button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-medium h-11 rounded-xl transition-all duration-300 shadow-lg shadow-purple-500/20 disabled:opacity-50"
+                    className="flex-1 jjx-btn-primary text-white font-medium h-11 rounded-xl transition-all duration-300 shadow-lg disabled:opacity-50"
                   >
                     {loading ? (
                       <div className="flex items-center gap-2">
@@ -312,7 +309,7 @@ const P2PSimulator = () => {
                     variant="outline"
                     aria-label="Limpiar formulario"
                     title="Limpiar formulario"
-                    className="border-purple-500/30 text-gray-300 hover:bg-gray-700/50 h-11 rounded-xl disabled:opacity-50"
+                    className="border-rule text-gray-300 hover:bg-gray-700/50 h-11 rounded-xl disabled:opacity-50"
                     disabled={loading}
                   >
                     <TrashIcon className="h-4 w-4" />
@@ -323,8 +320,8 @@ const P2PSimulator = () => {
           </Card>
 
           {/* Results */}
-          <Card className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-purple-500/20 shadow-xl">
-            <CardHeader className="border-b border-purple-500/10">
+          <Card className="bg-panel rounded-2xl border border-rule shadow-xl">
+            <CardHeader className="border-b border-rule">
               <CardTitle className="text-xl font-bold text-white flex items-center gap-3">
                 <div className="p-2 bg-blue-500/10 rounded-lg">
                   <ChartBarIcon className="h-5 w-5 text-blue-400" />
@@ -356,7 +353,7 @@ const P2PSimulator = () => {
               ) : (
                 <div className="space-y-6">
                   {/* Operation Summary */}
-                  <div className="bg-gray-800/50 rounded-xl p-5 border border-purple-500/20">
+                  <div className="bg-gray-800/50 rounded-xl p-5 border border-rule">
                     <h4 className="text-white font-medium mb-4 text-lg">Resumen de la operación</h4>
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div className="flex items-center">
@@ -381,7 +378,7 @@ const P2PSimulator = () => {
                   </div>
 
                   {/* Calculation Details */}
-                  <div className="bg-gray-800/50 rounded-xl p-5 border border-purple-500/20">
+                  <div className="bg-gray-800/50 rounded-xl p-5 border border-rule">
                     <h4 className="text-white font-medium mb-4 text-lg">Detalles del cálculo</h4>
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
@@ -412,10 +409,10 @@ const P2PSimulator = () => {
                             : ('-' + result.fee + ' ' + result.crypto)}
                         </span>
                       </div>
-                      <div className="border-t border-purple-500/20 pt-4">
+                      <div className="border-t border-rule pt-4">
                         <div className="flex justify-between items-center">
                           <span className="text-white font-medium">Cantidad neta:</span>
-                          <Badge className="bg-gradient-to-r from-green-500 to-green-600 text-white text-lg px-3 py-1 rounded-lg">
+                          <Badge className="border border-gain/40 bg-gain-tint !text-gain text-white text-lg px-3 py-1 rounded-lg">
                             {result.net_amount !== undefined
                               ? (result.operation_type === 'Venta'
                                   ? formatFiatAmount(result.net_amount) + ' ' + result.fiat

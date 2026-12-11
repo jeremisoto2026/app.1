@@ -1,19 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">JJXCAPITAL</title>
-  <desc id="desc">Control, análisis y claridad para operaciones cripto.</desc>
+  <desc id="desc">Control y análisis de operaciones P2P en Binance y Bybit.</desc>
   <defs>
-    <linearGradient id="jjx-accent" x1="635" y1="214" x2="725" y2="108" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#9ADCF0"/>
-      <stop offset="1" stop-color="#9668FF"/>
+    <radialGradient id="jjx-bg" cx="600" cy="120" r="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#241D5C"/>
+      <stop offset=".55" stop-color="#0B1022"/>
+      <stop offset="1" stop-color="#060913"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="760" rx="24" fill="url(#jjx-bg)"/>
+  <svg x="480" y="150" width="240" height="240" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="jjx-tile" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1A1F3D"/>
+      <stop offset="1" stop-color="#0A0E1D"/>
+    </linearGradient>
+    <linearGradient id="jjx-rim" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="jjx-rise" x1="15.5" y1="44" x2="47" y2="17" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6D5BFF"/>
+      <stop offset="1" stop-color="#38BDF8"/>
     </linearGradient>
   </defs>
-  <rect width="1200" height="760" rx="20" fill="#030919"/>
-  <g transform="translate(440 88)">
-    <path d="M31 16h111v168c0 39-26 67-66 67-28 0-48-16-52-42" stroke="#F5F6FA" stroke-width="12" stroke-linecap="butt" stroke-linejoin="round"/>
-    <path d="m142 77 168 202" stroke="#F5F6FA" stroke-width="12" stroke-linecap="butt"/>
-    <path d="m195 118 90-106" stroke="url(#jjx-accent)" stroke-width="11" stroke-linecap="butt"/>
-    <path d="m128 279 59-96" stroke="#F5F6FA" stroke-width="11" stroke-linecap="butt"/>
+  <rect width="64" height="64" rx="16" fill="url(#jjx-tile)"/>
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="15.25" stroke="url(#jjx-rim)" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14 L41 38 C44.5 42 44 48.5 39 50 C36 50.9 33.4 49.6 32.4 47.2" stroke="#E9ECF8" stroke-width="7"/>
+    <path d="M15.5 44 L26 32.5 L32.5 37 L47 17" stroke="#0F1430" stroke-width="12.5"/>
+    <path d="M15.5 44 L26 32.5 L32.5 37 L47 17" stroke="url(#jjx-rise)" stroke-width="7"/>
   </g>
-  <text x="600" y="526" text-anchor="middle" fill="#F5F6FA" font-family="Montserrat, Inter, Avenir, Segoe UI, sans-serif" font-size="64" font-weight="400" letter-spacing="18">JJXCAPITAL</text>
-  <text x="600" y="586" text-anchor="middle" fill="#D4DBE8" font-family="Montserrat, Inter, Avenir, Segoe UI, sans-serif" font-size="22" font-weight="450" letter-spacing="6">CONTROL · ANÁLISIS · CLARIDAD</text>
+  <circle cx="47" cy="17" r="9" fill="#38BDF8" fill-opacity=".18"/>
+  <circle cx="47" cy="17" r="5" fill="#A5F3FC"/>
+  </svg>
+  <text x="600" y="520" text-anchor="middle" font-family="Schibsted Grotesk, Inter, Segoe UI, sans-serif" font-size="76" font-weight="800" letter-spacing="7"><tspan fill="#F0F3FC">JJX</tspan><tspan fill="#8E99B8">CAPITAL</tspan></text>
+  <text x="600" y="584" text-anchor="middle" fill="#8E99B8" font-family="Schibsted Grotesk, Inter, Segoe UI, sans-serif" font-size="24" font-weight="600" letter-spacing="6">BINANCE + BYBIT P2P · BAJO CONTROL</text>
 </svg>

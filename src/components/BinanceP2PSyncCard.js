@@ -183,7 +183,7 @@ export default function BinanceP2PSyncCard() {
       {loadingStatus ? (
         <p className="text-sm text-slate-500" role="status">Comprobando conexión de Binance…</p>
       ) : !status ? (
-        <p className="text-sm text-amber-600" role="status">
+        <p className="text-sm text-caution" role="status">
           No se ha podido verificar el estado de Binance. Por seguridad, los campos para introducir API Keys permanecen ocultos hasta recuperar la sesión de Firebase.
         </p>
       ) : status.connected ? (
@@ -203,16 +203,14 @@ export default function BinanceP2PSyncCard() {
               La última sincronización no terminó correctamente. Pulsa «Sincronizar ahora» para reintentar; código interno: {status.lastSyncErrorCode || "no disponible"}.
             </div>
           )}
-          <div className="rounded-xl border border-slate-200/70 bg-slate-500/5 p-4">
+          <div className="jjx-inset">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-semibold">Binance conectado</p>
                 <p className="text-sm text-slate-500">API key terminada en {status.apiKeyHint ? "••••" + status.apiKeyHint : "••••"}</p>
                 <p className="mt-1 text-xs text-slate-500">Importación desde {formatDate(status.connectedAt)}</p>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" /> Solo lectura
-              </span>
+              <span className="jjx-stamp jjx-stamp-gain">Solo lectura</span>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div>
@@ -225,7 +223,7 @@ export default function BinanceP2PSyncCard() {
               </div>
             </div>
             {status.hasMoreHistory && (
-              <p className="mt-3 text-sm text-amber-600">
+              <p className="mt-3 text-sm text-caution">
                 Hay operaciones pendientes desde la conexión de esta API. Vuelve a sincronizar para continuar.
               </p>
             )}
@@ -236,7 +234,7 @@ export default function BinanceP2PSyncCard() {
               type="button"
               onClick={handleSync}
               disabled={!status.encryptionConfigured || syncing || disconnecting}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="jjx-btn jjx-btn-primary"
             >
               <ArrowPathIcon className={"h-4 w-4 " + (syncing ? "animate-spin" : "")} aria-hidden="true" />
               {syncing ? "Sincronizando…" : status.hasMoreHistory ? "Continuar sincronización" : "Sincronizar ahora"}
@@ -245,7 +243,7 @@ export default function BinanceP2PSyncCard() {
               type="button"
               onClick={handleDisconnect}
               disabled={syncing || disconnecting}
-              className="jjx-button-secondary rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-60"
+              className="jjx-btn jjx-btn-secondary"
             >
               {disconnecting ? "Desconectando…" : "Desconectar"}
             </button>
@@ -287,7 +285,7 @@ export default function BinanceP2PSyncCard() {
                 value={apiKey}
                 onChange={(event) => setApiKey(event.target.value)}
                 placeholder="Pega la API Key"
-                className="w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm outline-none focus:border-violet-500"
+                className="jjx-input"
                 required
                 maxLength={256}
               />
@@ -300,7 +298,7 @@ export default function BinanceP2PSyncCard() {
                 value={apiSecret}
                 onChange={(event) => setApiSecret(event.target.value)}
                 placeholder="Se cifra al conectar"
-                className="w-full rounded-xl border border-slate-300 bg-transparent px-3 py-3 text-sm outline-none focus:border-violet-500"
+                className="jjx-input"
                 required
                 maxLength={256}
               />
@@ -309,7 +307,7 @@ export default function BinanceP2PSyncCard() {
           <button
             type="submit"
             disabled={status?.previewMode || !status?.encryptionConfigured || !apiKey.trim() || !apiSecret.trim() || connecting || syncing}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="jjx-btn jjx-btn-primary"
           >
             <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" />
             {connecting ? "Verificando conexión…" : status?.previewMode ? "Conexión deshabilitada en Preview" : "Conectar Binance en modo de solo lectura"}
