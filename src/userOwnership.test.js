@@ -1,3 +1,9 @@
+// The invite list has its own tests; here it is open so the ownership
+// assertions see only the owner paths.
+jest.mock("../lib/beta-access", () => ({
+  assertBetaAccess: jest.fn().mockResolvedValue({ allowed: true, status: "open" }),
+}));
+
 jest.mock("../lib/payments", () => {
   class HttpError extends Error {
     constructor(statusCode, message) {

@@ -3,6 +3,9 @@ const sessionActions = require("../../lib/sessions");
 
 module.exports = function sessionsEndpoint(req, res) {
   const action = String(req.query?.action || "");
+  if (action === "beta-access") {
+    return require("../../lib/beta-access").betaAccessEndpoint(req, res);
+  }
   if (action === "delete-account") {
     return require("../../lib/account-delete-endpoint")(req, res);
   }
