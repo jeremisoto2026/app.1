@@ -11,6 +11,7 @@ import History from "./components/History";
 import Profile from "./components/Profile";
 import SectionErrorBoundary from "./components/SectionErrorBoundary";
 import BinanceP2PAutoSync from "./components/BinanceP2PAutoSync";
+import BetaAccessGate from "./components/BetaAccessGate";
 import {
   ArrowRightIcon,
   ArrowDownTrayIcon,
@@ -188,7 +189,7 @@ const trackSpotlight = (event) => {
 const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
 
 const MainApp = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const [showAuth, setShowAuth] = useState(null);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [selectedSessionId, setSelectedSessionId] = useState("");
@@ -581,6 +582,7 @@ const MainApp = () => {
   }
 
   return (
+    <BetaAccessGate user={user} onSignOut={() => signOut().catch(() => {})}>
     <div className={"app-shell" + (navCollapsed ? " is-nav-collapsed" : "")}>
       <div className="app-backdrop" aria-hidden="true" />
       <NavigationBar
@@ -622,6 +624,7 @@ const MainApp = () => {
         />
       )}
     </div>
+    </BetaAccessGate>
   );
 };
 
