@@ -41,7 +41,7 @@ const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleColl
           <span className="jjx-nav-brand-mark">
             <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" />
           </span>
-          <span className="jjx-nav-brand-name">JJXCAPITAL</span>
+          <span className="jjx-nav-brand-name">JJX<span className="jjx-brand-dim">CAPITAL</span></span>
         </span>
 
         <span className="jjx-nav-section" aria-hidden="true">Menú</span>

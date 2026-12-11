@@ -114,7 +114,7 @@ const BrandLockup = ({ footer = false }) => (
     <span className="landing-brand-mark">
       <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" aria-hidden="true" />
     </span>
-    <span>JJXCAPITAL</span>
+    <span>JJX<span className="jjx-brand-dim">CAPITAL</span></span>
   </a>
 );
 

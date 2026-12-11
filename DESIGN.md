@@ -4,7 +4,7 @@ Visual system for the JJXCAPITAL web app. Source of truth for tokens is `src/ind
 
 ## Direction: "Midnight" (fintech premium)
 
-A professional fintech workspace: deep navy surfaces lit by a violet-to-cyan accent, soft depth, and motion that makes the product feel alive without getting in the way. The feeling to earn is **seguridad y control**. Brand carries over only as the name and logo.
+A professional fintech workspace: deep navy surfaces lit by a violet-to-cyan accent, soft depth, and motion that makes the product feel alive without getting in the way. The feeling to earn is **seguridad y control**. Brand: the name JJXCAPITAL and the "JX ascendente" mark.
 
 Principles:
 - **Depth, not decoration.** Surfaces are layered navy panels with a 1px top highlight and soft neutral shadows; accent glow is reserved for primary actions, the Pro plan and the active navigation item.
@@ -12,6 +12,10 @@ Principles:
 - **Numbers in mono** (Fragment Mono, tabular) for amounts, counts and references.
 - **Status as pills** (`.jjx-stamp*`): rounded, tinted, with a dot; the "gain" variant pulses softly.
 - **Currency chips** (`.jjx-currency[data-currency]`) keep one fixed color per currency everywhere.
+
+## Logo
+
+`public/jjxcapital-mark.svg` (also `favicon.svg`) is a 64×64 navy app tile holding the X of JJX: the falling stroke ends in a J hook (light ink), the rising stroke is a violet→cyan growth line ending in a glowing cyan point. `public/jjxcapital-logo.svg` is the full lockup with the two-tone wordmark (JJX in ink, CAPITAL in ink-3). The mark always keeps its own tile; never recolor the strokes or place it without the tile. Minimum size 16px.
 
 ## Tokens
 
