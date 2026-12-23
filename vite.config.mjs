@@ -13,7 +13,10 @@ export function getClientEnv(env) {
   );
   // Vercel only fills REACT_APP_VERCEL_ENV for Create React App projects. The
   // app needs it to keep Preview away from the Production Firebase project.
-  const vercelEnv = env.VERCEL_ENV || env.VITE_VERCEL_ENV || env.REACT_APP_VERCEL_ENV || "";
+  // An explicit "preview" always wins, so a preview site published as the
+  // Production target of its own Vercel project can still avoid the real data.
+  const candidates = [env.REACT_APP_VERCEL_ENV, env.VERCEL_ENV, env.VITE_VERCEL_ENV].filter(Boolean);
+  const vercelEnv = candidates.includes("preview") ? "preview" : env.VERCEL_ENV || candidates[0] || "";
   if (env.VERCEL && !vercelEnv) {
     throw new Error("VERCEL_ENV is not available in this build. Enable Vercel system environment variables.");
   }
