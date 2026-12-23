@@ -10,7 +10,7 @@ module.exports = [
   },
   js.configs.recommended,
   {
-    // React app bundled by Create React App.
+    // React app bundled by Vite.
     files: ["src/**/*.{js,jsx}"],
     plugins: { react, "jsx-a11y": jsxA11y, import: importPlugin },
     languageOptions: {
@@ -49,7 +49,7 @@ module.exports = [
   },
   {
     // Vercel functions, shared server libraries and tooling run on Node (CommonJS).
-    files: ["api/**/*.js", "lib/**/*.js", "*.config.js"],
+    files: ["api/**/*.js", "lib/**/*.js", "test/**/*.js", "*.config.js"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "commonjs",
@@ -58,6 +58,11 @@ module.exports = [
     rules: {
       "no-unused-vars": ["warn", { args: "none", ignoreRestSiblings: true }],
     },
+  },
+  {
+    // Vite configuration (Node, ES modules).
+    files: ["*.config.mjs"],
+    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.node } },
   },
   {
     // Cloudflare Worker (ES modules, Workers runtime).

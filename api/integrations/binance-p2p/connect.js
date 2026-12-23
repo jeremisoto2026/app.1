@@ -10,6 +10,7 @@ const {
   listConnectedBinanceP2PIntegrations,
 } = require("../../../lib/payments");
 const { assertBetaCapacity } = require("../../../lib/beta-capacity");
+const { requireVerifiedEmail } = require("../../../lib/verified-email");
 const {
   encryptCredentials,
   verifyCredentials,
@@ -38,6 +39,7 @@ module.exports = async function connectBinanceP2P(req, res) {
   if (!requirePost(req, res)) return;
   try {
     const claims = await requireFirebaseUser(req);
+    requireVerifiedEmail(claims);
     const body = req.body && typeof req.body === "object" ? req.body : {};
     const credentials = {
       apiKey: String(body.apiKey || "").trim(),

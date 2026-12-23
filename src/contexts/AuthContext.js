@@ -1,11 +1,12 @@
 // AuthContext mejorado basado en JJXCAPITAL-main
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   GoogleAuthProvider,
   signInWithPopup,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
+  sendEmailVerification,
   onAuthStateChanged,
   signOut as firebaseSignOut,
   updateProfile
@@ -52,6 +53,7 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [emailVerified, setEmailVerified] = useState(false);
   const [loading, setLoading] = useState(true);
   // Registro e inicio con Google crean el perfil ellos mismos; mientras tanto
   // la comprobación automática no debe competir con esa escritura.
@@ -60,6 +62,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
+      setEmailVerified(Boolean(firebaseUser?.emailVerified));
       setLoading(false);
       if (firebaseUser && profileWritesInProgress.current === 0) {
         // Repara cuentas cuyo perfil no llegó a crearse (por ejemplo, si el
@@ -91,6 +94,12 @@ export const AuthProvider = ({ children }) => {
         console.error("No se pudo actualizar el nombre en Firebase Auth:", error);
       });
 
+      // 4️⃣ Pedir la verificación del correo. Si falla, la aplicación muestra un
+      // aviso desde el que se puede reenviar.
+      await sendEmailVerification(result.user).catch((error) => {
+        console.error("No se pudo enviar el correo de verificación:", error);
+      });
+
       return result;
     } catch (error) {
       console.error("Error al crear la cuenta:", error);
@@ -115,6 +124,23 @@ export const AuthProvider = ({ children }) => {
     if (!normalizedEmail) throw new Error("Introduce tu correo electrónico.");
     return sendPasswordResetEmail(auth, normalizedEmail);
   };
+
+  const sendVerificationEmail = useCallback(async () => {
+    if (!auth.currentUser) throw new Error("Inicia sesión para verificar tu correo.");
+    await sendEmailVerification(auth.currentUser);
+  }, []);
+
+  // Firebase no avisa cuando se abre el enlace: hay que recargar la cuenta y
+  // renovar el token para que el servidor también vea el correo verificado.
+  const refreshEmailVerification = useCallback(async () => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) return false;
+    await currentUser.reload();
+    if (!currentUser.emailVerified) return false;
+    await currentUser.getIdToken(true);
+    setEmailVerified(true);
+    return true;
+  }, []);
 
   // 🔹 Inicio de sesión con Google
   const signInWithGoogle = async () => {
@@ -167,6 +193,9 @@ export const AuthProvider = ({ children }) => {
     signUp,
     signIn,
     resetPassword,
+    emailVerified,
+    sendVerificationEmail,
+    refreshEmailVerification,
     signInWithGoogle,
     signOut
   };

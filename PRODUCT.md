@@ -27,7 +27,7 @@ Lo primero que debe transmitir es seguridad y control (confirmado por el usuario
 
 ## Capabilities and Constraints
 
-- React (CRA + craco) con Tailwind; backend en funciones serverless de Vercel (`api/`) con Firebase por REST, más un Worker de Cloudflare como programador.
+- React (Vite) con Tailwind; backend en funciones serverless de Vercel (`api/`) con Firebase por REST, más un Worker de Cloudflare como programador.
 - Idioma de la interfaz: español.
 - Existe un selector de tema claro/oscuro en la app.
 - La app es una herramienta de organización y simulación; no constituye asesoramiento de inversión.
