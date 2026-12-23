@@ -569,7 +569,7 @@ export default function Profile() {
             </div>
             <span className={`profile-billing-status ${proActive ? "profile-billing-status-active" : "profile-billing-status-pending"}`}>
               <span className="profile-status-dot" />
-              {proActive ? "Suscripción activa" : "Activación tras confirmar el pago"}
+              {proActive ? "Suscripción activa" : paymentsPaused ? "Pro disponible tras la beta" : "Activación tras confirmar el pago"}
             </span>
           </div>
 

@@ -40,6 +40,10 @@ Tailwind remap: legacy palette classes still in components resolve to tokens —
 - UI: **Schibsted Grotesk** (self-hosted, `src/assets/fonts/`), `var(--font-sans)`, tight negative tracking on headings.
 - Numbers and references: **Fragment Mono**, `var(--font-mono)`, tabular.
 - Minimum text 11.5px; inputs are 16px on mobile to avoid iOS zoom.
+- Form controls and icon buttons are at least 44px high.
+- No small label above a landing heading: the heading speaks for itself.
+- Records (Historial, movements) are compact rows inside one panel, never one card per record; on phones each row stacks with its labels.
+- Never draw bars that compare amounts in different currencies. Currency chips avoid red and green so they are not read as loss or gain.
 
 ## Shape
 

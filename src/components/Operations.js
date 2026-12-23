@@ -11,9 +11,8 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { Badge } from './ui/badge';
 import { Alert, AlertDescription } from './ui/alert';
-import { PlusCircleIcon, DocumentTextIcon, CurrencyDollarIcon } from '@heroicons/react/24/outline';
+import { PlusCircleIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 
 const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
   const { user } = useAuth();
@@ -296,12 +295,23 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
           </div>
         </header>
 
-        <div className="mb-6 rounded-2xl border border-rule bg-gray-900/80 p-4">
+        <div className="jjx-panel mb-6 p-5 sm:p-6">
           <label htmlFor="active-arbitrage" className="mb-2 block text-sm font-medium text-gray-300">Arbitraje al que pertenece esta operación</label>
-          <select id="active-arbitrage" value={selectedSessionId} onChange={event => setSelectedSessionId(event.target.value)} className="h-11 w-full rounded-xl border border-rule bg-gray-800 px-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-400">
+          <select id="active-arbitrage" value={selectedSessionId} onChange={event => setSelectedSessionId(event.target.value)} className="jjx-select">
             {activeSessions.map(item => <option key={item.id} value={item.id}>{item.name} · {item.fiat || 'EUR'} / {item.crypto || 'USDT'}</option>)}
           </select>
           <p className="mt-2 text-xs text-gray-500">Esta compra o venta solo afectará a las cuentas, el saldo y el beneficio del arbitraje seleccionado.</p>
+          <dl className="operation-balances">
+            <div>
+              <dt>{Number(selectedSession?.initialCapital) > 0 ? "Saldo fiat estimado" : "Flujo neto fiat registrado"}</dt>
+              <dd>{formatFiatAmount(sessionBalances.fiatBalance)} {selectedSession?.fiat || 'EUR'}</dd>
+            </div>
+            <div>
+              <dt>{Number(selectedSession?.initialCapital) > 0 ? "Saldo cripto estimado" : "Variación neta cripto registrada"}</dt>
+              <dd>{formatCryptoAmount(sessionBalances.cryptoBalance)} {selectedSession?.crypto || 'USDT'}</dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-xs text-gray-500">Antes de esta operación, según los movimientos registrados; no es el saldo real de tu exchange.</p>
         </div>
 
         <Card className="bg-panel rounded-2xl border border-rule shadow-xl">
@@ -310,7 +320,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
               <div className="p-2 bg-purple-500/10 rounded-lg">
                 <DocumentTextIcon className="h-5 w-5 text-purple-400" />
               </div>
-              Detalles de la Operación
+              Detalles de la operación
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-6">
@@ -320,25 +330,13 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
-              {selectedSession && (
+              {selectedSession && isFirstSessionOperation && (
                 <div className="rounded-xl border border-rule bg-purple-950/30 px-4 py-3 text-sm text-gray-300">
                   {selectedSession.initialCapitalType === 'crypto'
                     ? <>Este arbitraje comienza por el lado cripto: la primera operación es una venta. Introduce solo la cantidad de {selectedSession.crypto} que realmente quieras vender; después podrás comprar la cantidad que decidas.</>
                     : <>Este arbitraje comienza por el lado fiat: la primera operación es una compra. Introduce solo el importe de {selectedSession.fiat} que realmente quieras invertir; después podrás vender la cantidad de cripto que decidas.</>}
                 </div>
               )}
-
-              <div className="grid grid-cols-1 gap-3 rounded-xl border border-white/10 bg-black/20 p-4 sm:grid-cols-2">
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-gray-500">{Number(selectedSession?.initialCapital) > 0 ? "Saldo fiat estimado (sesión anterior)" : "Flujo neto fiat registrado"}</p>
-                  <p className="mt-1 text-lg font-semibold text-white">{formatFiatAmount(sessionBalances.fiatBalance)} {selectedSession?.fiat || 'EUR'}</p>
-                </div>
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-gray-500">{Number(selectedSession?.initialCapital) > 0 ? "Saldo cripto estimado (sesión anterior)" : "Variación neta cripto registrada"}</p>
-                  <p className="mt-1 text-lg font-semibold text-white">{formatCryptoAmount(sessionBalances.cryptoBalance)} {selectedSession?.crypto || 'USDT'}</p>
-                </div>
-                <p className="text-xs leading-5 text-gray-500 sm:col-span-2">Los importes aquí reflejan los movimientos registrados, no el saldo real de tu exchange. En cada operación introduces manualmente la cantidad que vas a mover.</p>
-              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2 md:col-span-2">
@@ -469,7 +467,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                     id="exchange_rate"
                     type="number"
                     min="0"
-                    step="0.01"
+                    step="any"
                     placeholder="0.00"
                     value={formData.exchange_rate}
                     onChange={(e) => handleInputChange('exchange_rate', e.target.value)}
@@ -482,13 +480,6 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                   <Label htmlFor="fee" className="text-gray-300 font-medium">
                     Comisión ({operationType === 'Venta' ? (formData.fiat || 'moneda de cotización') : (formData.crypto || 'cripto')})
                   </Label>
-                  <p className="text-xs text-gray-500">
-                    {operationType === 'Venta'
-                      ? 'Introduce la comisión en la moneda de cotización; se resta del importe recibido.'
-                      : operationType === 'Compra'
-                        ? 'Introduce la comisión como cantidad cripto; se resta de la cripto recibida.'
-                        : 'La comisión es un importe fijo, no un porcentaje. La unidad depende de si compras o vendes.'}
-                  </p>
                   <Input
                     id="fee"
                     type="number"
@@ -500,39 +491,24 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                     className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl"
                     disabled={loading}
                   />
+                  <p className="text-xs text-gray-500">
+                    {operationType === 'Venta'
+                      ? 'Introduce la comisión en la moneda de cotización; se resta del importe recibido.'
+                      : operationType === 'Compra'
+                        ? 'Introduce la comisión como cantidad cripto; se resta de la cripto recibida.'
+                        : 'La comisión es un importe fijo, no un porcentaje. La unidad depende de si compras o vendes.'}
+                  </p>
                 </div>
               </div>
 
-              <Card className="bg-gray-800/50 rounded-xl p-5 border border-rule">
-                <CardHeader className="p-0 mb-4">
-                  <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
-                    <div className="p-2 bg-blue-500/10 rounded-lg">
-                      <CurrencyDollarIcon className="h-4 w-4 text-blue-400" />
-                    </div>
-                    Previsión de la operación
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-0 space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400">Cantidad en cripto:</span>
-                    <Badge className="bg-purple-500/20 text-purple-400 border-rule">
-                      {Number.isFinite(previewAmountCrypto) ? formatCryptoAmount(previewAmountCrypto) + ' ' + (formData.crypto || '') : '—'}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400">Importe en moneda de cotización:</span>
-                    <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30">
-                      {Number.isFinite(previewAmountFiat) ? formatFiatAmount(previewAmountFiat) + ' ' + (formData.fiat || '') : '—'}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-400">Comisión:</span>
-                    <Badge className="bg-gray-700 text-gray-300 border-gray-600">
-                      {Number.isFinite(previewFee) ? (operationType === 'Venta' ? formatFiatAmount(previewFee) : formatCryptoAmount(previewFee)) : (operationType === 'Venta' ? formatFiatAmount(0) : formatCryptoAmount(0))} {previewFeeCurrency || 'unidad'}
-                    </Badge>
-                  </div>
-                </CardContent>
-              </Card>
+              <section className="operation-preview" aria-labelledby="operation-preview-title">
+                <h3 id="operation-preview-title">Previsión de la operación</h3>
+                <dl className="jjx-leaders">
+                  <div><dt>Cantidad en cripto</dt><dd>{Number.isFinite(previewAmountCrypto) ? formatCryptoAmount(previewAmountCrypto) + ' ' + (formData.crypto || '') : '—'}</dd></div>
+                  <div><dt>Importe</dt><dd>{Number.isFinite(previewAmountFiat) ? formatFiatAmount(previewAmountFiat) + ' ' + (formData.fiat || '') : '—'}</dd></div>
+                  <div><dt>Comisión</dt><dd>{Number.isFinite(previewFee) ? (operationType === 'Venta' ? formatFiatAmount(previewFee) : formatCryptoAmount(previewFee)) : (operationType === 'Venta' ? formatFiatAmount(0) : formatCryptoAmount(0))} {previewFeeCurrency || 'unidad'}</dd></div>
+                </dl>
+              </section>
 
               {success && (
                 <Alert

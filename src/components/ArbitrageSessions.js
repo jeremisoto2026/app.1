@@ -17,6 +17,8 @@ const formatDate = (value) => {
   return date ? date.toLocaleString("es-ES") : "Fecha no disponible";
 };
 
+const plural = (count, one, many) => count + " " + (count === 1 ? one : many);
+
 export default function ArbitrageSessions({ onOpenOperations }) {
   const { user } = useAuth();
   const [sessions, setSessions] = useState([]);
@@ -391,8 +393,8 @@ export default function ArbitrageSessions({ onOpenOperations }) {
 
   const renderOperationTable = (items, type) => (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-left text-sm">
-        <thead className="text-xs uppercase tracking-wide text-slate-500">
+      <table className="arbitrage-table w-full text-left text-sm">
+        <thead className="text-xs text-slate-400">
           <tr>
             <th className="px-3 py-3 font-medium">Fecha</th>
             <th className="px-3 py-3 font-medium">Cantidad cripto</th>
@@ -406,11 +408,11 @@ export default function ArbitrageSessions({ onOpenOperations }) {
             <tr><td colSpan="5" className="px-3 py-6 text-center text-slate-500">Todavía no hay {type.toLowerCase()} en este arbitraje.</td></tr>
           ) : items.map(item => (
             <tr key={item.id} className="border-t border-white/[0.06] text-slate-300">
-              <td className="px-3 py-3 whitespace-nowrap">{formatDate(item.timestamp)}</td>
-              <td className="px-3 py-3 whitespace-nowrap">{money(item.crypto_amount, item.crypto || selectedSession.crypto)}</td>
-              <td className="px-3 py-3 whitespace-nowrap">{money(item.exchange_rate, selectedSession.fiat)}</td>
-              <td className="px-3 py-3 whitespace-nowrap">{money(item.fiat_amount, item.fiat || selectedSession.fiat)}</td>
-              <td className="px-3 py-3">{item.exchange || "—"}</td>
+              <td data-label="Fecha" className="px-3 py-3 whitespace-nowrap">{formatDate(item.timestamp)}</td>
+              <td data-label="Cantidad cripto" className="px-3 py-3 whitespace-nowrap">{money(item.crypto_amount, item.crypto || selectedSession.crypto)}</td>
+              <td data-label="Precio" className="px-3 py-3 whitespace-nowrap">{money(item.exchange_rate, selectedSession.fiat)}</td>
+              <td data-label="Importe fiat" className="px-3 py-3 whitespace-nowrap">{money(item.fiat_amount, item.fiat || selectedSession.fiat)}</td>
+              <td data-label="Plataforma" className="px-3 py-3">{item.exchange || "—"}</td>
             </tr>
           ))}
         </tbody>
@@ -500,7 +502,7 @@ export default function ArbitrageSessions({ onOpenOperations }) {
       )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[0.82fr_1.55fr]">
-        <section className="jjx-panel p-5">
+        <section className="jjx-panel self-start p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-white">Tus arbitrajes</h2>
             <span className="rounded-full border border-white/10 px-2.5 py-1 text-xs text-slate-400">{sessions.length}</span>
@@ -513,11 +515,11 @@ export default function ArbitrageSessions({ onOpenOperations }) {
               {sessions.map(item => (
                 <button key={item.id} type="button" onClick={() => { setSelected(item.id); setShowCapitalEditor(false); setCapitalDraft(""); }} className={"w-full rounded-xl border p-4 text-left transition " + (selected === item.id ? "border-violet-400/40 bg-violet-400/10" : "border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.05]")}>
                   <span className="flex items-center justify-between gap-2">
-                    <strong className="truncate text-sm text-white">{item.name}</strong>
-                    <span className={"text-xs " + (item.status === "active" ? "text-emerald-300" : "text-slate-400")}>{item.status === "active" ? "En curso" : "Terminado"}</span>
+                    <strong className="min-w-0 truncate text-sm text-white">{item.name}</strong>
+                    <span className={"shrink-0 whitespace-nowrap text-xs " + (item.status === "active" ? "text-emerald-300" : "text-slate-400")}>{item.status === "active" ? "En curso" : "Terminado"}</span>
                   </span>
                   <span className="mt-2 block text-xs text-slate-400">{item.fiat || "EUR"} / {item.crypto || "USDT"} · {item.strategy || "Comercio P2P"}</span>
-                  <span className="mt-1 block text-xs text-slate-500">{operations.filter(op => op.sessionId === item.id).length} movimientos registrados</span>
+                  <span className="mt-1 block text-xs text-slate-500">{plural(operations.filter(op => op.sessionId === item.id).length, "movimiento registrado", "movimientos registrados")}</span>
                 </button>
               ))}
             </div>
@@ -537,9 +539,8 @@ export default function ArbitrageSessions({ onOpenOperations }) {
               <div className="jjx-panel p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <span className="jjx-eyebrow">{selectedSession.status === "active" ? "ARBITRAJE EN CURSO" : "ARBITRAJE TERMINADO"}</span>
-                    <h2 className="mt-2 text-2xl font-semibold text-white">{selectedSession.name}</h2>
-                    <p className="mt-1 text-sm text-slate-400">{selectedSession.strategy || "Comercio P2P"} · {selectedSession.fiat || "EUR"} / {selectedSession.crypto || "USDT"}</p>
+                    <h2 className="text-2xl font-semibold text-white">{selectedSession.name}</h2>
+                    <p className="mt-1 text-sm text-slate-400"><span className={selectedSession.status === "active" ? "text-gain" : ""}>{selectedSession.status === "active" ? "En curso" : "Terminado"}</span> · {selectedSession.strategy || "Comercio P2P"} · {selectedSession.fiat || "EUR"} / {selectedSession.crypto || "USDT"}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {selectedSession.status === "active" && <button type="button" onClick={() => onOpenOperations?.(selectedSession.id)} className="jjx-button-primary"><DocumentPlusIcon className="h-4 w-4" /> Registrar compra/venta</button>}
@@ -579,7 +580,7 @@ export default function ArbitrageSessions({ onOpenOperations }) {
                     <button type="button" disabled={saving} onClick={() => setShowCapitalEditor(false)} className="jjx-button-secondary">Cancelar</button>
                   </form>
                 )}
-                <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-5">
+                <div className="arbitrage-stats">
                   <div className="jjx-inset"><p className="jjx-field-label">Capital inicial</p><p className="mt-2 text-lg font-semibold text-white">{Number(selectedSession.initialCapital) > 0 ? money(selectedSession.initialCapital, selectedSession.initialCapitalCurrency || (selectedSession.initialCapitalType === "crypto" ? selectedSession.crypto : selectedSession.fiat) || "EUR") : "No registrado"}</p><p className="mt-1 text-xs text-slate-500">{selectedSession.initialCapitalType === "crypto" ? "Inicio por criptomoneda" : "Inicio por fiat"}</p></div>
                   <div className="jjx-inset"><p className="jjx-field-label">{selectedSession.initialCapitalType === "crypto" && !(Number(selectedSession.initialCapital) > 0) ? "Variación neta en cripto" : "Beneficio / pérdida en moneda base"}</p><p className={"mt-2 text-lg font-semibold " + (stats.profit >= 0 ? "text-emerald-300" : "text-rose-300")}>{money(stats.profit, stats.baseCurrency || selectedSession.initialCapitalCurrency || selectedSession.fiat || "EUR")}</p><p className="mt-1 text-xs text-slate-500">{selectedSession.initialCapitalType === "crypto" ? (Number(selectedSession.initialCapital) > 0 ? "Resultado neto en cripto" : "Compras menos ventas registradas") : "FIFO · ventas emparejadas"}</p></div>
                   <div className="jjx-inset"><p className="jjx-field-label">Beneficio equivalente en cripto</p><p className={"mt-2 text-lg font-semibold " + (stats.profitCrypto >= 0 ? "text-emerald-300" : "text-rose-300")}>{money(stats.profitCrypto, selectedSession.crypto || "USDT")}</p><p className="mt-1 text-xs text-slate-500">{selectedSession.initialCapitalType === "crypto" ? "Beneficio en la moneda base" : "Equivalencia estimada"}</p></div>
@@ -587,17 +588,17 @@ export default function ArbitrageSessions({ onOpenOperations }) {
                   <div className="jjx-inset"><p className="jjx-field-label">{Number(selectedSession.initialCapital) > 0 ? "Cripto neta" : "Variación neta cripto"}</p><p className="mt-2 text-lg font-semibold text-white">{money(stats.cryptoBalance, selectedSession.crypto || "USDT")}</p></div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                  <span>{stats.count} movimientos · Compras: {money(stats.buyFiat, selectedSession.fiat || "EUR")} · Ventas: {money(stats.sellFiat, selectedSession.fiat || "EUR")}</span>
+                  <span>{plural(stats.count, "movimiento", "movimientos")} · Compras: {money(stats.buyFiat, selectedSession.fiat || "EUR")} · Ventas: {money(stats.sellFiat, selectedSession.fiat || "EUR")}</span>
                   <span>{Number.isFinite(stats.percentage) ? `ROI sobre capital inicial: ${stats.percentage.toFixed(2)}%` : "ROI pendiente: registra el capital inicial cuando lo conozcas."}</span>
                 </div>
               </div>
 
               <div className="jjx-panel p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-semibold text-white">Compras</h3><span className="text-xs text-slate-500">{buyOperations.length} registros</span></div>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-semibold text-white">Compras</h3><span className="text-xs text-slate-500">{plural(buyOperations.length, "registro", "registros")}</span></div>
                 {renderOperationTable(buyOperations, "compras")}
               </div>
               <div className="jjx-panel p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-semibold text-white">Ventas</h3><span className="text-xs text-slate-500">{sellOperations.length} registros</span></div>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-semibold text-white">Ventas</h3><span className="text-xs text-slate-500">{plural(sellOperations.length, "registro", "registros")}</span></div>
                 {renderOperationTable(sellOperations, "ventas")}
               </div>
               <p className="px-1 text-xs leading-5 text-slate-500">Puedes operar sin registrar capital inicial. El FIFO solo calcula beneficio sobre ventas cubiertas por compras anteriores registradas en este arbitraje; si vendes cripto que ya tenías fuera del registro, su coste de adquisición no se puede deducir automáticamente. Los flujos muestran los movimientos anotados y el ROI queda pendiente hasta que indiques el capital inicial.</p>

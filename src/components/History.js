@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { collection, getDocs, deleteDoc, doc, updateDoc } from "firebase/firestore";
-import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
-import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import {
@@ -63,6 +61,9 @@ const History = () => {
   const [sortOrder, setSortOrder] = useState('newest');
   const [buyPage, setBuyPage] = useState(1);
   const [sellPage, setSellPage] = useState(1);
+  // En móvil los filtros y la exportación empiezan plegados; en escritorio siempre se ven.
+  const [showFilters, setShowFilters] = useState(false);
+  const [showExport, setShowExport] = useState(false);
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [operationToDelete, setOperationToDelete] = useState(null);
@@ -546,6 +547,31 @@ const History = () => {
     return date ? date.toLocaleString() : "N/A";
   };
 
+  const formatRowDate = (timestamp) => {
+    const date = getOperationDate(timestamp);
+    if (!date) return { day: "Sin fecha", time: "" };
+    return {
+      day: date.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }),
+      time: date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }),
+    };
+  };
+
+  // Hasta 8 decimales sin ceros de relleno: 800 USDT, 0,0345 BTC. Nunca recorta la precisión guardada.
+  const formatPrecise = (value, minimumFractionDigits = 0) => {
+    if (value === null || value === undefined || value === "") return null;
+    const amount = Number(value);
+    return Number.isFinite(amount)
+      ? new Intl.NumberFormat("es-ES", { minimumFractionDigits, maximumFractionDigits: 8 }).format(amount)
+      : null;
+  };
+
+  const getFeeLabel = (operation) => {
+    if (operation.fee === null || operation.fee === undefined || operation.fee === "") return "No registrada";
+    const fee = formatPrecise(operation.fee);
+    if (fee === null) return "No válida";
+    return fee + " " + (operation.fee_currency || (operation.operation_type === "Venta" ? operation.fiat : operation.crypto) || "N/A");
+  };
+
   const getUniqueValues = (field) => {
     return [...new Set(operations.map((op) => op[field]).filter(Boolean))];
   };
@@ -593,6 +619,7 @@ const History = () => {
   const hasActiveFilters = Boolean(
     filters.crypto || filters.fiat || filters.exchange || filters.search.trim() || sessionFilter !== "all"
   );
+  const activeFilterCount = [filters.crypto, filters.fiat, filters.exchange, filters.search.trim(), sessionFilter !== "all"].filter(Boolean).length;
 
   const renderOperations = (ops, currentPage, setPage, operationLabel) => {
     if (ops.length === 0) {
@@ -625,132 +652,92 @@ const History = () => {
     const totalPages = Math.max(1, Math.ceil(ops.length / PAGE_SIZE));
     const startIndex = (currentPage - 1) * PAGE_SIZE;
     const visibleOperations = ops.slice(startIndex, startIndex + PAGE_SIZE);
+    const isSales = visibleOperations[0].operation_type === "Venta";
 
     return <>
-      {visibleOperations.map((operation, index) => (
-      <Card
-        key={operation.id || index}
-        className="bg-panel rounded-2xl border border-rule shadow-lg hover:shadow-xl transition-all duration-300"
-      >
-        <CardHeader className="border-b border-rule pb-4">
-          <div className="flex justify-between items-center">
-            <div className="flex-1">
-              <span className="text-purple-400 font-semibold">Orden #{operation.order_id || "N/A"}</span>
-                {operation.sessionName && <span className="mt-1 block text-xs text-gray-500">Arbitraje: {operation.sessionName}</span>}
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge className={operation.operation_type === 'Compra' 
-                ? "bg-green-500/20 text-green-400 border-green-500/30" 
-                : "bg-red-500/20 text-red-400 border-red-500/30"}>
-                {operation.operation_type || "N/A"}
-              </Badge>
-              {!operation._previewOnly && (
-                <>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => openEditDialog(operation)}
-                    aria-label="Editar operación"
-                    title="Editar operación"
-                    className="hover:bg-indigo-500/10 text-indigo-300 rounded-xl"
-                  >
-                    <PencilSquareIcon className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => confirmDelete(operation.id)}
-                    aria-label="Eliminar operación"
-                    title="Eliminar operación"
-                    className="hover:bg-red-500/10 text-red-400 rounded-xl"
-                  >
-                    <TrashIcon className="h-4 w-4" />
-                  </Button>
-                </>
-              )}
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="pt-4 space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-            <div className="flex items-center">
-              <span className="text-gray-400 w-28">Criptomoneda:</span>
-              <Badge className="ml-2 bg-purple-500/10 text-purple-400 border-rule">
-                {operation.crypto_amount === null || operation.crypto_amount === undefined || operation.crypto_amount === "" ? "—" : Number.isFinite(Number(operation.crypto_amount)) ? Number(operation.crypto_amount).toFixed(8) + " " + (operation.crypto || "") : "—"}
-              </Badge>
-            </div>
-            <div className="flex items-center">
-              <span className="text-gray-400 w-28">Importe de cotización:</span>
-              <Badge className="ml-2 bg-blue-500/10 text-blue-400 border-blue-500/30">
-                {formatCurrency(operation.fiat_amount, operation.fiat)}
-              </Badge>
-            </div>
-            <div className="flex items-center">
-              <span className="text-gray-400 w-20">Plataforma:</span>
-              <span className="text-white ml-2">{operation.exchange || "N/A"}</span>
-            </div>
-            <div className="flex items-center">
-              <span className="text-gray-400 w-28">Tasa de cambio:</span>
-              <Badge className="ml-2 bg-gray-700 text-gray-300 border-gray-600">
-                {operation.exchange_rate === null || operation.exchange_rate === undefined || operation.exchange_rate === "" ? "—" : Number.isFinite(Number(operation.exchange_rate)) ? Number(operation.exchange_rate).toFixed(2) : "—"}
-              </Badge>
-            </div>
-            <div className="flex items-center">
-              <span className="text-gray-400 w-20">Comisión:</span>
-              <Badge className="ml-2 bg-gray-700 text-gray-300 border-gray-600">
-                {operation.fee === null || operation.fee === undefined || operation.fee === "" ? "No registrada" : Number.isFinite(Number(operation.fee)) ? Number(operation.fee).toFixed((operation.fee_currency || (operation.operation_type === 'Venta' ? operation.fiat : operation.crypto)) === operation.crypto ? 8 : 2) + " " + (operation.fee_currency || (operation.operation_type === 'Venta' ? operation.fiat : operation.crypto) || "N/A") : "No válida"}
-              </Badge>
-            </div>
-            <div className="md:col-span-2 flex items-center">
-              <span className="text-gray-400 w-20">Fecha:</span>
-              <span className="text-white ml-2">
-                {operation.timestamp ? formatDate(operation.timestamp) : "N/A"}
-              </span>
-            </div>
-          </div>
-          {operation.operation_type === "Venta" && (
-            <div className="rounded-xl border border-rule bg-gray-950/50 p-3">
-              {realizedProfitByOperation[operation.id] && realizedProfitByOperation[operation.id].matchedQuantity > 0 ? (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm text-gray-300">
-                      {realizedProfitByOperation[operation.id].fullyMatched
-                        ? "Beneficio realizado"
-                        : "Beneficio de la parte emparejada"}
-                    </span>
-                    <span className={`font-semibold ${realizedProfitByOperation[operation.id].profit > 0 ? "text-green-400" : realizedProfitByOperation[operation.id].profit < 0 ? "text-red-400" : "text-white"}`}>
-                      {formatCurrency(realizedProfitByOperation[operation.id].profit, realizedProfitByOperation[operation.id].currency)}
-                    </span>
+      <div className="jjx-panel history-list">
+        <div className={"history-list-head" + (isSales ? " is-sales" : "")} aria-hidden="true">
+          <span>Fecha</span>
+          <span>Orden</span>
+          <span>Cantidad</span>
+          <span>Importe</span>
+          <span>Tasa y comisión</span>
+          {isSales && <span>Beneficio</span>}
+        </div>
+        <ul>
+          {visibleOperations.map((operation, index) => {
+            const when = formatRowDate(operation.timestamp);
+            const realization = realizedProfitByOperation[operation.id];
+            const hasProfit = Boolean(realization && realization.matchedQuantity > 0);
+            const cryptoAmount = formatPrecise(operation.crypto_amount);
+            const rate = formatPrecise(operation.exchange_rate, 2);
+            const orderName = operation.order_id || "sin número";
+            return (
+              <li key={operation.id || index} className={"history-row" + (isSales ? " is-sales" : "")}>
+                <div className="history-cell history-cell-when">
+                  <strong title={formatDate(operation.timestamp)}>{when.day}</strong>
+                  <small>{[when.time, operation.exchange || "Sin plataforma"].filter(Boolean).join(" · ")}</small>
+                </div>
+                <div className="history-cell history-cell-order">
+                  <span className="history-order-id">#{operation.order_id || "N/A"}</span>
+                  <small>{operation.sessionName || "Sin arbitraje"}</small>
+                </div>
+                <div className="history-cell history-cell-amount">
+                  <span className="history-cell-label">Cantidad</span>
+                  <strong>{cryptoAmount === null ? "—" : cryptoAmount + " " + (operation.crypto || "")}</strong>
+                </div>
+                <div className="history-cell history-cell-fiat">
+                  <span className="history-cell-label">Importe</span>
+                  <strong>{formatCurrency(operation.fiat_amount, operation.fiat)}</strong>
+                </div>
+                <div className="history-cell history-cell-rate">
+                  <span className="history-cell-label">Tasa y comisión</span>
+                  <span>{rate === null ? "—" : rate}</span>
+                  <small>Comisión: {getFeeLabel(operation)}</small>
+                </div>
+                {isSales && (
+                  <div className="history-cell history-cell-profit">
+                    <span className="history-cell-label">Beneficio</span>
+                    {hasProfit ? (
+                      <>
+                        <strong className={realization.profit > 0 ? "text-gain" : realization.profit < 0 ? "text-loss" : ""}>
+                          {formatCurrency(realization.profit, realization.currency)}
+                        </strong>
+                        {!realization.fullyMatched && <small className="history-warning">Parcial</small>}
+                      </>
+                    ) : <small className="history-warning">No calculable</small>}
                   </div>
-                  <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-400">
-                    <span>Ingreso emparejado: {formatCurrency(realizedProfitByOperation[operation.id].matchedProceeds, realizedProfitByOperation[operation.id].currency)}</span>
-                    <span>Coste emparejado: {formatCurrency(realizedProfitByOperation[operation.id].matchedCost, realizedProfitByOperation[operation.id].currency)}</span>
+                )}
+                {!operation._previewOnly && (
+                  <div className="history-row-actions">
+                    <button type="button" onClick={() => openEditDialog(operation)} aria-label={"Editar operación " + orderName} title="Editar operación">
+                      <PencilSquareIcon aria-hidden="true" />
+                    </button>
+                    <button type="button" className="is-danger" onClick={() => confirmDelete(operation.id)} aria-label={"Eliminar operación " + orderName} title="Eliminar operación">
+                      <TrashIcon aria-hidden="true" />
+                    </button>
                   </div>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Cantidad emparejada: {realizedProfitByOperation[operation.id].matchedQuantity.toFixed(8)} de {realizedProfitByOperation[operation.id].soldQuantity.toFixed(8)} {operation.crypto || "cripto"}.
-                  </p>
-                  {!realizedProfitByOperation[operation.id].fullyMatched && (
-                    <p className="mt-1 text-xs text-amber-300">
-                      El beneficio es parcial: falta coste de compra conocido para parte de la venta.
+                )}
+                {isSales && (hasProfit ? (
+                  <details className="history-row-detail">
+                    <summary>Cómo se calcula</summary>
+                    <p>
+                      Ingreso emparejado: {formatCurrency(realization.matchedProceeds, realization.currency)} · Coste emparejado: {formatCurrency(realization.matchedCost, realization.currency)} · Cantidad emparejada: {formatPrecise(realization.matchedQuantity)} de {formatPrecise(realization.soldQuantity)} {operation.crypto || "cripto"}.
                     </p>
-                  )}
-                </>
-              ) : realizedProfitByOperation[operation.id] ? (
-                <p className="text-sm text-amber-300">
-                  Beneficio no calculable: no hay una compra registrada que permita conocer el coste de esta venta.
-                </p>
-              ) : (
-                <p className="text-sm text-amber-300">
-                  Beneficio no calculable: faltan una fecha fiable o importes válidos para aplicar el cálculo FIFO.
-                </p>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-      ))}
+                    {!realization.fullyMatched && <p className="history-warning">El beneficio es parcial: falta coste de compra conocido para parte de la venta.</p>}
+                  </details>
+                ) : (
+                  <p className="history-row-detail history-warning">
+                    {realization
+                      ? "Beneficio no calculable: no hay una compra registrada que permita conocer el coste de esta venta."
+                      : "Beneficio no calculable: faltan una fecha fiable o importes válidos para aplicar el cálculo FIFO."}
+                  </p>
+                ))}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
       {ops.length > PAGE_SIZE && (
         <div className="history-pagination-controls">
           <span>Mostrando {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, ops.length)} de {ops.length}</span>
@@ -806,42 +793,36 @@ const History = () => {
         </header>
 
         {sessionResults.length > 0 && (
-          <Card className="bg-panel rounded-2xl border border-rule shadow-xl p-6">
-            <CardHeader className="p-0 mb-4">
-              <CardTitle className="text-xl font-bold text-white">Resultado por arbitraje</CardTitle>
-              <p className="text-sm text-gray-400">El beneficio se calcula en la moneda elegida al iniciar cada arbitraje. El ROI solo se muestra cuando hay un capital inicial registrado.</p>
-            </CardHeader>
-            <CardContent className="p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <section className="jjx-panel history-results" aria-labelledby="history-results-title">
+            <header>
+              <h2 id="history-results-title">Resultado por arbitraje</h2>
+              <p>El beneficio se calcula en la moneda elegida al iniciar cada arbitraje. El ROI solo se muestra cuando hay un capital inicial registrado.</p>
+            </header>
+            <ul>
               {sessionResults.map(session => (
-                <div key={session.id} className="rounded-xl border border-purple-500/15 bg-gray-950/60 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-white">{session.name}</p>
-                      <p className="mt-1 text-xs text-gray-500">{Number(session.initialCapital) > 0 ? `Capital inicial: ${formatCurrency(session.initialCapital, session.baseCurrency)}` : `Inicio: ${session.isCryptoBase ? "Criptomoneda" : "Fiat"}`}</p>
-                    </div>
-                    <Badge className={session.status === "active" ? "bg-emerald-500/10 text-emerald-300" : "bg-gray-700 text-gray-300"}>{session.status === "active" ? "Activo" : "Cerrado"}</Badge>
+                <li key={session.id}>
+                  <div className="history-result-name">
+                    <strong>{session.name}</strong>
+                    <small>{session.status === "active" ? "En curso" : "Terminado"} · {Number(session.initialCapital) > 0 ? `Capital inicial: ${formatCurrency(session.initialCapital, session.baseCurrency)}` : `Inicio: ${session.isCryptoBase ? "Criptomoneda" : "Fiat"}`}</small>
                   </div>
-                  <p className={`mt-3 text-xl font-bold ${session.profit > 0 ? "text-green-400" : session.profit < 0 ? "text-red-400" : "text-white"}`}>{formatCurrency(session.profit, session.baseCurrency)}</p>
-                  <p className="mt-1 text-xs text-gray-400">{Number.isFinite(session.roi) ? `Beneficio / pérdida · ROI ${session.roi.toFixed(2)}%` : "Beneficio / pérdida · ROI no disponible sin capital inicial"}</p>
-                </div>
+                  <div className="history-result-value">
+                    <strong className={session.profit > 0 ? "text-gain" : session.profit < 0 ? "text-loss" : ""}>{formatCurrency(session.profit, session.baseCurrency)}</strong>
+                    <small>{Number.isFinite(session.roi) ? `ROI ${session.roi.toFixed(2)}%` : "ROI no disponible sin capital inicial"}</small>
+                  </div>
+                </li>
               ))}
-            </CardContent>
-          </Card>
+            </ul>
+          </section>
         )}
 
         {/* Filtros */}
-        <Card className="bg-panel rounded-2xl border border-rule shadow-xl p-6">
-          <CardHeader className="p-0 mb-6 border-b border-rule pb-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <CardTitle className="text-xl font-bold text-white flex items-center gap-3">
-                <div className="p-2 bg-purple-500/10 rounded-lg">
-                  <FunnelIcon className="h-5 w-5 text-purple-400" />
-                </div>
-                Filtros y búsqueda
-              </CardTitle>
-              <Button
+        <section className="jjx-panel history-tools" aria-labelledby="history-filters-title">
+          <header className="history-tools-head">
+            <h2 id="history-filters-title"><FunnelIcon aria-hidden="true" /> Filtros y búsqueda</h2>
+            {(hasActiveFilters || sortOrder !== "newest") && (
+              <button
                 type="button"
-                variant="outline"
+                className="history-tools-clear"
                 onClick={() => {
                   setFilters({ crypto: "", fiat: "", exchange: "", search: "" });
                   setSessionFilter("all");
@@ -849,14 +830,15 @@ const History = () => {
                   setBuyPage(1);
                   setSellPage(1);
                 }}
-                className="h-9 rounded-lg bg-transparent border-rule text-gray-300 hover:text-white"
               >
-                <ArrowPathIcon className="h-4 w-4 mr-2" />
-                Limpiar filtros
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
+                <ArrowPathIcon aria-hidden="true" /> Limpiar filtros
+              </button>
+            )}
+            <button type="button" className="history-tools-toggle" aria-expanded={showFilters} aria-controls="history-filters-body" onClick={() => setShowFilters((value) => !value)}>
+              {showFilters ? "Ocultar" : "Mostrar"}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+            </button>
+          </header>
+          <div id="history-filters-body" className={"history-tools-body" + (showFilters ? " is-open" : "")}>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label id="history-session-label" htmlFor="history-session" className="text-gray-300 font-medium">Arbitraje</Label>
@@ -950,20 +932,18 @@ const History = () => {
                 </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
         {/* Exportar */}
-        <Card className="bg-panel rounded-2xl border border-rule shadow-xl p-4 sm:p-5 md:p-6">
-          <CardHeader className="p-0 mb-5 border-b border-rule pb-4">
-            <CardTitle className="text-lg sm:text-xl font-bold text-white flex items-center gap-3">
-              <div className="p-2 bg-blue-500/10 rounded-lg shrink-0">
-                <DocumentArrowDownIcon className="h-5 w-5 text-blue-400" />
-              </div>
-              <span>Exportar historial</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
+        <section className="jjx-panel history-tools" aria-labelledby="history-export-title">
+          <header className="history-tools-head">
+            <h2 id="history-export-title"><DocumentArrowDownIcon aria-hidden="true" /> Exportar historial</h2>
+            <button type="button" className="history-tools-toggle" aria-expanded={showExport} aria-controls="history-export-body" onClick={() => setShowExport((value) => !value)}>
+              {showExport ? "Ocultar" : "Mostrar"}
+            </button>
+          </header>
+          <div id="history-export-body" className={"history-tools-body" + (showExport ? " is-open" : "")}>
             <div className="flex flex-col md:flex-row gap-4 md:items-end">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full min-w-0 flex-1">
                 <div className="space-y-2 min-w-0">
@@ -1001,8 +981,8 @@ const History = () => {
                 Exportar Excel
               </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
         {fetchError && (
           <div role="alert" className="rounded-xl border border-red-500/30 bg-red-900/20 p-4 text-red-200">

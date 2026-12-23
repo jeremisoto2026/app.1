@@ -388,7 +388,6 @@ const MainApp = () => {
 
           <section className="landing-section landing-features" id="funciones" aria-labelledby="landing-features-title">
             <div className="landing-section-head" data-reveal>
-              <span className="landing-kicker">Funciones</span>
               <h2 id="landing-features-title">Todo lo esencial, en un panel profesional.</h2>
               <p>Herramientas para organizar operaciones manuales y órdenes P2P sincronizadas, revisar resultados y simular escenarios con claridad.</p>
             </div>
@@ -409,7 +408,6 @@ const MainApp = () => {
 
           <section className="landing-section landing-split" id="seguridad" aria-labelledby="landing-exchanges-title">
             <div className="landing-section-copy" data-reveal>
-              <span className="landing-kicker">Seguridad</span>
               <h2 id="landing-exchanges-title">Tus exchanges, en automático. Tus fondos, fuera de alcance.</h2>
               <p>
                 Conecta Binance y/o Bybit mediante APIs limitadas a consulta. JJXCAPITAL comprueba las órdenes P2P completadas y las incorpora a tu historial desde el momento en que conectas cada API.
@@ -479,7 +477,6 @@ const MainApp = () => {
               <p className="landing-card-note">Ejemplo ilustrativo · cada divisa por separado</p>
             </div>
             <div className="landing-section-copy" data-reveal style={{ "--d": 1 }}>
-              <span className="landing-kicker">Resultados</span>
               <h2 id="landing-currencies-title">USD, USDT y EUR no se mezclan como si fueran la misma moneda.</h2>
               <p>
                 El beneficio realizado se calcula por moneda con el método FIFO. Cada importe conserva su divisa, para que sepas cuánto ganas de verdad en cada una.
@@ -494,7 +491,6 @@ const MainApp = () => {
 
           <section className="landing-section landing-steps" aria-labelledby="landing-steps-title">
             <div className="landing-section-head" data-reveal>
-              <span className="landing-kicker">Cómo funciona</span>
               <h2 id="landing-steps-title">En marcha en tres pasos.</h2>
             </div>
             <ol className="landing-step-list">
@@ -510,7 +506,6 @@ const MainApp = () => {
 
           <section className="landing-section landing-pricing" id="precios" aria-labelledby="landing-pricing-title">
             <div className="landing-section-head" data-reveal>
-              <span className="landing-kicker">Precios</span>
               <h2 id="landing-pricing-title">Empieza gratis. Amplía cuando lo necesites.</h2>
             </div>
             <div className="landing-plan-grid">

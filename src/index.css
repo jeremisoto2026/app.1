@@ -54,7 +54,7 @@
     --ink: 240 243 252;
     --ink-2: 196 204 226;
     --ink-3: 142 153 184;
-    --ink-4: 104 115 148;
+    --ink-4: 124 135 168;
 
     --stamp: 139 124 255;
     --stamp-strong: 112 92 255;
@@ -98,7 +98,7 @@
     --ink: 14 18 34;
     --ink-2: 52 60 84;
     --ink-3: 88 98 124;
-    --ink-4: 128 138 164;
+    --ink-4: 98 108 136;
 
     --stamp: 92 64 230;
     --stamp-strong: 96 70 245;
@@ -156,7 +156,7 @@
     --radius: 0.5rem;
 
     /* Type scale (1.2 for the app; display sizes only on the landing). */
-    --text-2xs: 11px;
+    --text-2xs: 11.5px;
     --text-xs: 12px;
     --text-sm: 14px;
     --text-md: 16px;

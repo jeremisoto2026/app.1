@@ -12,7 +12,6 @@ import {
   ArrowTrendingUpIcon,
   ChartBarSquareIcon,
   CheckCircleIcon,
-  ClockIcon,
   BoltIcon,
   CurrencyDollarIcon,
   DocumentPlusIcon,
@@ -22,6 +21,8 @@ import {
   ExclamationTriangleIcon,
   MoonIcon,
 } from "@heroicons/react/24/outline";
+
+const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
 
 const emptyMetrics = {
   totalOperations: 0,
@@ -180,7 +181,6 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
       .sort(([a], [b]) => a.localeCompare(b)),
     [metrics.monthlyProfitByCurrency]
   );
-  const monthlyScale = Math.max(1, ...monthlyEntries.map(([, amount]) => Math.abs(amount)));
 
   const formatAmount = (amount, currency) => `${formatCurrencyAmount(amount, currency)} ${currency}`;
 
@@ -341,6 +341,27 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
           </dl>
         </section>
 
+        <section className="jjx-panel dashboard-month" aria-labelledby="dashboard-month-heading">
+          <div>
+            <h2 id="dashboard-month-heading">Últimos 30 días</h2>
+            <p>Beneficio realizado, cada moneda por separado.</p>
+          </div>
+          {monthlyEntries.length ? (
+            <ul>
+              {monthlyEntries.map(([currency, amount]) => (
+                <li key={currency}>
+                  <span className="jjx-currency" data-currency={currency}>{currency}</span>
+                  <strong className={"jjx-amount " + (amount > 0 ? "jjx-gain" : amount < 0 ? "jjx-loss" : "")}>
+                    {formatAmount(amount, currency)}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="dashboard-month-empty">Aún no hay resultados recientes. Aparecerán cuando registres compras y ventas con fechas y costes válidos.</p>
+          )}
+        </section>
+
         <section className="dashboard-exchanges" aria-labelledby="dashboard-exchanges-promo-heading">
           <div className="dashboard-exchanges-main">
             <h2 id="dashboard-exchanges-promo-heading">
@@ -427,53 +448,12 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
               <button type="button" className="jjx-btn jjx-btn-primary" onClick={onOpenProfile}>
                 Ver plan Pro <ArrowRightIcon aria-hidden="true" />
               </button>
-              <small>Se activa al confirmar el pago.</small>
+              <small>{paymentsPaused ? "Disponible al terminar la beta gratuita." : "Se activa al confirmar el pago."}</small>
             </div>
           </section>
         )}
 
-        <section className="dashboard-lower-grid">
-          <article className="jjx-panel dashboard-panel">
-            <header className="jjx-panel-head">
-              <div>
-                <h2>Últimos 30 días</h2>
-                <p>Beneficio realizado, agrupado por moneda.</p>
-              </div>
-              <ArrowTrendingUpIcon className="jjx-panel-head-icon" aria-hidden="true" />
-            </header>
-
-            {monthlyEntries.length ? (
-              <ul className="monthly-profit-list">
-                {monthlyEntries.map(([currency, amount]) => (
-                  <li className="monthly-profit-row" key={currency}>
-                    <div className="monthly-profit-label">
-                      <span className="jjx-currency" data-currency={currency}>{currency}</span>
-                      <strong className={"jjx-amount " + (amount > 0 ? "jjx-gain" : amount < 0 ? "jjx-loss" : "")}>
-                        {formatAmount(amount, currency)}
-                      </strong>
-                    </div>
-                    <div className="monthly-profit-track" aria-label={`Magnitud relativa del resultado en ${currency}`}>
-                      <span
-                        className={amount < 0 ? "monthly-profit-bar is-negative" : "monthly-profit-bar"}
-                        style={{ width: `${Math.max(3, Math.abs(amount) / monthlyScale * 100)}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="jjx-empty">
-                <ClockIcon aria-hidden="true" />
-                <strong>Aún no hay resultados recientes</strong>
-                <p>Cuando registres compras y ventas con fechas y costes válidos, este espacio mostrará el beneficio calculado.</p>
-                <button type="button" className="jjx-link" onClick={onOpenOperations}>
-                  Registrar una operación <ArrowRightIcon aria-hidden="true" />
-                </button>
-              </div>
-            )}
-            <p className="jjx-panel-note">Cada moneda se muestra por separado; las magnitudes del gráfico no son comparables entre divisas.</p>
-          </article>
-
+        {metrics.totalOperations === 0 && (
           <article className="jjx-panel dashboard-panel">
             <header className="jjx-panel-head">
               <div>
@@ -491,7 +471,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
               <ArrowDownTrayIcon aria-hidden="true" /> Abrir historial y exportación
             </button>
           </article>
-        </section>
+        )}
 
         <footer className="jjx-disclaimer">
           <ShieldCheckIcon aria-hidden="true" />

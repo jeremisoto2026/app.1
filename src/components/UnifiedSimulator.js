@@ -57,10 +57,10 @@ export default function UnifiedSimulator() {
           <p>Un solo espacio para comparar una operativa P2P o un arbitraje entre plataformas. Simulación manual: no conecta exchanges ni ejecuta órdenes.</p>
         </div></header>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <button type="button" onClick={() => changeMode("p2p")} className={"rounded-2xl border p-4 text-left " + (mode === "p2p" ? "border-purple-400 bg-purple-500/10" : "border-white/10 bg-gray-900/60")}>
+          <button type="button" aria-pressed={mode === "p2p"} onClick={() => changeMode("p2p")} className={"rounded-2xl border p-4 text-left " + (mode === "p2p" ? "border-purple-400 bg-purple-500/10" : "border-white/10 bg-gray-900/60")}>
             <span className="flex items-center gap-2 font-semibold"><ArrowsRightLeftIcon className="h-5 w-5" /> Comercio P2P</span><span className="mt-1 block text-sm text-gray-400">Elige si comienzas con fiat o con criptomoneda.</span>
           </button>
-          <button type="button" onClick={() => changeMode("cross")} className={"rounded-2xl border p-4 text-left " + (mode === "cross" ? "border-purple-400 bg-purple-500/10" : "border-white/10 bg-gray-900/60")}>
+          <button type="button" aria-pressed={mode === "cross"} onClick={() => changeMode("cross")} className={"rounded-2xl border p-4 text-left " + (mode === "cross" ? "border-purple-400 bg-purple-500/10" : "border-white/10 bg-gray-900/60")}>
             <span className="flex items-center gap-2 font-semibold"><BoltIcon className="h-5 w-5" /> P2P entre plataformas</span><span className="mt-1 block text-sm text-gray-400">Define exchanges de origen/destino, cripto y capital.</span>
           </button>
         </div>
@@ -70,21 +70,21 @@ export default function UnifiedSimulator() {
             <CardContent>
               <form className="space-y-5" onSubmit={submit}>
                 {mode === "cross" && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2"><Label>Exchange de origen</Label><Select value={source} onValueChange={setSource}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{EXCHANGES.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
-                  <div className="space-y-2"><Label>Exchange de destino</Label><Select value={destination} onValueChange={setDestination}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{EXCHANGES.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-2"><Label id="sim-field-1-label" htmlFor="sim-field-1">Exchange de origen</Label><Select value={source} onValueChange={setSource}><SelectTrigger id="sim-field-1" aria-labelledby="sim-field-1-label"><SelectValue /></SelectTrigger><SelectContent>{EXCHANGES.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-2"><Label id="sim-field-2-label" htmlFor="sim-field-2">Exchange de destino</Label><Select value={destination} onValueChange={setDestination}><SelectTrigger id="sim-field-2" aria-labelledby="sim-field-2-label"><SelectValue /></SelectTrigger><SelectContent>{EXCHANGES.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
                 </div>}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2"><Label>Criptomoneda</Label><Select value={crypto} onValueChange={setCrypto}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{CRYPTOS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
-                  <div className="space-y-2"><Label>Moneda fiat de referencia</Label><Select value={fiat} onValueChange={setFiat}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{FIATS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-2"><Label id="sim-field-3-label" htmlFor="sim-field-3">Criptomoneda</Label><Select value={crypto} onValueChange={setCrypto}><SelectTrigger id="sim-field-3" aria-labelledby="sim-field-3-label"><SelectValue /></SelectTrigger><SelectContent>{CRYPTOS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-2"><Label id="sim-field-4-label" htmlFor="sim-field-4">Moneda fiat de referencia</Label><Select value={fiat} onValueChange={setFiat}><SelectTrigger id="sim-field-4" aria-labelledby="sim-field-4-label"><SelectValue /></SelectTrigger><SelectContent>{FIATS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
                 </div>
-                <div className="space-y-2"><Label>Capital inicial en</Label><Select value={startWith} onValueChange={setStartWith}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fiat">Fiat ({fiat})</SelectItem><SelectItem value="crypto">Criptomoneda ({crypto})</SelectItem></SelectContent></Select></div>
-                <div className="space-y-2"><Label>Capital inicial ({startWith === "fiat" ? fiat : crypto})</Label><Input type="number" min="0.00000001" step="any" value={capital} onChange={e=>setCapital(e.target.value)} required /></div>
-                <p className="text-xs leading-5 text-gray-400">Introduce los precios manuales: precio de compra/recompra y precio de venta. Las comisiones se aplican como porcentaje del importe de cada operación.</p>
+                <div className="space-y-2"><Label id="sim-field-5-label" htmlFor="sim-field-5">Capital inicial en</Label><Select value={startWith} onValueChange={setStartWith}><SelectTrigger id="sim-field-5" aria-labelledby="sim-field-5-label"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fiat">Fiat ({fiat})</SelectItem><SelectItem value="crypto">Criptomoneda ({crypto})</SelectItem></SelectContent></Select></div>
+                <div className="space-y-2"><Label htmlFor="sim-field-6">Capital inicial ({startWith === "fiat" ? fiat : crypto})</Label><Input id="sim-field-6" type="number" min="0.00000001" step="any" value={capital} onChange={e=>setCapital(e.target.value)} required /></div>
+                <p className="text-xs leading-5 text-gray-400">Introduce los precios a mano: el de compra (o recompra) y el de venta. Las comisiones se aplican como porcentaje del importe de cada operación.</p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2"><Label>Precio de compra / recompra ({fiat}/{crypto})</Label><Input type="number" min="0.00000001" step="any" value={buyPrice} onChange={e=>setBuyPrice(e.target.value)} required /></div>
-                  <div className="space-y-2"><Label>Precio de venta ({fiat}/{crypto})</Label><Input type="number" min="0.00000001" step="any" value={sellPrice} onChange={e=>setSellPrice(e.target.value)} required /></div>
-                  <div className="space-y-2"><Label>Comisión compra (%)</Label><Input type="number" min="0" max="99.99" step="any" value={buyFee} onChange={e=>setBuyFee(e.target.value)} /></div>
-                  <div className="space-y-2"><Label>Comisión venta (%)</Label><Input type="number" min="0" max="99.99" step="any" value={sellFee} onChange={e=>setSellFee(e.target.value)} /></div>
+                  <div className="space-y-2"><Label htmlFor="sim-field-7">Precio de compra ({fiat}/{crypto})</Label><Input id="sim-field-7" type="number" min="0.00000001" step="any" value={buyPrice} onChange={e=>setBuyPrice(e.target.value)} required /></div>
+                  <div className="space-y-2"><Label htmlFor="sim-field-8">Precio de venta ({fiat}/{crypto})</Label><Input id="sim-field-8" type="number" min="0.00000001" step="any" value={sellPrice} onChange={e=>setSellPrice(e.target.value)} required /></div>
+                  <div className="space-y-2"><Label htmlFor="sim-field-9">Comisión compra (%)</Label><Input id="sim-field-9" type="number" min="0" max="99.99" step="any" value={buyFee} onChange={e=>setBuyFee(e.target.value)} /></div>
+                  <div className="space-y-2"><Label htmlFor="sim-field-10">Comisión venta (%)</Label><Input id="sim-field-10" type="number" min="0" max="99.99" step="any" value={sellFee} onChange={e=>setSellFee(e.target.value)} /></div>
                 </div>
                 {error && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
                 <button type="submit" className="w-full rounded-xl jjx-btn-primary px-5 py-3 font-semibold">Calcular escenario</button>
