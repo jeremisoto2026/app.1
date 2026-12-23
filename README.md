@@ -50,7 +50,7 @@ La configuración de variables de entorno está en `docs/PAYMENTS_SETUP.md`.
 
 ## Desarrollo y validación
 
-Requisitos: Node.js y npm.
+Requisitos: Node.js 22.12 o posterior y npm. La aplicación se compila con Vite y se prueba con Jest.
 
 ```bash
 npm install --legacy-peer-deps
@@ -70,6 +70,10 @@ La autenticación y los datos se gestionan con Firebase. Las reglas de Firestore
 - Los arbitrajes (`sessions`) y los pagos (`payments`) son de solo lectura para el cliente: solo el servidor los crea y modifica.
 - Mientras se elimina una cuenta, un bloqueo impide cualquier lectura o escritura directa sobre ella.
 - Cualquier otra ruta queda denegada. Las colecciones privadas del servidor (índices de pagos, reservas de wallet, credenciales P2P cifradas, bloqueos) solo son accesibles con la cuenta de servicio.
+
+- Conectar Binance o Bybit exige tener el correo verificado (`lib/verified-email.js`). Las conexiones que ya existían siguen sincronizándose.
+- `vercel.json` define la CSP y el resto de cabeceras de seguridad. Si la aplicación necesita un dominio externo nuevo, hay que añadirlo ahí.
+- La clave web de Firebase es pública. Antes de restringirla por dominio en Google Cloud, crea otra para el servidor y guárdala en `FIREBASE_API_KEY`: el servidor no envía dominio de origen y dejaría de validar sesiones.
 
 Las funciones de servidor en `api/` se despliegan en Vercel y usan una cuenta de servicio de Firebase; sus variables de entorno se describen en `docs/PAYMENTS_SETUP.md` y `docs/BINANCE_P2P_SETUP.md`. Preview y Production usan proyectos de Firebase separados (`docs/PREVIEW_FIREBASE_SETUP.md`).
 

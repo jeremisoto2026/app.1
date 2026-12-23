@@ -203,6 +203,9 @@
 .jjx-notice-gain { background: rgb(var(--gain-tint)); border-color: rgb(var(--gain) / 0.35); color: rgb(var(--gain-soft)); }
 .jjx-notice-loss { background: rgb(var(--loss-tint)); border-color: rgb(var(--loss) / 0.35); color: rgb(var(--loss-soft)); }
 .jjx-notice-caution { background: rgb(var(--caution-tint)); border-color: rgb(var(--caution) / 0.35); color: rgb(var(--caution-soft)); }
+.jjx-verify-notice { max-width: 720px; margin: 16px auto 0; }
+.jjx-verify-notice p { margin: 0; overflow-wrap: anywhere; }
+.jjx-verify-actions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; }
 .jjx-notice-info { background: rgb(var(--stamp-tint)); border-color: rgb(var(--stamp) / 0.3); color: rgb(var(--stamp-soft)); }
 
 /* Spinner */

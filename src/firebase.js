@@ -71,6 +71,8 @@ const firebaseConfig = isPreviewBuild
 const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
+// Correos de verificación y de recuperación en el idioma de la aplicación.
+auth.languageCode = "es";
 export const db = getFirestore(app);
 export const googleProvider = new GoogleAuthProvider();
 

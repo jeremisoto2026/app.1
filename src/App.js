@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { firebaseEnvironmentStatus } from "./firebase";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import AuthForms from "./components/AuthForms";
+import EmailVerificationNotice from "./components/EmailVerificationNotice";
 import NavigationBar from "./components/NavigationBar";
 import Dashboard from "./components/Dashboard";
 import UnifiedSimulator from "./components/UnifiedSimulator";
@@ -590,6 +591,7 @@ const MainApp = () => {
         onToggleCollapsed={() => setNavCollapsed((current) => !current)}
       />
       <main className="app-content">
+        <EmailVerificationNotice />
         <SectionErrorBoundary key={activeTab} onReturn={() => handleTabChange("dashboard")}>
           <div className="app-view">
             {activeTab === "dashboard" && (
