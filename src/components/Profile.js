@@ -3,6 +3,7 @@ import "./Profile.css";
 import BinanceP2PSyncCard from "./BinanceP2PSyncCard";
 import BybitP2PSyncCard from "./BybitP2PSyncCard";
 import { loadBybitPreviewOperations } from "../utils/bybitP2POperations";
+import { TabIndicator } from "./ui/motion";
 import { useAuth } from "../contexts/AuthContext";
 import { db } from "../firebase";
 import { collection, doc, getDoc, getDocs, onSnapshot } from "firebase/firestore";
@@ -426,7 +427,6 @@ export default function Profile({ initialSection = "account" }) {
   const proActive = isProSubscriptionActive(profileData);
   // Free closed beta: no payments until REACT_APP_PAYMENTS_ENABLED is "true".
   const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
-  const planLabel = proActive ? "Pro activo" : "Plan gratuito";
   const storedArbitrageCounters = [profileData.arbitragesUsed, profileData.ordersUsed]
     .map(Number).filter((value) => Number.isFinite(value) && value >= 0);
   const storedOrderCounters = [profileData.registeredOrdersUsed, profileData.movementsUsed]
@@ -459,12 +459,8 @@ export default function Profile({ initialSection = "account" }) {
       <div className="profile-container mx-auto max-w-6xl">
         <div className="jjx-page-head profile-page-heading">
           <div>
-            <h1 className="profile-page-title">Perfil y suscripción</h1>
-            <p className="profile-page-subtitle">Administra tu cuenta, consulta tus límites y revisa las opciones de tu plan.</p>
-          </div>
-          <div className="profile-private-note">
-            <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" />
-            <span>Espacio privado</span>
+            <h1 className="profile-page-title">Perfil</h1>
+            <p className="profile-page-subtitle">Tu cuenta, tus conexiones y tu plan.</p>
           </div>
         </div>
 
@@ -477,13 +473,6 @@ export default function Profile({ initialSection = "account" }) {
                 <div className="profile-avatar profile-avatar-fallback">{firstName.charAt(0).toUpperCase()}</div>
               )}
               <div className="profile-identity-copy">
-                <div className="profile-label-row">
-                  <span className="profile-account-label">CUENTA PERSONAL</span>
-                  <span className={`profile-plan-status ${proActive ? "profile-plan-status-pro" : "profile-plan-status-free"}`}>
-                    <span className="profile-status-dot" />
-                    {planLabel}
-                  </span>
-                </div>
                 <h2 className="profile-user-name">{fullName}</h2>
                 <p className="profile-user-email">{asText(profileData.email, asText(user?.email))}</p>
                 <p className="profile-member-since"><CalendarDaysIcon className="h-4 w-4" /> Miembro desde {memberSince}</p>
@@ -491,7 +480,7 @@ export default function Profile({ initialSection = "account" }) {
             </div>
             <div className="profile-hero-actions">
               <div className="profile-hero-plan">
-                <span className="profile-mini-label">PLAN ACTUAL</span>
+                <span className="profile-mini-label">Plan actual</span>
                 <strong>{proActive ? "Pro · Ilimitado" : "Gratuito"}</strong>
                 <span>{proActive ? "Vence el " + currentExpiryLabel : "Hasta 300 órdenes · 150 arbitrajes · 50 exportaciones"}</span>
               </div>
@@ -507,6 +496,7 @@ export default function Profile({ initialSection = "account" }) {
         {actionError && <div role="alert" className="profile-alert profile-alert-error">{actionError}</div>}
 
         <div className="jjx-tabs profile-tabs" role="tablist" aria-label="Secciones del perfil">
+          <TabIndicator />
           {PROFILE_SECTIONS.map(({ id, label }) => (
             <button
               key={id}
@@ -591,7 +581,6 @@ export default function Profile({ initialSection = "account" }) {
         <section aria-labelledby="profile-usage-heading" className="profile-section space-y-4">
           <div className="profile-section-heading">
             <div>
-              <span className="jjx-eyebrow">TIPO DE PLAN ACTUAL</span>
               <h2 id="profile-usage-heading">{proActive ? "JJXCAPITAL Pro · Acceso ilimitado" : "Uso de tu cuenta y límites"}</h2>
               <p>{proActive
                 ? "Todas las funciones están ilimitadas hasta " + currentExpiryLabel + "."
@@ -643,7 +632,6 @@ export default function Profile({ initialSection = "account" }) {
         <section aria-labelledby="billing-heading" className="profile-section space-y-4">
           <div className="profile-section-heading">
             <div>
-              <span className="jjx-eyebrow">PLANES Y FACTURACIÓN</span>
               <h2 id="billing-heading">Elige cómo quieres trabajar</h2>
               <p>{paymentsPaused
                 ? "JJXCAPITAL está en beta gratuita: usa el plan gratuito sin coste. Pro llegará al terminar la beta."
@@ -658,8 +646,8 @@ export default function Profile({ initialSection = "account" }) {
                         <section className="profile-plan-grid grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Planes disponibles">
                 <article className="profile-plan-card profile-plan-card-free jjx-panel p-5 sm:p-6">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="jjx-eyebrow">{proActive ? "PLAN DISPONIBLE" : "PLAN ACTUAL"}</span>
-                    <span className={"jjx-stamp " + (proActive ? "jjx-stamp-muted" : "jjx-stamp-gain")}>{proActive ? "DISPONIBLE" : "ACTIVO"}</span>
+                    <span className="jjx-eyebrow">{proActive ? "Plan disponible" : "Plan actual"}</span>
+                    <span className={"jjx-stamp " + (proActive ? "jjx-stamp-muted" : "jjx-stamp-gain")}>{proActive ? "Disponible" : "Activo"}</span>
                   </div>
                   <h3 className="mt-4 text-xl font-semibold text-white">Gratuito</h3>
                   <p className="mt-1 text-3xl font-semibold tracking-tight text-white">0 € <span className="text-xs font-medium text-slate-500">/ siempre</span></p>
@@ -673,8 +661,8 @@ export default function Profile({ initialSection = "account" }) {
                 </article>
 
                 <article className="profile-plan-card profile-plan-card-pro relative overflow-hidden rounded-2xl border p-5 sm:p-6">
-                  <div className={"profile-plan-stamp jjx-stamp " + (proActive ? "jjx-stamp-gain" : "")}>{proActive ? "PLAN ACTIVO" : "PLAN PRO"}</div>
-                  <span className="jjx-eyebrow">PLAN AMPLIADO</span>
+                  <div className={"profile-plan-stamp jjx-stamp " + (proActive ? "jjx-stamp-gain" : "")}>{proActive ? "Plan activo" : "Plan Pro"}</div>
+                  <span className="jjx-eyebrow">Plan ampliado</span>
                   <h3 className="mt-4 text-xl font-semibold text-white">JJXCAPITAL Pro</h3>
                   <p className="mt-1 text-3xl font-semibold tracking-tight text-white">15 USDT <span className="text-xs font-medium text-slate-500">/ 30 días</span></p>
                   <p className="mt-3 min-h-[42px] text-sm leading-5 text-slate-400">Pago de 15 USDT por 30 días. Órdenes registradas, arbitrajes creados y exportaciones sin límites durante la suscripción activa.</p>

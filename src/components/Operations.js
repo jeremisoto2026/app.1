@@ -6,13 +6,14 @@ import { saveOperation } from '../services/database';
 import { calculateOperationAmounts, calculateArbitrageSessionBalances } from '../utils/financialCalculations';
 import { formatCryptoAmount, formatFiatAmount } from '../utils/numberFormatting';
 import { loadBybitPreviewOperations } from '../utils/bybitP2POperations';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { TabIndicator } from "./ui/motion";
+import { Card, CardContent } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Alert, AlertDescription } from './ui/alert';
-import { PlusCircleIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
+import { PlusCircleIcon } from '@heroicons/react/24/outline';
 
 const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
   const { user } = useAuth();
@@ -282,25 +283,20 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
 
   return (
     <div className="jjx-screen p-4 md:p-6">
-      <div className="max-w-4xl mx-auto">
+      <div className="mx-auto max-w-6xl">
         <header className="jjx-page-head">
           <div>
-            <h1>Nueva operación</h1>
-          <p>
-            Registra tus compras y ventas, y mantén un historial de importes y comisiones
-          </p>
-          <p className="jjx-page-note">
-            Registro manual: no se conecta a Binance ni se envían órdenes mediante API. Elegir Binance como plataforma solo etiqueta la operación que introduces.
-          </p>
+            <h1>Registrar operación</h1>
+            <p>Anota una compra o una venta. No se envía ninguna orden al exchange.</p>
           </div>
         </header>
 
-        <div className="jjx-panel mb-6 p-5 sm:p-6">
-          <label htmlFor="active-arbitrage" className="mb-2 block text-sm font-medium text-gray-300">Arbitraje al que pertenece esta operación</label>
+        <div className="operation-layout">
+        <aside className="jjx-panel operation-context p-5" aria-label="Arbitraje de la operación">
+          <label htmlFor="active-arbitrage" className="mb-2 block text-sm font-medium text-gray-300">Arbitraje</label>
           <select id="active-arbitrage" value={selectedSessionId} onChange={event => setSelectedSessionId(event.target.value)} className="jjx-select">
             {activeSessions.map(item => <option key={item.id} value={item.id}>{item.name} · {item.fiat || 'EUR'} / {item.crypto || 'USDT'}</option>)}
           </select>
-          <p className="mt-2 text-xs text-gray-500">Esta compra o venta solo afectará a las cuentas, el saldo y el beneficio del arbitraje seleccionado.</p>
           <dl className="operation-balances">
             <div>
               <dt>{Number(selectedSession?.initialCapital) > 0 ? "Saldo fiat estimado" : "Flujo neto fiat registrado"}</dt>
@@ -311,19 +307,11 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
               <dd>{formatCryptoAmount(sessionBalances.cryptoBalance)} {selectedSession?.crypto || 'USDT'}</dd>
             </div>
           </dl>
-          <p className="mt-3 text-xs text-gray-500">Antes de esta operación, según los movimientos registrados; no es el saldo real de tu exchange.</p>
-        </div>
+          <p className="mt-3 text-xs text-gray-500">Según lo registrado antes de esta operación; no es el saldo real de tu exchange.</p>
+        </aside>
 
-        <Card className="bg-panel rounded-2xl border border-rule shadow-xl">
-          <CardHeader className="border-b border-rule pb-6">
-            <CardTitle className="text-xl font-bold text-white flex items-center gap-3">
-              <div className="p-2 bg-purple-500/10 rounded-lg">
-                <DocumentTextIcon className="h-5 w-5 text-purple-400" />
-              </div>
-              Detalles de la operación
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-6">
+        <Card className="min-w-0 rounded-lg border border-rule bg-panel shadow-none">
+          <CardContent className="p-5 sm:p-6">
             <form onSubmit={handleSubmit} className="space-y-6">
               {error && (
                 <Alert className="border-red-500/30 bg-red-900/20 text-red-400 rounded-xl">
@@ -338,8 +326,18 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2 md:col-span-2">
+              <div>
+                <div className="operation-side" role="group" aria-label="Tipo de operación">
+                  <TabIndicator />
+                  {["Compra", "Venta"].map((side) => (
+                    <button key={side} type="button" data-side={side} aria-pressed={operationType === side} disabled={loading || isFirstSessionOperation} onClick={() => handleInputChange("operation_type", side)}>{side}</button>
+                  ))}
+                </div>
+                {isFirstSessionOperation && <p className="mt-2 text-xs leading-5 text-gray-500">La primera operación está fijada por el tipo de inicio.</p>}
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="space-y-2">
                   <Label htmlFor="order_id" className="text-gray-300 font-medium">
                     Número de orden (opcional)
                   </Label>
@@ -371,20 +369,6 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label id="operation_type-label" className="text-gray-300 font-medium">Tipo de operación</Label>
-                  <Select value={operationType} onValueChange={(value) => handleInputChange('operation_type', value)} disabled={loading || isFirstSessionOperation}>
-                    <SelectTrigger id="operation_type" aria-labelledby="operation_type-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                      <SelectValue placeholder="Selecciona tipo de operación" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-rule text-white">
-                      <SelectItem value="Compra">Compra</SelectItem>
-                      <SelectItem value="Venta">Venta</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs leading-5 text-gray-500">{isFirstSessionOperation ? 'La primera operación está fijada por el tipo de inicio.' : 'Elige Compra o Venta en cada movimiento. Puedes repetir compras o ventas seguidas; no es obligatorio alternarlas.'}</p>
                 </div>
 
                 <div className="space-y-2">
@@ -430,7 +414,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                     type={operationType === 'Venta' ? "number" : "text"}
                     min={operationType === 'Venta' ? "0" : undefined}
                     step="any"
-                    placeholder={operationType === 'Venta' ? "Ej. 30" : "Se calcula con el importe fiat y la tasa"}
+                    placeholder={operationType === 'Venta' ? "Ej. 30" : "Cálculo automático"}
                     value={operationType === 'Venta' ? formData.crypto_amount : (Number.isFinite(previewAmountCrypto) ? formatCryptoAmount(previewAmountCrypto) : '')}
                     onChange={e => handleInputChange('crypto_amount', e.target.value)}
                     readOnly={operationType !== 'Venta'}
@@ -438,7 +422,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                     className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl read-only:text-gray-200"
                     disabled={loading}
                   />
-                  <p className="text-xs text-gray-500">{operationType === 'Venta' ? "Tú decides cuánto vender; la cantidad no tiene que coincidir con compras anteriores." : "Se calcula automáticamente a partir del importe fiat que indiques."}</p>
+                  {operationType === 'Venta' && <p className="text-xs text-gray-500">No tiene que coincidir con compras anteriores.</p>}
                 </div>
 
                 <div className="space-y-2">
@@ -448,7 +432,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                     type={operationType === 'Compra' ? "number" : "text"}
                     min={operationType === 'Compra' ? "0" : undefined}
                     step="any"
-                    placeholder={operationType === 'Compra' ? "Ej. 50" : "Se calcula con la cantidad vendida y la tasa"}
+                    placeholder={operationType === 'Compra' ? "Ej. 50" : "Cálculo automático"}
                     value={operationType === 'Compra' ? formData.fiat_amount : (Number.isFinite(previewAmountFiat) ? formatFiatAmount(previewAmountFiat) : '')}
                     onChange={e => handleInputChange('fiat_amount', e.target.value)}
                     readOnly={operationType !== 'Compra'}
@@ -456,7 +440,6 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                     className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl read-only:text-gray-200"
                     disabled={loading}
                   />
-                  <p className="text-xs text-gray-500">{operationType === 'Compra' ? "Tú decides cuánto fiat invertir en esta compra." : "Se calcula automáticamente a partir de la cantidad cripto que indiques."}</p>
                 </div>
 
                 <div className="space-y-2">
@@ -540,6 +523,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
             </form>
           </CardContent>
         </Card>
+        </div>
       </div>
     </div>
   );

@@ -43,7 +43,7 @@ export default class SectionErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={this.props.onReturn}
-              className="rounded-xl bg-indigo-500 px-4 py-2.5 font-semibold text-white transition-colors hover:bg-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+              className="jjx-button-primary"
             >
               Volver al resumen
             </button>

@@ -2,69 +2,86 @@
 
 Visual system for the JJXCAPITAL web app. Source of truth for tokens is `src/index.css`; Tailwind reads them through `tailwind.config.js`.
 
-## Direction: "Midnight" (fintech premium)
+## Direction: "Graphite" (trading workspace)
 
-A professional fintech workspace: navy surfaces with one solid violet accent, soft depth, and motion that makes the product feel alive without getting in the way. The feeling to earn is **seguridad y control**. Brand: the name JJXCAPITAL and the "JX ascendente" mark.
+A professional workspace for P2P traders: neutral graphite surfaces, dense aligned figures and very little decoration. It should sit naturally next to Binance and Bybit without imitating either one. The feeling to earn is **seguridad y control**.
 
 Principles:
-- **Depth, not decoration.** Surfaces are layered navy panels with a 1px top highlight and soft neutral shadows; no colored glows inside the app.
-- **One solid accent.** Violet marks what can be pressed and where you are: primary button, current item, links, focus. One primary button per screen; the rest are secondary. Icon tiles are neutral. The violet→cyan gradient belongs to the logo.
-- **Numbers in mono** (Fragment Mono, tabular) for amounts, counts and references.
-- **Status as pills** (`.jjx-stamp*`): rounded, tinted, with a dot; the "gain" variant pulses softly.
-- **Currency chips** (`.jjx-currency[data-currency]`) keep one fixed color per currency everywhere.
+- **Figures first.** Amounts are the largest and brightest thing on a screen. Tables beat cards; numeric columns align right.
+- **Neutral surfaces, meaningful color.** Green is gain or purchase, red is loss or sale, amber is caution. Nothing else is colored inside the app.
+- **Exchange colors are tags only.** Binance yellow and Bybit orange appear on their small marks, never on buttons, backgrounds or headings. JJXCAPITAL is not an official product of either.
+- **One primary button per screen.** White on dark, near-black on light (`--action`). Everything else is secondary.
+- **Explain on demand.** Method notes live in `.jjx-more` ("Cómo se calculan estas cifras"), not in permanent paragraphs.
+- **Flat.** One-pixel lines separate things. No glows, gradients, glass or stacked cards; shadows only on dialogs and menus.
 
 ## Logo
 
-`public/jjxcapital-mark.svg` (also `favicon.svg`) is a 64×64 navy app tile holding the X of JJX: the falling stroke ends in a J hook (light ink), the rising stroke is a violet→cyan growth line ending in a glowing cyan point. `public/jjxcapital-logo.svg` is the full lockup with the two-tone wordmark (JJX in ink, CAPITAL in ink-3). The mark always keeps its own tile; never recolor the strokes or place it without the tile. Minimum size 16px.
+`public/jjxcapital-mark.svg` (also `favicon.svg`) is a 64×64 tile holding the X of JJX; `public/jjxcapital-logo.svg` is the full lockup. The mark keeps its own tile and is the only place where violet and cyan appear. Never recolor it. Minimum size 16px.
 
 ## Tokens
 
-Colors are RGB triplets so Tailwind opacity modifiers work: `rgb(var(--stamp) / 0.2)`.
+Colors are RGB triplets so Tailwind opacity modifiers work: `rgb(var(--gain) / 0.13)`.
 
 | Role | Tokens |
 |---|---|
 | Surfaces | `--canvas`, `--canvas-deep`, `--panel`, `--panel-2`, `--panel-3` |
 | Lines | `--rule`, `--rule-strong` |
 | Text | `--ink`, `--ink-2`, `--ink-3`, `--ink-4` |
-| Accent | `--stamp`, `--stamp-strong`, `--stamp-soft`, `--stamp-tint`, `--on-stamp`, `--accent-2` (cyan, landing only) |
+| Action | `--action`, `--on-action` |
+| Brand | `--stamp*` (small details only) |
 | Semantic | `--gain*`, `--loss*`, `--caution*` (base, `-strong`, `-soft`, `-tint`) |
-| Motion | `--ease-out`, `--ease-spring`, `--dur-fast`, `--dur`, `--dur-slow` |
-| Layout | `--sidebar-w` (256px), `--sidebar-w-collapsed` (80px), `--mobile-nav-space` |
+| Motion | `--ease-out`, `--ease-in-out`, `--ease-spring`, `--dur-fast`, `--dur`, `--dur-slow` |
+| Layout | `--sidebar-w` (220px), `--sidebar-w-collapsed` (72px), `--mobile-nav-space` |
 
-Themes: dark "Midnight" is the default; light "Daylight" via `html[data-jjx-theme="light"]`. Both themes define every token.
+Dark is the default theme; light via `html[data-jjx-theme="light"]`. Both define every token. Body text keeps at least 4.5:1 contrast in both.
 
-Tailwind remap: legacy palette classes still in components resolve to tokens — gray/slate/zinc → neutral scale, purple/violet/indigo/blue/cyan → accent, green/emerald/teal → gain, red/rose/pink → loss, amber/yellow/orange → caution, `white` → ink, `black` → canvas-deep. New code should use the named classes (`bg-panel`, `text-ink-3`, `border-rule`, `text-gain`…).
+Tailwind remap: legacy palette classes resolve to tokens. Gray/slate/zinc → neutral scale; purple/violet/indigo/blue/sky/cyan/fuchsia → neutral `note` ramp; green/emerald/teal → gain; red/rose/pink → loss; amber/yellow/orange → caution. New code should use the named classes (`bg-panel`, `text-ink-3`, `border-rule`, `text-gain`…).
 
 ## Type
 
-- UI: **Schibsted Grotesk** (self-hosted, `src/assets/fonts/`), `var(--font-sans)`, tight negative tracking on headings.
-- Numbers and references: **Fragment Mono**, `var(--font-mono)`, tabular.
+- **Schibsted Grotesk** (self-hosted) for everything, figures included. Do not add `tabular-nums` to it: that feature separates the decimal comma.
+- **Fragment Mono** only for order IDs, keys and wallet addresses.
 - Minimum text 11.5px; inputs are 16px on mobile to avoid iOS zoom.
-- Form controls and icon buttons are at least 44px high.
-- No small label above a landing heading: the heading speaks for itself.
-- Records (Historial, movements) are compact rows inside one panel, never one card per record; on phones each row stacks with its labels.
-- Never draw bars that compare amounts in different currencies. Currency chips avoid red and green so they are not read as loss or gain.
+- No small label above a heading and no uppercase labels.
+- Decimals use a comma, thousands a point.
 
 ## Shape
 
-Radii: sm 6 · DEFAULT/md 8 · lg 10 · xl 12 · 2xl 16 · 3xl 20 (Tailwind); panels use `--radius-lg` (16px), landing cards 20–22px, pills 999px.
+Radii are small: 4px for controls inside a group, 6px for buttons and inputs, 8px for panels. Only avatars and count markers are round. Form controls and icon buttons are at least 44px high (main buttons 42px on desktop).
 
 ## Navigation
 
-- **Desktop ≥1100px:** fixed left sidebar (256px) with brand, "Menú" section, six items in order of use and a tinted sliding highlight; footer shows "APIs en solo lectura", the theme switch and a collapse button (state saved in `localStorage` as `jjx-nav-collapsed`). Collapsed width 80px, icons only.
-- **Tablet 768–1099px:** the sidebar is always icons only.
-- **Mobile <768px:** floating, blurred pill bar at the bottom with a highlight that slides between tabs (spring easing) and short labels (Inicio, Registrar, Historial, Arbitrajes, Simular, Perfil).
-- Accessible names stay the long labels (Resumen, Registrar, Historial, Arbitrajes, Simulador, Perfil); active tab has `aria-current="page"`.
-- **Perfil** has three tabs (Cuenta, Conexiones, Plan y pagos); links from Resumen open the matching one.
-- **Historial** is one chronological list with a Todas / Compras / Ventas switch; results per arbitrage and export follow it.
+- **Desktop ≥1100px:** fixed sidebar, six items, neutral sliding highlight; footer with "APIs en solo lectura", theme and collapse (state in `localStorage` as `jjx-nav-collapsed`).
+- **Tablet 768–1099px:** sidebar with icons only.
+- **Mobile <768px:** tab bar attached to the bottom edge with short labels.
+- Accessible names stay the long labels; the active item has `aria-current="page"`.
+
+## Screens
+
+- **Resumen:** strip of key figures, latest eight operations as a table, exchanges and Pro in a narrow column. With no operations, "Empieza tu registro" replaces the table.
+- **Registrar:** Compra/Venta switch, form, and a side panel with the balances of the chosen arbitrage.
+- **Historial:** filters in one row, one chronological list with Todas / Compras / Ventas, detail of a sale behind a chevron. Records are compact rows in one panel, never a card each; on phones each row stacks with its labels.
+- **Perfil:** three tabs (Cuenta, Conexiones, Plan y pagos).
+- Never add up or compare amounts in different currencies.
 
 ## Motion
 
-- **Screen entrance:** each app screen fades in and its blocks rise one after another (60ms stagger, 560ms, ease-out).
-- **Landing:** drifting aurora background, staggered hero entrance, 3D-tilted product window whose chart line draws itself and whose orders slide in, floating notification cards, infinite feature marquee (pauses on hover), count-up stats, scroll-reveal sections, cursor spotlight on feature cards, profit bars that grow when revealed, glowing CTA.
-- **Micro-interactions:** primary buttons shine on hover and press to 0.97; arrows nudge forward; panels brighten their border; sidebar and pill indicators slide; the close button rotates.
-- Everything decorative stops under `prefers-reduced-motion`; scroll reveal only hides content once JavaScript can reveal it again.
+Motion explains a change or confirms an action. It never delays work: everything is clickable as soon as it is visible.
+
+| Moment | Motion |
+|---|---|
+| Opening a screen | Blocks rise 8px in one wave with shrinking gaps (0/40/70/90ms, 360ms) |
+| First Resumen of the visit | Figures count up once (650ms); returning shows them at once |
+| Loading Resumen | Skeleton with the shape of the page |
+| Tabs and Compra/Venta | `TabIndicator` slides to the selection (260ms) and can be interrupted |
+| Sidebar | Highlight slides to the item (280ms) |
+| Theme | Page crossfade (260ms) where the browser supports it |
+| Sale detail, "Cómo se calculan…" | Short unfold (200–240ms) |
+| Buttons | Press to 0.97; trailing arrow moves 3px |
+| Landing | Copy enters in 80ms steps; three sample orders arrive in the product table, then it stays still; sections reveal on scroll |
+
+Rules: rows of a table are never staggered; tab content appears at once; nothing loops except loading. Under `prefers-reduced-motion` movement, delays and counting are removed. Shared code is in `src/components/ui/motion.js`.
 
 ## Components (App.css)
 
-Buttons `.jjx-btn` + `-primary` / `-secondary` / `-ghost` / `-lg` / `-block`; `.jjx-icon-button`; `.jjx-link`. Fields `.jjx-field`, `.jjx-input`, `.jjx-input-wrap`. Notices `.jjx-notice-{gain,loss,caution,info}`. Surfaces `.jjx-panel`, `.jjx-receipt` (card with head/rows/foot), `.jjx-inset`, `.jjx-empty`, `.jjx-disclaimer`. Page header `.jjx-page-head`. Screen wrapper `.jjx-screen` handles sidebar and mobile-bar spacing.
+Buttons `.jjx-btn` + `-primary` / `-secondary` / `-ghost` / `-lg` / `-block`; `.jjx-icon-button`; `.jjx-link`. Fields `.jjx-field`, `.jjx-input`, `.jjx-input-wrap`. Tabs `.jjx-tabs` with `<TabIndicator />` as first child. Notices `.jjx-notice-{gain,loss,caution,info}`. Surfaces `.jjx-panel`, `.jjx-inset`, `.jjx-empty`, `.jjx-disclaimer`. Status `.jjx-stamp*`, `.history-kind`. Details on demand `.jjx-more`. Page header `.jjx-page-head`. Screen wrapper `.jjx-screen` handles sidebar and tab-bar spacing.

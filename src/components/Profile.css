@@ -1,19 +1,19 @@
 /* JJXCAPITAL · Perfil — Comprobante system (tokens in src/index.css). */
 
-.profile-container { display: flex; flex-direction: column; gap: 28px; }
+.profile-container { display: flex; flex-direction: column; gap: 16px; }
 .profile-page .jjx-page-head { margin-bottom: 0; }
 
 .profile-private-note {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 400 12px/1 var(--font-mono);
+  font: 400 12px/1 var(--font-sans);
   color: rgb(var(--ink-3));
 }
 .profile-private-note svg { color: rgb(var(--gain)); }
 
 .profile-tabs { align-self: flex-start; }
-.profile-tab-panel { display: flex; flex-direction: column; gap: 28px; }
+.profile-tab-panel { display: flex; flex-direction: column; gap: 16px; }
 .profile-tab-panel[hidden] { display: none; }
 
 /* Identity */
@@ -28,27 +28,25 @@
 .profile-identity { display: flex; align-items: center; gap: 18px; min-width: 0; }
 .profile-avatar {
   display: block;
-  width: 64px;
-  height: 64px;
-  flex: 0 0 64px;
-  border: 1px solid rgb(var(--rule-strong));
-  border-radius: 14px;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 8px;
   object-fit: cover;
 }
 .profile-avatar-fallback {
   display: grid;
   place-items: center;
-  background: rgb(var(--stamp-tint));
-  color: rgb(var(--stamp));
-  font-size: 26px;
+  background: rgb(var(--panel-3));
+  color: rgb(var(--ink));
+  font-size: 22px;
   font-weight: 800;
 }
 .profile-identity-copy { min-width: 0; }
 .profile-label-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .profile-account-label,
 .profile-mini-label {
-  font: 400 11.5px/1.2 var(--font-mono);
-  letter-spacing: 0.04em;
+  font: 400 11.5px/1.2 var(--font-sans);
   color: rgb(var(--ink-3));
 }
 .profile-plan-status {
@@ -56,17 +54,14 @@
   align-items: center;
   gap: 6px;
   padding: 4px 8px 3px;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  border-radius: 999px;
+  border-radius: 4px;
   background: color-mix(in srgb, currentColor 12%, transparent);
   font: 650 11.5px/1.2 var(--font-sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
-.profile-plan-status-pro { color: rgb(var(--stamp)); }
+.profile-plan-status-pro { color: rgb(var(--gain)); }
 .profile-plan-status-free { color: rgb(var(--ink-3)); }
 .profile-status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.profile-user-name { margin-top: 8px; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; color: rgb(var(--ink)); overflow-wrap: anywhere; }
+.profile-user-name { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: rgb(var(--ink)); overflow-wrap: anywhere; }
 .profile-user-email { margin-top: 2px; font-size: 14px; color: rgb(var(--ink-3)); overflow-wrap: anywhere; }
 .profile-member-since { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: rgb(var(--ink-4)); }
 .profile-member-since svg { width: 14px; height: 14px; }
@@ -76,7 +71,7 @@
   display: grid;
   gap: 4px;
   padding: 12px 16px;
-  border: 1px dashed rgb(var(--rule-strong));
+  border-left: 1px solid rgb(var(--rule));
   border-radius: var(--radius-md);
   max-width: 300px;
 }
@@ -85,6 +80,7 @@
 .profile-signout { flex: none; }
 
 /* Section headings */
+.profile-section + .profile-section { margin-top: 16px; }
 .profile-section-heading {
   display: flex;
   flex-wrap: wrap;
@@ -94,19 +90,16 @@
   padding-bottom: 14px;
   border-bottom: 1px solid rgb(var(--rule));
 }
-.profile-section-heading h2 { margin-top: 6px; font-size: 21px; font-weight: 740; letter-spacing: -0.02em; color: rgb(var(--ink)); }
+.profile-section-heading h2 { font-size: 18px; font-weight: 740; letter-spacing: -0.02em; color: rgb(var(--ink)); }
 .profile-section-heading p { margin-top: 6px; font-size: 14.5px; color: rgb(var(--ink-3)); max-width: 64ch; }
 .profile-billing-status {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 5px 9px 4px;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  border-radius: 999px;
+  border-radius: 4px;
   background: color-mix(in srgb, currentColor 12%, transparent);
   font: 650 11.5px/1.2 var(--font-sans);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 .profile-billing-status-active { color: rgb(var(--gain)); }
 .profile-billing-status-free { color: rgb(var(--ink-3)); }
@@ -126,28 +119,23 @@
 .profile-usage-card { display: flex; flex-direction: column; gap: 4px; }
 .profile-usage-card-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .profile-usage-card-heading p { font-size: 14px; font-weight: 650; color: rgb(var(--ink)); }
-.profile-usage-card-heading span:not(.profile-usage-icon) { font: 400 12px/1.3 var(--font-mono); color: rgb(var(--ink-3)); }
-.profile-usage-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: rgb(var(--panel-3)); color: rgb(var(--ink-2)); flex: none; }
+.profile-usage-card-heading span:not(.profile-usage-icon) { font: 400 12px/1.3 var(--font-sans); color: rgb(var(--ink-3)); }
+.profile-usage-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 6px; background: rgb(var(--panel-3)); color: rgb(var(--ink-2)); flex: none; }
 .profile-usage-icon svg { width: 18px; height: 18px; }
-.profile-usage-value { font: 400 30px/1.1 var(--font-mono); color: rgb(var(--ink)); letter-spacing: -0.02em; }
+.profile-usage-value { font: 650 26px/1.1 var(--font-sans); color: rgb(var(--ink)); letter-spacing: -0.02em; }
 .profile-usage-caption { font-size: 12.5px; color: rgb(var(--ink-3)); }
 .profile-usage-positive { color: rgb(var(--gain)); }
-.profile-progress-track { height: 6px; margin-top: 12px; border-radius: 999px; background: rgb(var(--panel-3)); overflow: hidden; }
-.profile-progress-track span { display: block; height: 100%; border-radius: inherit; background: rgb(var(--stamp)); transition: width 500ms var(--ease-out); }
+.profile-progress-track { height: 6px; margin-top: 12px; border-radius: 4px; background: rgb(var(--panel-3)); overflow: hidden; }
+.profile-progress-track span { display: block; height: 100%; border-radius: inherit; background: rgb(var(--ink-2)); transition: width 500ms var(--ease-out); }
 .profile-usage-footnote { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: rgb(var(--ink-4)); }
 .profile-usage-footnote svg { flex: none; margin-top: 1px; }
 
 /* Plans */
 .profile-plan-card { position: relative; display: flex; flex-direction: column; }
-.profile-plan-card-pro {
-  background:
-    linear-gradient(rgb(var(--panel)), rgb(var(--panel))) padding-box,
-    linear-gradient(rgb(var(--stamp)), rgb(var(--stamp))) border-box !important;
-  border: 1.5px solid transparent !important;
-}
+.profile-plan-card-pro { background: rgb(var(--panel)) !important; border-color: rgb(var(--ink-4)) !important; }
 .profile-plan-stamp { position: absolute; top: 18px; right: 18px; }
 .profile-plan-card h3 { letter-spacing: -0.015em; }
-.profile-plan-card > p:nth-of-type(1) { font-family: var(--font-mono); font-weight: 400 !important; letter-spacing: -0.02em !important; }
+.profile-plan-card > p:nth-of-type(1) { letter-spacing: -0.02em !important; }
 .profile-plan-card > ul { flex: 1; }
 .profile-plan-card-pro > button { margin-top: 24px; }
 
@@ -162,7 +150,7 @@
   padding: 18px 18px 30px;
   background: rgb(var(--panel-2));
   border: 1px solid rgb(var(--rule));
-  border-radius: 16px;
+  border-radius: 8px;
   }
 
 .blockchain-amount-card {
@@ -174,23 +162,20 @@
   border-radius: var(--radius-md);
 }
 .blockchain-amount-heading { display: flex; align-items: center; gap: 10px; }
-.blockchain-amount-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: rgb(var(--stamp-tint)); color: rgb(var(--stamp)); flex: none; }
+.blockchain-amount-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; background: rgb(var(--panel-3)); color: rgb(var(--ink-2)); flex: none; }
 .blockchain-amount-heading-copy { flex: 1; min-width: 0; }
 .blockchain-amount-heading-copy p { font-size: 14px; font-weight: 650; color: rgb(var(--ink)); }
 .blockchain-amount-heading-copy span { font-size: 12px; color: rgb(var(--ink-3)); }
 .blockchain-amount-required {
   padding: 4px 7px 3px;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  border-radius: 999px;
+  border-radius: 4px;
   background: color-mix(in srgb, currentColor 12%, transparent);
   color: rgb(var(--caution));
   font: 650 11.5px/1.2 var(--font-sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 .blockchain-amount-value-wrap { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid rgb(var(--rule)); border-bottom: 1px solid rgb(var(--rule)); }
-.blockchain-amount-value { font: 400 40px/1.1 var(--font-mono); letter-spacing: -0.03em; color: rgb(var(--ink)); }
-.blockchain-amount-currency { font: 400 16px/1 var(--font-mono); color: rgb(var(--ink-3)); }
+.blockchain-amount-value { font: 650 36px/1.1 var(--font-sans); letter-spacing: -0.03em; color: rgb(var(--ink)); }
+.blockchain-amount-currency { font: 400 16px/1 var(--font-sans); color: rgb(var(--ink-3)); }
 .blockchain-copy-amount-button {
   display: inline-flex;
   align-items: center;
@@ -211,7 +196,7 @@
 .blockchain-amount-warning strong { color: rgb(var(--caution)); }
 
 .payment-history-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; font-size: 12.5px; color: rgb(var(--ink-3)); }
-.payment-history-toggle { padding: 0; border: 0; background: none; color: rgb(var(--stamp)); font: 600 13px/1.3 var(--font-sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.payment-history-toggle { padding: 0; border: 0; background: none; color: rgb(var(--ink-2)); font: 600 13px/1.3 var(--font-sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .payment-history-scroll { max-height: 460px; overflow-y: auto; border-color: rgb(var(--rule)) !important; }
 .payment-history-row { transition: background-color var(--dur-fast); }
 .payment-history-row:hover { background: rgb(var(--panel-2)); }
@@ -244,15 +229,14 @@
   height: 42px;
   flex: none;
   border: 1px solid rgb(var(--rule-strong));
-  border-radius: 10px;
-  background: rgb(var(--panel-2));
-  font: 400 13px/1 var(--font-mono);
-  color: rgb(var(--ink));
+  border-radius: 6px;
+  font: 750 14px/1 var(--font-sans);
+  color: #17181b;
 }
-.p2p-sync-provider-mark-binance { border: 1px solid rgb(240 185 11 / 0.55); }
-.p2p-sync-provider-mark-bybit { border: 1px solid rgb(247 166 0 / 0.55); }
+.p2p-sync-provider-mark-binance { border: 0; background: rgb(240 185 11); }
+.p2p-sync-provider-mark-bybit { border: 0; background: rgb(247 166 0); }
 .p2p-sync-card-heading { flex: 1; min-width: 0; }
-.p2p-sync-card-eyebrow { font: 400 11.5px/1.2 var(--font-mono); letter-spacing: 0.04em; color: rgb(var(--ink-3)); }
+.p2p-sync-card-eyebrow { font: 400 11.5px/1.2 var(--font-sans); letter-spacing: 0.04em; color: rgb(var(--ink-3)); }
 .p2p-sync-card-title { margin-top: 4px; font-size: 19px; font-weight: 740; letter-spacing: -0.015em; color: rgb(var(--ink)); }
 .p2p-sync-card-title span { color: rgb(var(--ink-3)); font-weight: 600; }
 .p2p-sync-card-heading > p:not(.p2p-sync-card-description) { margin-top: 4px; font-size: 14px; color: rgb(var(--ink-2)); }
@@ -263,13 +247,10 @@
   gap: 6px;
   flex: none;
   padding: 5px 8px 4px;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  border-radius: 999px;
+  border-radius: 4px;
   background: color-mix(in srgb, currentColor 12%, transparent);
   color: rgb(var(--gain));
   font: 650 11.5px/1.2 var(--font-sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 .p2p-sync-provider-badge svg { width: 14px; height: 14px; }
 
@@ -284,7 +265,8 @@
   .profile-hero-plan { max-width: none; }
   .profile-details-grid { grid-template-columns: minmax(0, 1fr); }
   .profile-help-stack { grid-template-columns: minmax(0, 1fr); }
-  .p2p-sync-card-header { flex-wrap: wrap; }
+  .p2p-sync-card-header { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .p2p-sync-card-header .p2p-sync-provider-badge { grid-column: 2; justify-self: start; }
   .blockchain-amount-value { font-size: 34px; }
 }
 

@@ -2,12 +2,12 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: #060913;
-  color: #c9d0e4;
+  background: #0e0f11;
+  color: #c8cbd1;
   font: 16px/1.7 "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 header {
-  border-bottom: 1px solid #1b2238;
+  border-bottom: 1px solid #292b30;
 }
 header div, main {
   max-width: 760px;
@@ -18,27 +18,27 @@ header a {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #f0f3fc;
+  color: #ecedf0;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-decoration: none;
 }
-header a span { color: #8e99b8; }
-header img { width: 32px; height: 32px; border-radius: 9px; }
+header a span { color: #9b9fa8; }
+header img { width: 32px; height: 32px; border-radius: 6px; }
 main { padding-top: 40px; padding-bottom: 80px; }
-h1 { margin: 0 0 6px; color: #f0f3fc; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
-.updated { margin: 0 0 32px; color: #8e99b8; font-size: 14px; }
-h2 { margin: 40px 0 10px; color: #f0f3fc; font-size: 20px; letter-spacing: -0.01em; }
+h1 { margin: 0 0 6px; color: #ecedf0; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
+.updated { margin: 0 0 32px; color: #9b9fa8; font-size: 14px; }
+h2 { margin: 40px 0 10px; color: #ecedf0; font-size: 20px; letter-spacing: -0.01em; }
 p, li { max-width: 68ch; }
 ul { padding-left: 22px; }
 li { margin: 6px 0; }
-strong { color: #f0f3fc; }
-a { color: #a497ff; }
+strong { color: #ecedf0; }
+a { color: #ecedf0; }
 .note {
   margin: 24px 0;
   padding: 16px 18px;
-  border: 1px solid #2a2f5a;
-  border-radius: 12px;
-  background: #0e1228;
+  border: 1px solid #42454d;
+  border-radius: 8px;
+  background: #16171a;
 }
-footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #1b2238; font-size: 14px; color: #8e99b8; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #292b30; font-size: 14px; color: #9b9fa8; }

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { firebaseEnvironmentStatus } from "./firebase";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import AuthForms from "./components/AuthForms";
@@ -10,6 +11,7 @@ import ArbitrageSessions from "./components/ArbitrageSessions";
 import Operations from "./components/Operations";
 import History from "./components/History";
 import Profile from "./components/Profile";
+import { prefersReducedMotion } from "./components/ui/motion";
 import SectionErrorBoundary from "./components/SectionErrorBoundary";
 import BinanceP2PAutoSync from "./components/BinanceP2PAutoSync";
 import {
@@ -20,34 +22,27 @@ import {
   CalculatorIcon,
   ChartBarSquareIcon,
   CheckIcon,
-  CheckCircleIcon,
   CurrencyDollarIcon,
   LockClosedIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import "./App.css";
 
 // Illustrative content for the landing. None of it is real account data.
+// Newest first; "total" and "profit" are the figures once that order has arrived.
 const heroOrders = [
-  { exchange: "Binance", code: "BN", type: "Venta", amount: "250,00 USDT", fiat: "255,25 EUR" },
-  { exchange: "Bybit", code: "BY", type: "Compra", amount: "180,00 USDT", fiat: "181,80 EUR" },
-  { exchange: "Binance", code: "BN", type: "Venta", amount: "420,00 USDT", fiat: "430,08 EUR" },
+  { id: 8, exchange: "Binance", type: "Venta", amount: "350,00", rate: "0,949", fiat: "332,15", total: 128, profit: "+412,30" },
+  { id: 7, exchange: "Bybit", type: "Compra", amount: "180,00", rate: "0,921", fiat: "165,78", total: 127, profit: "+403,36" },
+  { id: 6, exchange: "Binance", type: "Venta", amount: "420,00", rate: "0,951", fiat: "399,42", total: 126, profit: "+403,36" },
+  { id: 5, exchange: "Bybit", type: "Compra", amount: "600,00", rate: "0,919", fiat: "551,40", total: 125, profit: "+391,08" },
+  { id: 4, exchange: "Binance", type: "Venta", amount: "250,00", rate: "0,948", fiat: "237,00" },
+  { id: 3, exchange: "Bybit", type: "Compra", amount: "900,00", rate: "0,920", fiat: "828,00" },
+  { id: 2, exchange: "Binance", type: "Venta", amount: "300,00", rate: "0,947", fiat: "284,10" },
+  { id: 1, exchange: "Bybit", type: "Venta", amount: "150,00", rate: "0,950", fiat: "142,50" },
 ];
-
-const marqueeItems = [
-  "Binance P2P",
-  "Bybit P2P",
-  "Beneficio FIFO",
-  "USDT",
-  "EUR",
-  "USD",
-  "Sesiones de arbitraje",
-  "Simulador P2P",
-  "Exportación Excel",
-  "APIs de solo lectura",
-];
+const HERO_ROWS = 5;
+const HERO_ARRIVALS = 3;
 
 const stats = [
   { value: 2, label: "exchanges P2P conectables", suffix: "" },
@@ -69,32 +64,27 @@ const features = [
     icon: ArrowPathIcon,
     title: "Importación automática",
     description: "Las órdenes P2P completadas de Binance y Bybit llegan solas a tu historial desde el momento en que conectas cada API.",
-    tag: "Binance + Bybit P2P",
     wide: true,
   },
   {
     icon: CurrencyDollarIcon,
     title: "Beneficio por moneda",
     description: "Cálculo FIFO que separa USD, USDT, EUR y el resto de divisas.",
-    tag: "Cálculo FIFO",
   },
   {
     icon: CalculatorIcon,
     title: "Simula antes de actuar",
     description: "Evalúa operaciones P2P y rutas entre plataformas con sus comisiones, sin ejecutar órdenes.",
-    tag: "Simulación",
   },
   {
     icon: BoltIcon,
     title: "Sesiones de arbitraje",
     description: "Cada par de monedas en su propio espacio, con compras, ventas, saldo y resultado.",
-    tag: "Arbitrajes",
   },
   {
     icon: ArrowDownTrayIcon,
     title: "Historial exportable",
     description: "Busca, filtra y descarga tus registros para revisarlos en una hoja de cálculo cuando lo necesites.",
-    tag: "Exportación Excel",
   },
 ];
 
@@ -105,9 +95,9 @@ const steps = [
 ];
 
 const sampleProfit = [
-  ["EUR", "+412,30", "gain", 86],
-  ["USDT", "+18,40", "gain", 34],
-  ["USD", "−2,10", "loss", 12],
+  ["EUR", "+412,30", "gain"],
+  ["USDT", "+18,40", "gain"],
+  ["USD", "−2,10", "loss"],
 ];
 
 const BrandLockup = ({ footer = false }) => (
@@ -119,8 +109,56 @@ const BrandLockup = ({ footer = false }) => (
   </a>
 );
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Three sample orders arrive shortly after the page opens, then it stays still.
+const HeroPreview = () => {
+  const canPlay = typeof window.IntersectionObserver === "function" && !prefersReducedMotion();
+  const [pending, setPending] = useState(canPlay ? HERO_ARRIVALS : 0);
+  const bodyRef = useRef(null);
+  const latest = heroOrders[pending];
+
+  useEffect(() => {
+    if (!pending) return undefined;
+    const timer = window.setTimeout(() => setPending(pending - 1), 1400);
+    return () => window.clearTimeout(timer);
+  }, [pending]);
+
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!canPlay || pending === HERO_ARRIVALS || !body?.animate) return;
+    body.animate(
+      [{ transform: `translateY(-${body.rows[0].offsetHeight}px)` }, { transform: "none" }],
+      { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+    );
+  }, [pending, canPlay]);
+
+  return (
+    <div className="hero-window">
+      <div className="hero-window-bar"><span>Resumen</span><small>Binance P2P + Bybit P2P</small></div>
+      <div className="hero-kpis">
+        <div className="hero-kpi"><span>Beneficio</span><strong className="jjx-gain">{latest.profit} EUR</strong></div>
+        <div className="hero-kpi"><span>Operaciones</span><strong>{latest.total}</strong></div>
+        <div className="hero-kpi"><span>Arbitrajes</span><strong>3</strong></div>
+      </div>
+      <div className="hero-feed">
+        <table className="hero-orders">
+          <thead>
+            <tr><th scope="col">Operación</th><th scope="col">USDT</th><th scope="col" className="hero-rate">Tasa</th><th scope="col">EUR</th></tr>
+          </thead>
+          <tbody ref={bodyRef}>
+            {heroOrders.slice(pending, pending + HERO_ROWS + 1).map((order) => (
+              <tr key={order.id} className={canPlay && order.id > heroOrders.length - HERO_ARRIVALS ? "is-new" : undefined}>
+                <td><span className={"history-kind" + (order.type === "Venta" ? " is-sale" : "")}>{order.type}</span><small>{order.exchange}</small></td>
+                <td>{order.amount}</td>
+                <td className="hero-rate">{order.rate}</td>
+                <td>{order.fiat}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
 
 // Counts up once the number scrolls into view. Renders the final value when
 // the browser cannot observe visibility (tests, old browsers, reduced motion).
@@ -177,14 +215,6 @@ const useScrollReveal = (active) => {
   }, [active]);
 };
 
-const trackSpotlight = (event) => {
-  const card = event.target.closest?.(".landing-feature");
-  if (!card) return;
-  const rect = card.getBoundingClientRect();
-  card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-  card.style.setProperty("--my", `${event.clientY - rect.top}px`);
-};
-
 // Free closed beta: no payments until REACT_APP_PAYMENTS_ENABLED is "true".
 const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
 
@@ -237,7 +267,14 @@ const MainApp = () => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   };
 
-  const toggleTheme = () => setTheme((current) => current === "dark" ? "light" : "dark");
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    if (typeof document.startViewTransition !== "function" || prefersReducedMotion()) { setTheme(next); return; }
+    document.startViewTransition(() => {
+      flushSync(() => setTheme(next));
+      document.documentElement.dataset.jjxTheme = next;
+    });
+  };
   const openProfile = (section = "account") => {
     setProfileSection(section);
     handleTabChange("profile");
@@ -249,12 +286,6 @@ const MainApp = () => {
   if (!user) {
     return (
       <div className="jjx-landing">
-        <div className="landing-aurora" aria-hidden="true">
-          <span className="landing-aurora-a" />
-          <span className="landing-aurora-b" />
-          <span className="landing-aurora-c" />
-        </div>
-
         <header className={`landing-header ${scrolled ? "is-scrolled" : ""}`}>
           <div className="landing-header-inner">
             <BrandLockup />
@@ -278,7 +309,6 @@ const MainApp = () => {
           <section className="landing-hero" aria-labelledby="landing-title">
             <div className="landing-hero-copy">
               <span className="landing-pill landing-enter" style={{ "--d": 0 }}>
-                <span className="landing-pill-dot" aria-hidden="true" />
                 {paymentsPaused ? "Beta gratuita · Plazas limitadas" : "Binance P2P + Bybit P2P · Importación en vivo"}
               </span>
               <h1 id="landing-title" className="landing-enter" style={{ "--d": 1 }}>
@@ -312,77 +342,10 @@ const MainApp = () => {
             </div>
 
             <figure className="landing-hero-visual" aria-label="Vista ilustrativa del panel de JJXCAPITAL">
-              <div className="hero-window">
-                <div className="hero-window-bar" aria-hidden="true">
-                  <span /><span /><span />
-                  <em>JJXCAPITAL · Resumen</em>
-                </div>
-                <div className="hero-window-body">
-                  <div className="hero-kpis">
-                    <div className="hero-kpi">
-                      <span>Beneficio realizado</span>
-                      <strong className="jjx-gain">+412,30 EUR</strong>
-                      <small>FIFO · por moneda</small>
-                    </div>
-                    <div className="hero-kpi">
-                      <span>Operaciones</span>
-                      <strong>128</strong>
-                      <small>Binance + Bybit</small>
-                    </div>
-                  </div>
-                  <div className="hero-chart" aria-hidden="true">
-                    <svg viewBox="0 0 320 96" preserveAspectRatio="none">
-                      <defs>
-                        <linearGradient id="hero-area" x1="0" x2="0" y1="0" y2="1">
-                          <stop offset="0%" stopColor="rgb(124 108 255)" stopOpacity="0.45" />
-                          <stop offset="100%" stopColor="rgb(124 108 255)" stopOpacity="0" />
-                        </linearGradient>
-                        <linearGradient id="hero-line" x1="0" x2="1" y1="0" y2="0">
-                          <stop offset="0%" stopColor="rgb(124 108 255)" />
-                          <stop offset="100%" stopColor="rgb(56 189 248)" />
-                        </linearGradient>
-                      </defs>
-                      <path className="hero-chart-area" d="M0 80 C 30 76, 46 62, 70 64 S 112 48, 140 52 S 186 30, 212 36 S 262 16, 290 18 L 320 10 L 320 96 L 0 96 Z" fill="url(#hero-area)" />
-                      <path className="hero-chart-line" d="M0 80 C 30 76, 46 62, 70 64 S 112 48, 140 52 S 186 30, 212 36 S 262 16, 290 18 L 320 10" fill="none" stroke="url(#hero-line)" strokeWidth="2.5" pathLength="1" />
-                    </svg>
-                  </div>
-                  <ul className="hero-orders">
-                    {heroOrders.map((order, index) => (
-                      <li key={order.amount} style={{ "--d": index }}>
-                        <b className={"hero-exchange hero-exchange-" + order.code.toLowerCase()}>{order.code}</b>
-                        <span>
-                          <strong>{order.type} · {order.exchange} P2P</strong>
-                          <small className="jjx-mono">{order.amount}</small>
-                        </span>
-                        <em className="jjx-mono">{order.fiat}</em>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              <div className="hero-float hero-float-a" aria-hidden="true">
-                <CheckCircleIcon />
-                <span><strong>Nueva orden importada</strong><small>Bybit P2P · 180,00 USDT</small></span>
-              </div>
-              <div className="hero-float hero-float-b" aria-hidden="true">
-                <LockClosedIcon />
-                <span><strong>Solo lectura</strong><small>Sin permisos de retiro</small></span>
-              </div>
+              <HeroPreview />
               <figcaption>Ejemplo ilustrativo. No representa datos de una cuenta real.</figcaption>
             </figure>
           </section>
-
-          <div className="landing-marquee" aria-hidden="true">
-            <div className="landing-marquee-track">
-              {[0, 1].map((copy) => (
-                <ul key={copy}>
-                  {marqueeItems.map((item) => (
-                    <li key={item}><SparklesIcon /> {item}</li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </div>
 
           <section className="landing-stats" aria-label="JJXCAPITAL en cifras">
             {stats.map((stat, index) => (
@@ -398,7 +361,7 @@ const MainApp = () => {
               <h2 id="landing-features-title">Todo lo esencial, en un panel profesional.</h2>
               <p>Herramientas para organizar operaciones manuales y órdenes P2P sincronizadas, revisar resultados y simular escenarios con claridad.</p>
             </div>
-            <ul className="landing-feature-grid" onMouseMove={trackSpotlight}>
+            <ul className="landing-feature-grid">
               {features.map((feature, index) => {
                 const Icon = feature.icon;
                 return (
@@ -406,7 +369,6 @@ const MainApp = () => {
                     <span className="landing-feature-icon"><Icon aria-hidden="true" /></span>
                     <h3>{feature.title}</h3>
                     <p>{feature.description}</p>
-                    <span className="landing-feature-tag">{feature.tag}</span>
                   </li>
                 );
               })}
@@ -432,7 +394,7 @@ const MainApp = () => {
             <div className="landing-card landing-permission-card" data-reveal style={{ "--d": 1 }}>
               <div className="landing-card-head">
                 <span className="landing-card-icon"><ShieldCheckIcon aria-hidden="true" /></span>
-                <span className="jjx-mono">INTEGRACIONES BINANCE + BYBIT P2P</span>
+                <span className="jjx-mono">Integraciones Binance + Bybit P2P</span>
               </div>
               <table>
                 <caption className="sr-only">Permisos de las APIs conectadas</caption>
@@ -468,16 +430,15 @@ const MainApp = () => {
             <div className="landing-card landing-profit-card" data-reveal aria-label="Ejemplo ilustrativo de beneficio por moneda">
               <div className="landing-card-head">
                 <span className="landing-card-icon"><ChartBarSquareIcon aria-hidden="true" /></span>
-                <span className="jjx-mono">BENEFICIO REALIZADO · FIFO</span>
+                <span className="jjx-mono">Beneficio realizado por moneda</span>
               </div>
               <ul>
-                {sampleProfit.map(([currency, amount, tone, width]) => (
+                {sampleProfit.map(([currency, amount, tone]) => (
                   <li key={currency}>
                     <div className="landing-profit-row">
                       <span className="jjx-currency" data-currency={currency}>{currency}</span>
                       <strong className={"jjx-mono jjx-" + tone}>{amount} {currency}</strong>
                     </div>
-                    <span className="landing-profit-track"><span className={"landing-profit-bar is-" + tone} style={{ "--w": width + "%" }} /></span>
                   </li>
                 ))}
               </ul>
@@ -503,7 +464,7 @@ const MainApp = () => {
             <ol className="landing-step-list">
               {steps.map(([title, description], index) => (
                 <li key={title} data-reveal style={{ "--d": index }}>
-                  <span className="landing-step-number jjx-mono">0{index + 1}</span>
+                  <span className="landing-step-number jjx-mono">{index + 1}</span>
                   <h3>{title}</h3>
                   <p>{description}</p>
                 </li>
@@ -545,7 +506,6 @@ const MainApp = () => {
           </section>
 
           <section className="landing-cta" aria-labelledby="landing-cta-title" data-reveal>
-            <div className="landing-cta-glow" aria-hidden="true" />
             <h2 id="landing-cta-title">Todo empieza con un buen registro.</h2>
             <p>Crea tu cuenta y organiza tus operaciones desde un espacio de trabajo claro y profesional.</p>
             <div className="landing-cta-actions">

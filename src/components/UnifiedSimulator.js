@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from "react";
+import { TabIndicator } from "./ui/motion";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { ArrowsRightLeftIcon, BoltIcon } from "@heroicons/react/24/outline";
+
 import { formatCurrencyAmount } from "../utils/numberFormatting";
 
 const CRYPTOS = ["USDT", "USDC", "BTC", "ETH", "BNB", "SOL", "XRP", "LTC"];
@@ -51,21 +52,18 @@ export default function UnifiedSimulator() {
 
   return (
     <div className="jjx-screen p-4 text-white md:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="mx-auto max-w-6xl space-y-4">
         <header className="jjx-page-head"><div>
-          <h1>Simulador integrado</h1>
-          <p>Un solo espacio para comparar una operativa P2P o un arbitraje entre plataformas. Simulación manual: no conecta exchanges ni ejecuta órdenes.</p>
+          <h1>Simulador</h1>
+          <p>Calcula un escenario con tus precios y comisiones. No ejecuta órdenes.</p>
         </div></header>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <button type="button" aria-pressed={mode === "p2p"} onClick={() => changeMode("p2p")} className={"rounded-2xl border p-4 text-left " + (mode === "p2p" ? "border-purple-400 bg-purple-500/10" : "border-white/10 bg-gray-900/60")}>
-            <span className="flex items-center gap-2 font-semibold"><ArrowsRightLeftIcon className="h-5 w-5" /> Comercio P2P</span><span className="mt-1 block text-sm text-gray-400">Elige si comienzas con fiat o con criptomoneda.</span>
-          </button>
-          <button type="button" aria-pressed={mode === "cross"} onClick={() => changeMode("cross")} className={"rounded-2xl border p-4 text-left " + (mode === "cross" ? "border-purple-400 bg-purple-500/10" : "border-white/10 bg-gray-900/60")}>
-            <span className="flex items-center gap-2 font-semibold"><BoltIcon className="h-5 w-5" /> P2P entre plataformas</span><span className="mt-1 block text-sm text-gray-400">Define exchanges de origen/destino, cripto y capital.</span>
-          </button>
+        <div className="jjx-tabs w-fit max-w-full" role="group" aria-label="Tipo de simulación">
+          <TabIndicator />
+          <button type="button" aria-pressed={mode === "p2p"} onClick={() => changeMode("p2p")}>Comercio P2P</button>
+          <button type="button" aria-pressed={mode === "cross"} onClick={() => changeMode("cross")}>P2P entre plataformas</button>
         </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_0.9fr]">
-          <Card className="border-rule bg-gray-900/80 text-white">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_0.9fr]">
+          <Card className="rounded-lg border-rule bg-panel text-white shadow-none">
             <CardHeader><CardTitle>{mode === "p2p" ? "Configuración P2P" : "Ruta entre plataformas"}</CardTitle></CardHeader>
             <CardContent>
               <form className="space-y-5" onSubmit={submit}>
@@ -96,10 +94,10 @@ export default function UnifiedSimulator() {
               <div><strong id="sim-result-title">Resultado estimado</strong><span>{mode === "cross" ? source + " → " + destination : "Comercio P2P · " + crypto + " / " + fiat}</span></div>
             </div>
             {!result ? <p className="text-sm text-ink-3">Completa valores válidos para ver el resultado. El cálculo se actualiza automáticamente.</p> : <div className="space-y-4">
-              <div><p className="text-xs text-ink-3">Beneficio estimado en fiat</p><p className={"mt-1 font-mono text-3xl font-semibold tabular-nums " + (result.profitFiat >= 0 ? "text-gain" : "text-loss")}>{money(result.profitFiat, fiat)}</p></div>
-              <div><p className="text-xs text-ink-3">Beneficio estimado en cripto (equivalente al precio de referencia)</p><p className={"mt-1 font-mono text-xl font-semibold tabular-nums " + (result.profitCrypto >= 0 ? "text-gain" : "text-loss")}>{money(result.profitCrypto, crypto)}</p></div>
-              <dl className="jjx-leaders border-t border-dashed border-rule-strong pt-4">
-                <div><dt>Rentabilidad</dt><dd>{result.percent.toFixed(4)}%</dd></div>
+              <div><p className="text-xs text-ink-3">Beneficio estimado en fiat</p><p className={"mt-1 text-3xl font-semibold " + (result.profitFiat >= 0 ? "text-gain" : "text-loss")}>{money(result.profitFiat, fiat)}</p></div>
+              <div><p className="text-xs text-ink-3">Beneficio estimado en cripto (equivalente al precio de referencia)</p><p className={"mt-1 text-xl font-semibold " + (result.profitCrypto >= 0 ? "text-gain" : "text-loss")}>{money(result.profitCrypto, crypto)}</p></div>
+              <dl className="jjx-leaders border-t border-rule pt-2">
+                <div><dt>Rentabilidad</dt><dd>{result.percent.toFixed(4).replace(".", ",")} %</dd></div>
                 <div><dt>Capital final estimado</dt><dd>{money(startWith === "crypto" ? result.finalCrypto : result.finalFiat, startWith === "crypto" ? crypto : fiat)}</dd></div>
               </dl>
               <p className="jjx-receipt-foot">Estimación matemática con los precios y comisiones introducidos. El beneficio en cripto es una equivalencia de referencia, no una valoración de cartera ni una garantía de ejecución.</p>

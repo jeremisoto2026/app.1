@@ -22,12 +22,14 @@ import {
   CalendarIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
+  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ArrowPathIcon
 } from "@heroicons/react/24/outline";
 import { format } from 'date-fns';
 import { Label } from "./ui/label";
+import { TabIndicator } from "./ui/motion";
 import { useAuth } from "../contexts/AuthContext";
 import { loadBybitPreviewOperations } from "../utils/bybitP2POperations";
 import {
@@ -61,6 +63,7 @@ const History = () => {
   const [sortOrder, setSortOrder] = useState('newest');
   const [currentPage, setPage] = useState(1);
   const [kind, setKind] = useState("all");
+  const [expandedId, setExpandedId] = useState("");
   // En móvil los filtros y la exportación empiezan plegados; en escritorio siempre se ven.
   const [showFilters, setShowFilters] = useState(false);
   const [showExport, setShowExport] = useState(false);
@@ -702,7 +705,7 @@ const History = () => {
                 <div className="history-cell history-cell-rate">
                   <span className="history-cell-label">Tasa y comisión</span>
                   <span>{rate === null ? "—" : rate}</span>
-                  <small>Comisión: {getFeeLabel(operation)}</small>
+                  <small><span className="history-fee-word">Comisión: </span>{getFeeLabel(operation)}</small>
                 </div>
                 {showProfit && (
                   <div className="history-cell history-cell-profit">
@@ -719,24 +722,30 @@ const History = () => {
                     ) : <small className="history-warning">No calculable</small>}
                   </div>
                 )}
-                {!operation._previewOnly && (
+                {(isSales || !operation._previewOnly) && (
                   <div className="history-row-actions">
+                    {isSales && (
+                      <button type="button" aria-expanded={expandedId === operation.id} onClick={() => setExpandedId((id) => id === operation.id ? "" : operation.id)} aria-label={"Cálculo del beneficio de la operación " + orderName} title="Cómo se calcula el beneficio">
+                        <ChevronDownIcon aria-hidden="true" />
+                      </button>
+                    )}
+                    {!operation._previewOnly && <>
                     <button type="button" onClick={() => openEditDialog(operation)} aria-label={"Editar operación " + orderName} title="Editar operación">
                       <PencilSquareIcon aria-hidden="true" />
                     </button>
                     <button type="button" className="is-danger" onClick={() => confirmDelete(operation.id)} aria-label={"Eliminar operación " + orderName} title="Eliminar operación">
                       <TrashIcon aria-hidden="true" />
                     </button>
+                    </>}
                   </div>
                 )}
-                {isSales && (hasProfit ? (
-                  <details className="history-row-detail">
-                    <summary>Cómo se calcula</summary>
+                {isSales && expandedId === operation.id && (hasProfit ? (
+                  <div className="history-row-detail">
                     <p>
                       Ingreso emparejado: {formatCurrency(realization.matchedProceeds, realization.currency)} · Coste emparejado: {formatCurrency(realization.matchedCost, realization.currency)} · Cantidad emparejada: {formatPrecise(realization.matchedQuantity)} de {formatPrecise(realization.soldQuantity)} {operation.crypto || "cripto"}.
                     </p>
                     {!realization.fullyMatched && <p className="history-warning">El beneficio es parcial: falta coste de compra conocido para parte de la venta.</p>}
-                  </details>
+                  </div>
                 ) : (
                   <p className="history-row-detail history-warning">
                     {realization
@@ -798,43 +807,29 @@ const History = () => {
           <div>
             <h1>Historial de operaciones</h1>
           <p>
-            Consulta y organiza tus operaciones de compra y venta en un solo lugar
+            Todas tus compras y ventas, con su beneficio calculado.
           </p>
           </div>
         </header>
 
         {/* Filtros */}
-        <section className="jjx-panel history-tools" aria-labelledby="history-filters-title">
+        <section className="jjx-panel history-tools history-filters" aria-labelledby="history-filters-title">
           <header className="history-tools-head">
             <h2 id="history-filters-title"><FunnelIcon aria-hidden="true" /> Filtros y búsqueda</h2>
-            {(hasActiveFilters || sortOrder !== "newest") && (
-              <button
-                type="button"
-                className="history-tools-clear"
-                onClick={() => {
-                  setFilters({ crypto: "", fiat: "", exchange: "", search: "" });
-                  setSessionFilter("all");
-                  setSortOrder("newest");
-                  setPage(1);
-                }}
-              >
-                <ArrowPathIcon aria-hidden="true" /> Limpiar filtros
-              </button>
-            )}
             <button type="button" className="history-tools-toggle" aria-expanded={showFilters} aria-controls="history-filters-body" onClick={() => setShowFilters((value) => !value)}>
               {showFilters ? "Ocultar" : "Mostrar"}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
             </button>
           </header>
           <div id="history-filters-body" className={"history-tools-body" + (showFilters ? " is-open" : "")}>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3">
               <div className="space-y-2">
                 <Label id="history-session-label" htmlFor="history-session" className="text-gray-300 font-medium">Arbitraje</Label>
                 <Select value={sessionFilter} onValueChange={setSessionFilter}>
                   <SelectTrigger id="history-session" aria-labelledby="history-session-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                    <SelectValue placeholder="Todos los arbitrajes" />
+                    <SelectValue placeholder="Todos" />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-rule text-white">
-                    <SelectItem value="all">Todos los arbitrajes</SelectItem>
+                    <SelectItem value="all">Todos</SelectItem>
                     {sessions.map(session => <SelectItem key={session.id} value={session.id}>{session.name} ({session.fiat || "EUR"} / {session.crypto || "USDT"})</SelectItem>)}
                     <SelectItem value="__legacy__">Operaciones antiguas sin arbitraje</SelectItem>
                   </SelectContent>
@@ -844,10 +839,10 @@ const History = () => {
                 <Label id="history-crypto-label" htmlFor="history-crypto" className="text-gray-300 font-medium">Criptomoneda</Label>
                 <Select value={filters.crypto || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, crypto: value === "__all__" ? "" : value }))}>
                   <SelectTrigger id="history-crypto" aria-labelledby="history-crypto-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                    <SelectValue placeholder="Todas las criptomonedas" />
+                    <SelectValue placeholder="Todas" />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-rule text-white">
-                    <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas las criptomonedas</SelectItem>
+                    <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas</SelectItem>
                     {getUniqueValues("crypto").map((crypto) => (
                       <SelectItem key={crypto} value={crypto} className="rounded-lg focus:bg-purple-500/10">
                         {crypto}
@@ -858,13 +853,13 @@ const History = () => {
               </div>
 
               <div className="space-y-2">
-                <Label id="history-fiat-label" htmlFor="history-fiat" className="text-gray-300 font-medium">Moneda de cotización</Label>
+                <Label id="history-fiat-label" htmlFor="history-fiat" className="text-gray-300 font-medium">Moneda</Label>
                 <Select value={filters.fiat || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, fiat: value === "__all__" ? "" : value }))}>
                   <SelectTrigger id="history-fiat" aria-labelledby="history-fiat-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                    <SelectValue placeholder="Todas las monedas de cotización" />
+                    <SelectValue placeholder="Todas" />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-rule text-white">
-                    <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas las monedas de cotización</SelectItem>
+                    <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas</SelectItem>
                     {getUniqueValues("fiat").map((fiat) => (
                       <SelectItem key={fiat} value={fiat} className="rounded-lg focus:bg-purple-500/10">
                         {fiat}
@@ -878,10 +873,10 @@ const History = () => {
                 <Label id="history-exchange-label" htmlFor="history-exchange" className="text-gray-300 font-medium">Plataforma</Label>
                 <Select value={filters.exchange || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, exchange: value === "__all__" ? "" : value }))}>
                   <SelectTrigger id="history-exchange" aria-labelledby="history-exchange-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                    <SelectValue placeholder="Todas las plataformas" />
+                    <SelectValue placeholder="Todas" />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-rule text-white">
-                    <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas las plataformas</SelectItem>
+                    <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas</SelectItem>
                     {getUniqueValues("exchange").map((exchange) => (
                       <SelectItem key={exchange} value={exchange} className="rounded-lg focus:bg-purple-500/10">
                         {exchange}
@@ -892,14 +887,14 @@ const History = () => {
               </div>
 
               <div className="space-y-2">
-                <Label id="history-sort-label" htmlFor="history-sort" className="text-gray-300 font-medium">Ordenar por fecha</Label>
+                <Label id="history-sort-label" htmlFor="history-sort" className="text-gray-300 font-medium">Orden</Label>
                 <Select value={sortOrder} onValueChange={setSortOrder}>
                   <SelectTrigger id="history-sort" aria-labelledby="history-sort-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
                     <SelectValue placeholder="Elegir orden" />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-rule text-white">
-                    <SelectItem value="newest">Más recientes primero</SelectItem>
-                    <SelectItem value="oldest">Más antiguas primero</SelectItem>
+                    <SelectItem value="newest">Más recientes</SelectItem>
+                    <SelectItem value="oldest">Más antiguas</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -911,7 +906,7 @@ const History = () => {
                   <Input
                     id="history-search"
                     aria-label="Buscar operaciones"
-                    placeholder="Buscar por orden, criptomoneda o plataforma..."
+                    placeholder="Orden, cripto…"
                     value={filters.search}
                     onChange={(e) => setFilters((previous) => ({ ...previous, search: e.target.value }))}
                     className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl pl-10"
@@ -947,7 +942,22 @@ const History = () => {
           <section aria-labelledby="history-list-title">
             <div className="history-list-bar">
               <h2 id="history-list-title" className="history-section-title">Operaciones</h2>
+              {(hasActiveFilters || sortOrder !== "newest") && (
+                <button
+                  type="button"
+                  className="history-tools-clear"
+                  onClick={() => {
+                    setFilters({ crypto: "", fiat: "", exchange: "", search: "" });
+                    setSessionFilter("all");
+                    setSortOrder("newest");
+                    setPage(1);
+                  }}
+                >
+                  <ArrowPathIcon aria-hidden="true" /> Limpiar filtros
+                </button>
+              )}
               <div className="jjx-tabs" role="group" aria-label="Tipo de operación">
+          <TabIndicator />
                 {operationKinds.map(({ id, label, operations: items }) => (
                   <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>
                     {label} <small>{items.length}</small>
@@ -963,7 +973,7 @@ const History = () => {
           <section className="jjx-panel history-results" aria-labelledby="history-results-title">
             <header>
               <h2 id="history-results-title">Resultado por arbitraje</h2>
-              <p>El beneficio se calcula en la moneda elegida al iniciar cada arbitraje. El ROI solo se muestra cuando hay un capital inicial registrado.</p>
+              <p>En la moneda elegida al iniciar cada arbitraje.</p>
             </header>
             <ul>
               {sessionResults.map(session => (
@@ -974,7 +984,7 @@ const History = () => {
                   </div>
                   <div className="history-result-value">
                     <strong className={session.profit > 0 ? "text-gain" : session.profit < 0 ? "text-loss" : ""}>{formatCurrency(session.profit, session.baseCurrency)}</strong>
-                    <small>{Number.isFinite(session.roi) ? `ROI ${session.roi.toFixed(2)}%` : "ROI no disponible sin capital inicial"}</small>
+                    <small>{Number.isFinite(session.roi) ? `ROI ${session.roi.toFixed(2).replace(".", ",")} %` : "ROI no disponible sin capital inicial"}</small>
                   </div>
                 </li>
               ))}

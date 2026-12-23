@@ -26,6 +26,7 @@ jest.mock("firebase/firestore", () => ({
 }));
 
 jest.mock("../utils/financialCalculations", () => ({
+  getOperationDate: jest.requireActual("../utils/financialCalculations").getOperationDate,
   calculateDashboardSummaryMetrics: jest.fn(() => ({
     totalOperations: 0,
     profitByCurrency: {},
@@ -112,7 +113,7 @@ describe("Dashboard Pro promotion", () => {
 
     await renderDashboard(onOpenProfile);
 
-    expect(container.textContent).toContain("JJXCAPITAL PRO");
+    expect(container.textContent).toContain("JJXCAPITAL Pro");
     expect(container.textContent).toContain("15 USDT");
     expect(container.textContent).toContain("Arbitrajes ilimitados");
 
@@ -180,6 +181,29 @@ describe("Dashboard Pro promotion", () => {
     expect(container.textContent).toContain("Completar configuración");
   });
 
+  test("lists the latest operations first and skips the starter guide", async () => {
+    financialMocks.calculateDashboardSummaryMetrics.mockReturnValue({ ...emptySummaryMetrics, totalOperations: 3 });
+    const operation = (id, day, exchange, extra) => ({
+      id,
+      data: () => ({ exchange, operation_type: "Compra", crypto: "USDT", crypto_amount: 100, fiat: "EUR", fiat_amount: 92.35, exchange_rate: 0.9235, timestamp: day && new Date(day), ...extra }),
+    });
+    firestoreMocks.collection.mockImplementation((...parts) => ({ path: parts.join("/") }));
+    firestoreMocks.getDocs.mockImplementation(async ({ path }) => ({
+      docs: path.endsWith("operations")
+        ? [operation("old", "2026-12-01T10:00:00Z", "OKX"), operation("undated", null, "KuCoin"), operation("new", "2026-12-20T10:00:00Z", "Bybit", { operation_type: "Venta" })]
+        : [],
+    }));
+
+    await renderDashboard();
+
+    const rows = Array.from(container.querySelectorAll(".dashboard-recent tbody tr"));
+    expect(rows.map((row) => row.querySelector(".is-exchange").textContent)).toEqual(["Bybit", "OKX", "KuCoin"]);
+    expect(rows[0].textContent).toContain("Venta");
+    expect(rows[0].textContent).toContain("0,9235");
+    expect(rows[2].textContent).toContain("Sin fecha");
+    expect(container.textContent).not.toContain("Empieza tu registro");
+  });
+
   test("does not show the Pro promotion when the subscription is active", async () => {
     firestoreMocks.getDoc.mockResolvedValue({
       exists: () => true,
@@ -191,7 +215,7 @@ describe("Dashboard Pro promotion", () => {
 
     await renderDashboard();
 
-    expect(container.textContent).not.toContain("JJXCAPITAL PRO");
+    expect(container.textContent).not.toContain("JJXCAPITAL Pro");
     expect(container.textContent).not.toContain("Ver plan Pro");
   });
 });

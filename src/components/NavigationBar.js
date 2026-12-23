@@ -48,8 +48,6 @@ const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleColl
           <span className="jjx-nav-brand-name">JJX<span className="jjx-brand-dim">CAPITAL</span></span>
         </span>
 
-        <span className="jjx-nav-section" aria-hidden="true">Menú</span>
-
         <div className="jjx-nav-tabs">
           <span className="jjx-nav-indicator" aria-hidden="true" />
           {tabs.map((tab) => {

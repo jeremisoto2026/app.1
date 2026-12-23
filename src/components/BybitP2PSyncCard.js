@@ -134,7 +134,7 @@ export default function BybitP2PSyncCard() {
       <header className="p2p-sync-card-header">
         <span className="p2p-sync-provider-mark p2p-sync-provider-mark-bybit" aria-hidden="true">BY</span>
         <div className="p2p-sync-card-heading">
-          <span className="p2p-sync-card-eyebrow">EXCHANGE · INTEGRACIÓN P2P{status?.previewMode ? " · PREVIEW" : ""}</span>
+          <span className="p2p-sync-card-eyebrow">Integración P2P{status?.previewMode ? " · PREVIEW" : ""}</span>
           <h2 id="bybit-p2p-sync-heading" className="p2p-sync-card-title">Bybit <span>P2P</span></h2>
           <p>Importa automáticamente tus compras y ventas P2P completadas a JJXCAPITAL.</p>
           <p className="p2p-sync-card-description">

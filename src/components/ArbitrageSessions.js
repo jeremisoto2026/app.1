@@ -432,7 +432,7 @@ export default function ArbitrageSessions({ onOpenOperations }) {
       <header className="jjx-page-head">
           <div>
             <h1>Mis arbitrajes</h1>
-            <p>Cada arbitraje tiene su par de monedas, sus compras y ventas, su saldo y su resultado. Al terminarlo, queda guardado con todo su historial.</p>
+            <p>Cada par de monedas, con sus propias compras, ventas y resultado.</p>
           </div>
           <button type="button" onClick={() => setShowCreate(value => !value)} className="jjx-button-primary"><PlusIcon className="h-4 w-4" /> Nuevo arbitraje</button>
       </header>
@@ -501,19 +501,18 @@ export default function ArbitrageSessions({ onOpenOperations }) {
         </form>
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[0.82fr_1.55fr]">
-        <section className="jjx-panel self-start p-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <section className="jjx-panel self-start p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-white">Tus arbitrajes</h2>
             <span className="rounded-full border border-white/10 px-2.5 py-1 text-xs text-slate-400">{sessions.length}</span>
           </div>
-          <p className="mb-4 mt-1 text-xs text-slate-500">Selecciona uno para consultar sus propios números.</p>
           {sessions.length === 0 ? (
             <div className="py-7 text-sm text-slate-400">Todavía no tienes arbitrajes. Crea uno, por ejemplo EUR / USDT, para empezar.</div>
           ) : (
-            <div className="space-y-2">
+            <div className="mt-3 space-y-1">
               {sessions.map(item => (
-                <button key={item.id} type="button" onClick={() => { setSelected(item.id); setShowCapitalEditor(false); setCapitalDraft(""); }} className={"w-full rounded-xl border p-4 text-left transition " + (selected === item.id ? "border-violet-400/40 bg-violet-400/10" : "border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.05]")}>
+                <button key={item.id} type="button" onClick={() => { setSelected(item.id); setShowCapitalEditor(false); setCapitalDraft(""); }} className={"w-full rounded-md p-3 text-left transition " + (selected === item.id ? "bg-panel-3" : "hover:bg-panel-2")}>
                   <span className="flex items-center justify-between gap-2">
                     <strong className="min-w-0 truncate text-sm text-white">{item.name}</strong>
                     <span className={"shrink-0 whitespace-nowrap text-xs " + (item.status === "active" ? "text-emerald-300" : "text-slate-400")}>{item.status === "active" ? "En curso" : "Terminado"}</span>
@@ -526,7 +525,7 @@ export default function ArbitrageSessions({ onOpenOperations }) {
           )}
         </section>
 
-        <section className="space-y-5">
+        <section className="min-w-0 space-y-4">
           {!selectedSession ? (
             <div className="jjx-panel p-8 text-center">
               <BoltIcon className="mx-auto h-9 w-9 text-violet-300" />
@@ -536,10 +535,10 @@ export default function ArbitrageSessions({ onOpenOperations }) {
             </div>
           ) : (
             <>
-              <div className="jjx-panel p-6">
+              <div className="jjx-panel p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-2xl font-semibold text-white">{selectedSession.name}</h2>
+                    <h2 className="text-xl font-semibold text-white">{selectedSession.name}</h2>
                     <p className="mt-1 text-sm text-slate-400"><span className={selectedSession.status === "active" ? "text-gain" : ""}>{selectedSession.status === "active" ? "En curso" : "Terminado"}</span> · {selectedSession.strategy || "Comercio P2P"} · {selectedSession.fiat || "EUR"} / {selectedSession.crypto || "USDT"}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -589,7 +588,7 @@ export default function ArbitrageSessions({ onOpenOperations }) {
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                   <span>{plural(stats.count, "movimiento", "movimientos")} · Compras: {money(stats.buyFiat, selectedSession.fiat || "EUR")} · Ventas: {money(stats.sellFiat, selectedSession.fiat || "EUR")}</span>
-                  <span>{Number.isFinite(stats.percentage) ? `ROI sobre capital inicial: ${stats.percentage.toFixed(2)}%` : "ROI pendiente: registra el capital inicial cuando lo conozcas."}</span>
+                  <span>{Number.isFinite(stats.percentage) ? `ROI sobre capital inicial: ${stats.percentage.toFixed(2).replace(".", ",")} %` : "ROI pendiente: registra el capital inicial cuando lo conozcas."}</span>
                 </div>
               </div>
 
@@ -601,7 +600,7 @@ export default function ArbitrageSessions({ onOpenOperations }) {
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-semibold text-white">Ventas</h3><span className="text-xs text-slate-500">{plural(sellOperations.length, "registro", "registros")}</span></div>
                 {renderOperationTable(sellOperations, "ventas")}
               </div>
-              <p className="px-1 text-xs leading-5 text-slate-500">Puedes operar sin registrar capital inicial. El FIFO solo calcula beneficio sobre ventas cubiertas por compras anteriores registradas en este arbitraje; si vendes cripto que ya tenías fuera del registro, su coste de adquisición no se puede deducir automáticamente. Los flujos muestran los movimientos anotados y el ROI queda pendiente hasta que indiques el capital inicial.</p>
+              <details className="jjx-more px-1"><summary>Cómo se calculan estas cifras</summary><p>Puedes operar sin registrar capital inicial. El FIFO solo calcula beneficio sobre ventas cubiertas por compras anteriores registradas en este arbitraje; si vendes cripto que ya tenías fuera del registro, su coste de adquisición no se puede deducir automáticamente. Los flujos muestran los movimientos anotados y el ROI queda pendiente hasta que indiques el capital inicial.</p></details>
             </>
           )}
         </section>
