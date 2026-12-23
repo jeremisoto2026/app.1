@@ -1,5 +1,5 @@
 /* JJXCAPITAL · Midnight design system.
-   Deep navy surfaces, violet-to-cyan accent light, calm motion.
+   Navy surfaces, one solid violet accent, calm motion.
    Tokens are RGB triplets so Tailwind can apply alpha (rgb(var(--x) / a)). */
 
 @font-face {
@@ -40,29 +40,28 @@
 @tailwind utilities;
 
 @layer base {
-  /* Midnight: the default. Deep navy ground, violet-to-cyan accent light. */
+  /* Midnight: the default. Navy ground, one solid violet accent. */
   :root,
   html[data-jjx-theme="dark"] {
     color-scheme: dark;
-    --canvas: 6 9 19;
-    --canvas-deep: 3 5 12;
-    --panel: 12 17 32;
-    --panel-2: 18 24 43;
-    --panel-3: 27 35 60;
-    --rule: 32 41 68;
-    --rule-strong: 50 62 98;
+    --canvas: 11 15 26;
+    --canvas-deep: 8 11 20;
+    --panel: 18 24 40;
+    --panel-2: 24 31 51;
+    --panel-3: 34 43 69;
+    --rule: 40 50 79;
+    --rule-strong: 62 75 113;
     --ink: 240 243 252;
     --ink-2: 196 204 226;
-    --ink-3: 142 153 184;
-    --ink-4: 124 135 168;
+    --ink-3: 150 161 191;
+    --ink-4: 138 149 182;
 
-    --stamp: 139 124 255;
-    --stamp-strong: 112 92 255;
+    --stamp: 151 138 255;
+    --stamp-strong: 104 82 245;
     --stamp-soft: 199 190 255;
-    --stamp-tint: 31 27 74;
+    --stamp-tint: 38 34 84;
     --on-stamp: 255 255 255;
     --accent-2: 56 189 248;
-    --accent-3: 236 72 153;
 
     --gain: 52 211 153;
     --gain-strong: 16 185 129;
@@ -106,7 +105,6 @@
     --stamp-tint: 238 235 255;
     --on-stamp: 255 255 255;
     --accent-2: 2 132 199;
-    --accent-3: 219 39 119;
 
     --gain: 4 120 87;
     --gain-strong: 5 150 105;
@@ -171,7 +169,6 @@
     --dur: 240ms;
     --dur-slow: 560ms;
     --ease-spring: cubic-bezier(0.3, 1.12, 0.5, 1);
-    --grad-accent: linear-gradient(135deg, rgb(var(--stamp-strong)) 0%, rgb(99 102 241) 55%, rgb(var(--accent-2)) 120%);
 
     --mobile-nav-space: calc(104px + env(safe-area-inset-bottom, 0px));
     --sidebar-w: 256px;

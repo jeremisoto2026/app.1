@@ -245,7 +245,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
             <button
               type="button"
               className="dashboard-profile-button"
-              onClick={onOpenProfile}
+              onClick={() => onOpenProfile()}
               aria-label="Abrir perfil y configuración de cuenta"
             >
               {user?.photoURL
@@ -413,7 +413,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
                       ? "1 de 2 exchanges conectado"
                       : "Sin permisos para operar ni retirar fondos"}
                 </span>
-                <button type="button" className="jjx-btn jjx-btn-primary" onClick={onOpenProfile}>
+                <button type="button" className="jjx-btn jjx-btn-secondary" onClick={() => onOpenProfile("connections")}>
                   {connectedExchangeCount === 1 ? "Completar configuración" : "Configurar conexiones"} <ArrowRightIcon aria-hidden="true" />
                 </button>
                 <small>
@@ -445,7 +445,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
                 <strong className="jjx-mono">15 USDT</strong>
                 <span>por 30 días</span>
               </div>
-              <button type="button" className="jjx-btn jjx-btn-primary" onClick={onOpenProfile}>
+              <button type="button" className="jjx-btn jjx-btn-secondary" onClick={() => onOpenProfile("plan")}>
                 Ver plan Pro <ArrowRightIcon aria-hidden="true" />
               </button>
               <small>{paymentsPaused ? "Disponible al terminar la beta gratuita." : "Se activa al confirmar el pago."}</small>

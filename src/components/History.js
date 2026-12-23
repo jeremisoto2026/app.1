@@ -59,8 +59,8 @@ const History = () => {
   const [exportStartDate, setExportStartDate] = useState('');
   const [exportEndDate, setExportEndDate] = useState('');
   const [sortOrder, setSortOrder] = useState('newest');
-  const [buyPage, setBuyPage] = useState(1);
-  const [sellPage, setSellPage] = useState(1);
+  const [currentPage, setPage] = useState(1);
+  const [kind, setKind] = useState("all");
   // En móvil los filtros y la exportación empiezan plegados; en escritorio siempre se ven.
   const [showFilters, setShowFilters] = useState(false);
   const [showExport, setShowExport] = useState(false);
@@ -601,27 +601,32 @@ const History = () => {
   }, [filteredOperations, sortOrder]);
 
   useEffect(() => {
-    setBuyPage(1);
-    setSellPage(1);
-  }, [filters, sortOrder, sessionFilter]);
+    setPage(1);
+  }, [filters, sortOrder, sessionFilter, kind]);
 
   const buyOperations = sortedOperations.filter(op => op.operation_type === 'Compra');
   const sellOperations = sortedOperations.filter(op => op.operation_type === 'Venta');
+  const allOperations = sortedOperations.filter(op => op.operation_type === 'Compra' || op.operation_type === 'Venta');
+  const operationKinds = [
+    { id: "all", label: "Todas", empty: "operaciones registradas", operations: allOperations },
+    { id: "buy", label: "Compras", empty: "compras registradas", operations: buyOperations },
+    { id: "sell", label: "Ventas", empty: "ventas registradas", operations: sellOperations },
+  ];
+  const activeKind = operationKinds.find(({ id }) => id === kind);
+  const activeCount = activeKind.operations.length;
 
   // Si se elimina la última operación de la página actual, no dejar la vista en una página vacía.
   useEffect(() => {
-    const buyTotalPages = Math.max(1, Math.ceil(buyOperations.length / PAGE_SIZE));
-    const sellTotalPages = Math.max(1, Math.ceil(sellOperations.length / PAGE_SIZE));
-    setBuyPage((page) => Math.min(page, buyTotalPages));
-    setSellPage((page) => Math.min(page, sellTotalPages));
-  }, [buyOperations.length, sellOperations.length]);
+    const lastPage = Math.max(1, Math.ceil(activeCount / PAGE_SIZE));
+    setPage((page) => Math.min(page, lastPage));
+  }, [activeCount]);
 
   const hasActiveFilters = Boolean(
     filters.crypto || filters.fiat || filters.exchange || filters.search.trim() || sessionFilter !== "all"
   );
   const activeFilterCount = [filters.crypto, filters.fiat, filters.exchange, filters.search.trim(), sessionFilter !== "all"].filter(Boolean).length;
 
-  const renderOperations = (ops, currentPage, setPage, operationLabel) => {
+  const renderOperations = (ops, operationLabel) => {
     if (ops.length === 0) {
       return (
         <div className="history-empty-state text-center py-12">
@@ -652,20 +657,21 @@ const History = () => {
     const totalPages = Math.max(1, Math.ceil(ops.length / PAGE_SIZE));
     const startIndex = (currentPage - 1) * PAGE_SIZE;
     const visibleOperations = ops.slice(startIndex, startIndex + PAGE_SIZE);
-    const isSales = visibleOperations[0].operation_type === "Venta";
+    const showProfit = kind !== "buy";
 
     return <>
-      <div className="jjx-panel history-list">
-        <div className={"history-list-head" + (isSales ? " is-sales" : "")} aria-hidden="true">
+      <div className={"jjx-panel history-list" + (showProfit ? " has-profit" : "")}>
+        <div className={"history-list-head" + (showProfit ? " is-sales" : "")} aria-hidden="true">
           <span>Fecha</span>
-          <span>Orden</span>
+          <span>Operación</span>
           <span>Cantidad</span>
           <span>Importe</span>
           <span>Tasa y comisión</span>
-          {isSales && <span>Beneficio</span>}
+          {showProfit && <span>Beneficio</span>}
         </div>
         <ul>
           {visibleOperations.map((operation, index) => {
+            const isSales = operation.operation_type === "Venta";
             const when = formatRowDate(operation.timestamp);
             const realization = realizedProfitByOperation[operation.id];
             const hasProfit = Boolean(realization && realization.matchedQuantity > 0);
@@ -679,7 +685,10 @@ const History = () => {
                   <small>{[when.time, operation.exchange || "Sin plataforma"].filter(Boolean).join(" · ")}</small>
                 </div>
                 <div className="history-cell history-cell-order">
-                  <span className="history-order-id">#{operation.order_id || "N/A"}</span>
+                  <div className="history-order-line">
+                    <span className={"history-kind" + (isSales ? " is-sale" : "")}>{operation.operation_type}</span>
+                    <span className="history-order-id">#{operation.order_id || "N/A"}</span>
+                  </div>
                   <small>{operation.sessionName || "Sin arbitraje"}</small>
                 </div>
                 <div className="history-cell history-cell-amount">
@@ -695,10 +704,12 @@ const History = () => {
                   <span>{rate === null ? "—" : rate}</span>
                   <small>Comisión: {getFeeLabel(operation)}</small>
                 </div>
-                {isSales && (
+                {showProfit && (
                   <div className="history-cell history-cell-profit">
                     <span className="history-cell-label">Beneficio</span>
-                    {hasProfit ? (
+                    {!isSales ? (
+                      <span className="history-no-profit" aria-label="No aplica a compras">—</span>
+                    ) : hasProfit ? (
                       <>
                         <strong className={realization.profit > 0 ? "text-gain" : realization.profit < 0 ? "text-loss" : ""}>
                           {formatCurrency(realization.profit, realization.currency)}
@@ -792,29 +803,6 @@ const History = () => {
           </div>
         </header>
 
-        {sessionResults.length > 0 && (
-          <section className="jjx-panel history-results" aria-labelledby="history-results-title">
-            <header>
-              <h2 id="history-results-title">Resultado por arbitraje</h2>
-              <p>El beneficio se calcula en la moneda elegida al iniciar cada arbitraje. El ROI solo se muestra cuando hay un capital inicial registrado.</p>
-            </header>
-            <ul>
-              {sessionResults.map(session => (
-                <li key={session.id}>
-                  <div className="history-result-name">
-                    <strong>{session.name}</strong>
-                    <small>{session.status === "active" ? "En curso" : "Terminado"} · {Number(session.initialCapital) > 0 ? `Capital inicial: ${formatCurrency(session.initialCapital, session.baseCurrency)}` : `Inicio: ${session.isCryptoBase ? "Criptomoneda" : "Fiat"}`}</small>
-                  </div>
-                  <div className="history-result-value">
-                    <strong className={session.profit > 0 ? "text-gain" : session.profit < 0 ? "text-loss" : ""}>{formatCurrency(session.profit, session.baseCurrency)}</strong>
-                    <small>{Number.isFinite(session.roi) ? `ROI ${session.roi.toFixed(2)}%` : "ROI no disponible sin capital inicial"}</small>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         {/* Filtros */}
         <section className="jjx-panel history-tools" aria-labelledby="history-filters-title">
           <header className="history-tools-head">
@@ -827,8 +815,7 @@ const History = () => {
                   setFilters({ crypto: "", fiat: "", exchange: "", search: "" });
                   setSessionFilter("all");
                   setSortOrder("newest");
-                  setBuyPage(1);
-                  setSellPage(1);
+                  setPage(1);
                 }}
               >
                 <ArrowPathIcon aria-hidden="true" /> Limpiar filtros
@@ -935,6 +922,66 @@ const History = () => {
           </div>
         </section>
 
+        {fetchError && (
+          <div role="alert" className="rounded-xl border border-red-500/30 bg-red-900/20 p-4 text-red-200">
+            {fetchError}
+          </div>
+        )}
+        {sessionsFetchWarning && (
+          <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-900/10 p-4 text-amber-100">
+            {sessionsFetchWarning}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="flex justify-center py-16">
+            <div className="text-center">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-500/10 rounded-2xl mb-4">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-400"></div>
+              </div>
+              <h3 className="text-xl text-gray-300 mb-2">Cargando operaciones</h3>
+              <p className="text-gray-500">Estamos recuperando tu historial...</p>
+            </div>
+          </div>
+        ) : (
+          <section aria-labelledby="history-list-title">
+            <div className="history-list-bar">
+              <h2 id="history-list-title" className="history-section-title">Operaciones</h2>
+              <div className="jjx-tabs" role="group" aria-label="Tipo de operación">
+                {operationKinds.map(({ id, label, operations: items }) => (
+                  <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>
+                    {label} <small>{items.length}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+            {renderOperations(activeKind.operations, activeKind.empty)}
+          </section>
+        )}
+
+        {sessionResults.length > 0 && (
+          <section className="jjx-panel history-results" aria-labelledby="history-results-title">
+            <header>
+              <h2 id="history-results-title">Resultado por arbitraje</h2>
+              <p>El beneficio se calcula en la moneda elegida al iniciar cada arbitraje. El ROI solo se muestra cuando hay un capital inicial registrado.</p>
+            </header>
+            <ul>
+              {sessionResults.map(session => (
+                <li key={session.id}>
+                  <div className="history-result-name">
+                    <strong>{session.name}</strong>
+                    <small>{session.status === "active" ? "En curso" : "Terminado"} · {Number(session.initialCapital) > 0 ? `Capital inicial: ${formatCurrency(session.initialCapital, session.baseCurrency)}` : `Inicio: ${session.isCryptoBase ? "Criptomoneda" : "Fiat"}`}</small>
+                  </div>
+                  <div className="history-result-value">
+                    <strong className={session.profit > 0 ? "text-gain" : session.profit < 0 ? "text-loss" : ""}>{formatCurrency(session.profit, session.baseCurrency)}</strong>
+                    <small>{Number.isFinite(session.roi) ? `ROI ${session.roi.toFixed(2)}%` : "ROI no disponible sin capital inicial"}</small>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* Exportar */}
         <section className="jjx-panel history-tools" aria-labelledby="history-export-title">
           <header className="history-tools-head">
@@ -983,55 +1030,8 @@ const History = () => {
             </div>
           </div>
         </section>
-
-        {fetchError && (
-          <div role="alert" className="rounded-xl border border-red-500/30 bg-red-900/20 p-4 text-red-200">
-            {fetchError}
-          </div>
-        )}
-        {sessionsFetchWarning && (
-          <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-900/10 p-4 text-amber-100">
-            {sessionsFetchWarning}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="flex justify-center py-16">
-            <div className="text-center">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-500/10 rounded-2xl mb-4">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-400"></div>
-              </div>
-              <h3 className="text-xl text-gray-300 mb-2">Cargando operaciones</h3>
-              <p className="text-gray-500">Estamos recuperando tu historial...</p>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-8">
-            <div>
-              <h2 className="history-section-title mb-4">
-                <span className="history-section-dot bg-gain" aria-hidden="true" />
-                Compras
-                <span className="history-section-count" aria-label={`${buyOperations.length} compras`}>{buyOperations.length}</span>
-              </h2>
-              <div className="grid gap-4">
-                {renderOperations(buyOperations, buyPage, setBuyPage, "compras registradas")}
-              </div>
-            </div>
-
-            <div className="border-t border-rule pt-8">
-              <h2 className="history-section-title mb-4">
-                <span className="history-section-dot bg-loss" aria-hidden="true" />
-                Ventas
-                <span className="history-section-count" aria-label={`${sellOperations.length} ventas`}>{sellOperations.length}</span>
-              </h2>
-              <div className="grid gap-4">
-                {renderOperations(sellOperations, sellPage, setSellPage, "ventas registradas")}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
-      
+
       {/* Edición de una operación. La fecha original se conserva para no alterar el orden FIFO. */}
       <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
         setIsEditDialogOpen(open);

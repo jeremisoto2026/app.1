@@ -268,7 +268,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
     return (
       <div className="jjx-screen p-4 md:p-8">
         <div className="mx-auto max-w-6xl space-y-5">
-          <header className="jjx-page-head"><div><h1>Operaciones</h1><p>Registra compras y ventas dentro de un arbitraje.</p></div></header>
+          <header className="jjx-page-head"><div><h1>Registrar operación</h1><p>Registra compras y ventas dentro de un arbitraje.</p></div></header>
           <div className="jjx-empty">
           <strong>Aún no tienes un arbitraje</strong>
           <p>Primero crea un arbitraje. Las compras y ventas se guardarán dentro de ese espacio y no se mezclarán con otros pares de monedas.</p>

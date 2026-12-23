@@ -125,6 +125,7 @@ describe("Dashboard Pro promotion", () => {
       cta.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     expect(onOpenProfile).toHaveBeenCalledTimes(1);
+    expect(onOpenProfile).toHaveBeenCalledWith("plan");
   });
 
   test("shows the Binance and Bybit integration promotion when neither exchange is connected", async () => {

@@ -12,6 +12,10 @@
 }
 .profile-private-note svg { color: rgb(var(--gain)); }
 
+.profile-tabs { align-self: flex-start; }
+.profile-tab-panel { display: flex; flex-direction: column; gap: 28px; }
+.profile-tab-panel[hidden] { display: none; }
+
 /* Identity */
 .profile-hero { overflow: hidden; }
 .profile-hero-content {
@@ -137,11 +141,9 @@
 .profile-plan-card { position: relative; display: flex; flex-direction: column; }
 .profile-plan-card-pro {
   background:
-    radial-gradient(80% 60% at 100% 0%, rgb(var(--stamp-strong) / 0.22), transparent 60%),
     linear-gradient(rgb(var(--panel)), rgb(var(--panel))) padding-box,
-    linear-gradient(130deg, rgb(var(--stamp)), rgb(var(--accent-2)) 60%, rgb(var(--accent-3))) border-box !important;
+    linear-gradient(rgb(var(--stamp)), rgb(var(--stamp))) border-box !important;
   border: 1.5px solid transparent !important;
-  box-shadow: 0 30px 70px -36px rgb(var(--stamp-strong) / 0.7) !important;
 }
 .profile-plan-stamp { position: absolute; top: 18px; right: 18px; }
 .profile-plan-card h3 { letter-spacing: -0.015em; }
@@ -275,7 +277,8 @@
   .profile-payment-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
-  .profile-container { gap: 22px; }
+  .profile-container,
+  .profile-tab-panel { gap: 22px; }
   .profile-hero-content { flex-direction: column; align-items: stretch; padding: 18px; }
   .profile-hero-actions { flex-direction: column; align-items: stretch; }
   .profile-hero-plan { max-width: none; }

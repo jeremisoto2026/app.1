@@ -4,11 +4,11 @@ Visual system for the JJXCAPITAL web app. Source of truth for tokens is `src/ind
 
 ## Direction: "Midnight" (fintech premium)
 
-A professional fintech workspace: deep navy surfaces lit by a violet-to-cyan accent, soft depth, and motion that makes the product feel alive without getting in the way. The feeling to earn is **seguridad y control**. Brand: the name JJXCAPITAL and the "JX ascendente" mark.
+A professional fintech workspace: navy surfaces with one solid violet accent, soft depth, and motion that makes the product feel alive without getting in the way. The feeling to earn is **seguridad y control**. Brand: the name JJXCAPITAL and the "JX ascendente" mark.
 
 Principles:
-- **Depth, not decoration.** Surfaces are layered navy panels with a 1px top highlight and soft neutral shadows; accent glow is reserved for primary actions, the Pro plan and the active navigation item.
-- **One accent gradient** (`--grad-accent`: violet → indigo → cyan) for primary buttons, icon tiles, badges and the active-nav rail. Never on body text.
+- **Depth, not decoration.** Surfaces are layered navy panels with a 1px top highlight and soft neutral shadows; no colored glows inside the app.
+- **One solid accent.** Violet marks what can be pressed and where you are: primary button, current item, links, focus. One primary button per screen; the rest are secondary. Icon tiles are neutral. The violet→cyan gradient belongs to the logo.
 - **Numbers in mono** (Fragment Mono, tabular) for amounts, counts and references.
 - **Status as pills** (`.jjx-stamp*`): rounded, tinted, with a dot; the "gain" variant pulses softly.
 - **Currency chips** (`.jjx-currency[data-currency]`) keep one fixed color per currency everywhere.
@@ -26,7 +26,7 @@ Colors are RGB triplets so Tailwind opacity modifiers work: `rgb(var(--stamp) / 
 | Surfaces | `--canvas`, `--canvas-deep`, `--panel`, `--panel-2`, `--panel-3` |
 | Lines | `--rule`, `--rule-strong` |
 | Text | `--ink`, `--ink-2`, `--ink-3`, `--ink-4` |
-| Accent | `--stamp`, `--stamp-strong`, `--stamp-soft`, `--stamp-tint`, `--on-stamp`, `--accent-2` (cyan), `--accent-3` (pink, gradients only) |
+| Accent | `--stamp`, `--stamp-strong`, `--stamp-soft`, `--stamp-tint`, `--on-stamp`, `--accent-2` (cyan, landing only) |
 | Semantic | `--gain*`, `--loss*`, `--caution*` (base, `-strong`, `-soft`, `-tint`) |
 | Motion | `--ease-out`, `--ease-spring`, `--dur-fast`, `--dur`, `--dur-slow` |
 | Layout | `--sidebar-w` (256px), `--sidebar-w-collapsed` (80px), `--mobile-nav-space` |
@@ -51,10 +51,12 @@ Radii: sm 6 · DEFAULT/md 8 · lg 10 · xl 12 · 2xl 16 · 3xl 20 (Tailwind); pa
 
 ## Navigation
 
-- **Desktop ≥1100px:** fixed left sidebar (256px) with brand, "Menú" section, six items and a sliding active highlight with a glowing accent rail; footer shows "APIs en solo lectura" and a collapse button (state saved in `localStorage` as `jjx-nav-collapsed`). Collapsed width 80px, icons only.
+- **Desktop ≥1100px:** fixed left sidebar (256px) with brand, "Menú" section, six items in order of use and a tinted sliding highlight; footer shows "APIs en solo lectura", the theme switch and a collapse button (state saved in `localStorage` as `jjx-nav-collapsed`). Collapsed width 80px, icons only.
 - **Tablet 768–1099px:** the sidebar is always icons only.
-- **Mobile <768px:** floating, blurred pill bar at the bottom with a highlight that slides between tabs (spring easing) and short labels (Inicio, Simular, Arbitrajes, Registrar, Historial, Perfil).
-- Accessible names stay the long labels (Resumen, Simulador, Arbitrajes, Operaciones, Historial, Perfil); active tab has `aria-current="page"`.
+- **Mobile <768px:** floating, blurred pill bar at the bottom with a highlight that slides between tabs (spring easing) and short labels (Inicio, Registrar, Historial, Arbitrajes, Simular, Perfil).
+- Accessible names stay the long labels (Resumen, Registrar, Historial, Arbitrajes, Simulador, Perfil); active tab has `aria-current="page"`.
+- **Perfil** has three tabs (Cuenta, Conexiones, Plan y pagos); links from Resumen open the matching one.
+- **Historial** is one chronological list with a Todas / Compras / Ventas switch; results per arbitrage and export follow it.
 
 ## Motion
 

@@ -8,6 +8,8 @@ import {
   UserCircleIcon,
   ChevronDoubleLeftIcon,
   ShieldCheckIcon,
+  SunIcon,
+  MoonIcon,
 } from "@heroicons/react/24/outline";
 import {
   ChartBarIcon as ChartBarSolidIcon,
@@ -20,14 +22,16 @@ import {
 
 const tabs = [
   { id: "dashboard", icon: ChartBarIcon, activeIcon: ChartBarSolidIcon, label: "Resumen", mobileLabel: "Inicio" },
-  { id: "simulator", icon: ArrowsRightLeftIcon, activeIcon: ArrowsRightLeftSolidIcon, label: "Simulador", mobileLabel: "Simular" },
-  { id: "sessions", icon: BoltIcon, activeIcon: BoltSolidIcon, label: "Arbitrajes", mobileLabel: "Arbitrajes" },
-  { id: "operations", icon: DocumentTextIcon, activeIcon: DocumentTextSolidIcon, label: "Operaciones", mobileLabel: "Registrar" },
+  { id: "operations", icon: DocumentTextIcon, activeIcon: DocumentTextSolidIcon, label: "Registrar", mobileLabel: "Registrar" },
   { id: "history", icon: ClockIcon, activeIcon: ClockSolidIcon, label: "Historial", mobileLabel: "Historial" },
+  { id: "sessions", icon: BoltIcon, activeIcon: BoltSolidIcon, label: "Arbitrajes", mobileLabel: "Arbitrajes" },
+  { id: "simulator", icon: ArrowsRightLeftIcon, activeIcon: ArrowsRightLeftSolidIcon, label: "Simulador", mobileLabel: "Simular" },
   { id: "profile", icon: UserCircleIcon, activeIcon: UserCircleSolidIcon, label: "Perfil", mobileLabel: "Perfil" },
 ];
 
-const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleCollapsed }) => {
+const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleCollapsed, theme, onToggleTheme }) => {
+  const themeLabel = theme === "dark" ? "Tema claro" : "Tema oscuro";
+  const ThemeIcon = theme === "dark" ? SunIcon : MoonIcon;
   const activeIndex = Math.max(0, tabs.findIndex((tab) => tab.id === activeTab));
 
   return (
@@ -78,6 +82,12 @@ const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleColl
               <small>Sin acceso a tus fondos</small>
             </span>
           </span>
+          {onToggleTheme && (
+            <button type="button" className="jjx-nav-collapse jjx-nav-theme" onClick={onToggleTheme} aria-label={themeLabel} title={themeLabel}>
+              <ThemeIcon aria-hidden="true" />
+              <span>{themeLabel}</span>
+            </button>
+          )}
           {onToggleCollapsed && (
             <button
               type="button"

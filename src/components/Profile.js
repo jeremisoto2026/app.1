@@ -51,7 +51,34 @@ const formatDate = (timestamp, authDate) => {
   }
 };
 
-export default function Profile() {
+const PROFILE_SECTIONS = [
+  { id: "account", label: "Cuenta" },
+  { id: "connections", label: "Conexiones" },
+  { id: "plan", label: "Plan y pagos" },
+];
+
+export default function Profile({ initialSection = "account" }) {
+  const [section, setSection] = useState(initialSection);
+  useEffect(() => { setSection(initialSection); }, [initialSection]);
+
+  const handleSectionKeys = (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const index = PROFILE_SECTIONS.findIndex(({ id }) => id === section);
+    const next = PROFILE_SECTIONS[(index + step + PROFILE_SECTIONS.length) % PROFILE_SECTIONS.length].id;
+    setSection(next);
+    document.getElementById("profile-tab-" + next)?.focus();
+  };
+  // Every section stays mounted, so a half-filled key or payment is not lost.
+  const panelProps = (id) => ({
+    id: "profile-panel-" + id,
+    role: "tabpanel",
+    "aria-labelledby": "profile-tab-" + id,
+    hidden: section !== id,
+    className: "profile-tab-panel",
+  });
+
   const { user, signOut } = useAuth();
   const [profileData, setProfileData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -479,6 +506,25 @@ export default function Profile() {
         {profileError && <div role="status" className="profile-alert profile-alert-warning">{profileError}</div>}
         {actionError && <div role="alert" className="profile-alert profile-alert-error">{actionError}</div>}
 
+        <div className="jjx-tabs profile-tabs" role="tablist" aria-label="Secciones del perfil">
+          {PROFILE_SECTIONS.map(({ id, label }) => (
+            <button
+              key={id}
+              id={"profile-tab-" + id}
+              type="button"
+              role="tab"
+              aria-selected={section === id}
+              aria-controls={"profile-panel-" + id}
+              tabIndex={section === id ? 0 : -1}
+              onClick={() => setSection(id)}
+              onKeyDown={handleSectionKeys}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div {...panelProps("account")}>
         <section className="profile-account-section profile-surface jjx-panel p-6 sm:p-7" aria-labelledby="profile-account-heading">
           <div className="profile-card-heading">
             <span className="jjx-icon-chip"><UserCircleIcon className="h-5 w-5" aria-hidden="true" /></span>
@@ -503,8 +549,44 @@ export default function Profile() {
           </div>
         </section>
 
-        <BinanceP2PSyncCard />
-        <BybitP2PSyncCard />
+        <section className="profile-support-grid" aria-label="Privacidad y ayuda">
+          <aside className="profile-help-stack">
+            <section className="profile-surface jjx-panel p-6">
+              <div className="profile-card-heading">
+                <span className="jjx-icon-chip"><ShieldCheckIcon className="h-5 w-5" aria-hidden="true" /></span>
+                <div><h2>Privacidad y acceso</h2><p>Tu cuenta está protegida.</p></div>
+              </div>
+              <p className="profile-body-copy">Tu historial está separado del de otras cuentas. No compartas tu contraseña y cierra la sesión si utilizas un equipo compartido.</p>
+            </section>
+            <section className="profile-surface jjx-panel p-6">
+              <div className="profile-card-heading">
+                <span className="jjx-icon-chip"><LifebuoyIcon className="h-5 w-5" aria-hidden="true" /></span>
+                <div><h2>¿Necesitas ayuda?</h2><p>Estamos aquí para ayudarte.</p></div>
+              </div>
+              <p className="profile-body-copy">Contacta con soporte si tienes problemas para acceder a tu cuenta o registrar una operación.</p>
+              <a
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=soportejjxcapital%40gmail.com&su=Soporte%20JJXCAPITAL"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Abrir un correo nuevo en Gmail"
+                className="jjx-button-secondary mt-5 w-full justify-center"
+              >
+                Contactar con soporte
+              </a>
+              <p className="mt-2 text-center text-xs leading-5 text-slate-500">
+                Se abrirá un borrador de correo en una pestaña nueva.
+              </p>
+            </section>
+          </aside>
+        </section>
+        </div>
+
+        <div {...panelProps("connections")}>
+          <BinanceP2PSyncCard />
+          <BybitP2PSyncCard />
+        </div>
+
+        <div {...panelProps("plan")}>
 
         <section aria-labelledby="profile-usage-heading" className="profile-section space-y-4">
           <div className="profile-section-heading">
@@ -902,41 +984,11 @@ export default function Profile() {
           </div>
         </section>
 
-        <section className="profile-support-grid" aria-label="Privacidad y ayuda">
-          <aside className="profile-help-stack">
-            <section className="profile-surface jjx-panel p-6">
-              <div className="profile-card-heading">
-                <span className="jjx-icon-chip"><ShieldCheckIcon className="h-5 w-5" aria-hidden="true" /></span>
-                <div><h2>Privacidad y acceso</h2><p>Tu cuenta está protegida.</p></div>
-              </div>
-              <p className="profile-body-copy">Tu historial está separado del de otras cuentas. No compartas tu contraseña y cierra la sesión si utilizas un equipo compartido.</p>
-            </section>
-            <section className="profile-surface jjx-panel p-6">
-              <div className="profile-card-heading">
-                <span className="jjx-icon-chip"><LifebuoyIcon className="h-5 w-5" aria-hidden="true" /></span>
-                <div><h2>¿Necesitas ayuda?</h2><p>Estamos aquí para ayudarte.</p></div>
-              </div>
-              <p className="profile-body-copy">Contacta con soporte si tienes problemas para acceder a tu cuenta o registrar una operación.</p>
-              <a
-                href="https://mail.google.com/mail/?view=cm&fs=1&to=soportejjxcapital%40gmail.com&su=Soporte%20JJXCAPITAL"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Abrir un correo nuevo en Gmail"
-                className="jjx-button-secondary mt-5 w-full justify-center"
-              >
-                Contactar con soporte
-              </a>
-              <p className="mt-2 text-center text-xs leading-5 text-slate-500">
-                Se abrirá un borrador de correo en una pestaña nueva.
-              </p>
-            </section>
-          </aside>
-        </section>
-
         <footer className="profile-footer-note">
           <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" />
           <p>Los pagos solo se consideran válidos cuando el servidor confirma la transacción y registra el estado de la suscripción.</p>
         </footer>
+        </div>
       </div>
     </div>
   );
