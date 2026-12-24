@@ -227,7 +227,8 @@ html[data-jjx-theme="light"] :is(.landing-band, .landing-glow)::before { --gold-
 .jjx-reveal-ready .landing-step-list.is-revealed li { animation: jjx-block-in 520ms var(--ease-out) calc(var(--i) * 110ms) both; }
 .sv-form { display: grid; gap: 9px; width: 184px; }
 .sv-form i { height: 24px; border: 1px solid rgb(var(--rule-strong)); border-radius: 6px; background: rgb(var(--panel)); }
-.sv-form i::before { content: ""; display: block; width: 62%; height: 6px; margin: 8px 10px; border-radius: 3px; background: rgb(var(--ink-4)); transform-origin: left; animation: fv-row 3.6s var(--ease-out) infinite; animation-play-state: var(--loop, running); }
+.sv-form i::before { content: ""; display: block; width: 62%; height: 6px; margin: 8px 10px; border-radius: 3px; background: rgb(var(--ink-4)); animation: sv-field 3.6s linear infinite; animation-play-state: var(--loop, running); }
+@keyframes sv-field { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 .sv-form i + i::before { width: 44%; animation-delay: 0.5s; }
 .sv-form b { display: grid; place-items: center; height: 26px; border-radius: 6px; background: var(--metal); color: rgb(var(--on-action)); }
 .sv-form b svg { width: 15px; height: 15px; }

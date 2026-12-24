@@ -175,7 +175,7 @@ const useVisibleLoops = (active) => {
     if (!active || typeof window.IntersectionObserver !== "function") return undefined;
     const observer = new window.IntersectionObserver((entries) => {
       entries.forEach((entry) => entry.target.classList.toggle("is-playing", entry.isIntersecting));
-    }, { rootMargin: "80px" });
+    }, { rootMargin: "0px" });
     document.querySelectorAll("[data-loop]").forEach((node) => observer.observe(node));
     return () => observer.disconnect();
   }, [active]);
