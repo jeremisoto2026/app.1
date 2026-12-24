@@ -3,6 +3,7 @@ import { prefersReducedMotion } from "../ui/motion";
 import { Coin3D, ExchangeName, LiveDot, Spark } from "../ui/marks";
 import {
   ArrowPathIcon,
+  ArrowRightIcon,
   ArrowsRightLeftIcon,
   BoltIcon,
   CalculatorIcon,
@@ -233,6 +234,40 @@ const ExportVisual = () => (
     <span className="jjx-tile"><DocumentArrowDownIcon /></span>
   </div>
 );
+
+// Both exchanges reach the app only through the shield.
+export const ShieldVisual = () => (
+  <div className="landing-shield" data-loop aria-hidden="true">
+    <svg viewBox="0 0 440 116" preserveAspectRatio="none">
+      {["M40 30C120 30 130 58 220 58", "M40 86C120 86 130 58 220 58", "M220 58H400"].map((d, i) => (
+        <g key={d}>
+          <path className="fv-wire" d={d} vectorEffect="non-scaling-stroke" />
+          <path className="fv-pulse" d={d} pathLength="100" vectorEffect="non-scaling-stroke" style={{ "--delay": `${[0, -1.1, -0.5][i]}s` }} />
+        </g>
+      ))}
+    </svg>
+    <b className="fv-node is-binance">BN</b>
+    <b className="fv-node is-bybit">BY</b>
+    <span className="shield-core"><ShieldCheckIcon /></span>
+    <span className="shield-end"><BrandMark /></span>
+  </div>
+);
+
+const STEP_VISUALS = [
+  () => <div className="sv-form"><i /><i /><b><ArrowRightIcon /></b></div>,
+  () => (
+    <div className="sv-link">
+      <span><b className="fv-node">BN</b><b className="fv-node">BY</b></span>
+      <svg viewBox="0 0 100 20" preserveAspectRatio="none"><path className="fv-wire" d="M0 10H100" vectorEffect="non-scaling-stroke" /><path className="fv-pulse" d="M0 10H100" pathLength="100" vectorEffect="non-scaling-stroke" /></svg>
+      <BrandMark />
+    </div>
+  ),
+  () => <div className="sv-bars">{[34, 48, 42, 63, 74, 100].map((height, i) => <i key={height} style={{ "--i": i, height: height + "%" }} />)}</div>,
+];
+export const StepVisual = ({ index }) => {
+  const Visual = STEP_VISUALS[index];
+  return <div className="landing-feature-visual" data-loop aria-hidden="true"><Visual /></div>;
+};
 
 const VISUALS = { import: ImportVisual, currency: CurrencyVisual, simulator: SimulatorVisual, arbitrage: ArbitrageVisual, export: ExportVisual };
 export const FeatureVisual = ({ name }) => {

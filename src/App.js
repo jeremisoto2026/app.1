@@ -39,7 +39,7 @@ import "./live.css";
 import "./gold.css";
 import { Coin3D, LiveDot, Spark } from "./components/ui/marks";
 import BrandMark from "./components/BrandMark";
-import { FeatureTicker, FeatureVisual, HeroPreview } from "./components/landing/Visuals";
+import { FeatureTicker, FeatureVisual, HeroPreview, ShieldVisual, StepVisual } from "./components/landing/Visuals";
 import { Candles, GoldWave, Words } from "./components/landing/Gold";
 
 
@@ -160,7 +160,7 @@ const useScrollReveal = (active) => {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: 0.04, rootMargin: "0px 0px -2% 0px" });
     document.querySelectorAll("[data-reveal]").forEach((node) => observer.observe(node));
     return () => {
       observer.disconnect();
@@ -395,9 +395,9 @@ const MainApp = () => {
             </ul>
           </section>
 
-          <section className="landing-section landing-split" id="seguridad" aria-labelledby="landing-exchanges-title">
+          <section className="landing-section landing-split landing-band" id="seguridad" aria-labelledby="landing-exchanges-title">
             <div className="landing-section-copy" data-reveal>
-              <h2 id="landing-exchanges-title"><Words>Tus exchanges, en automático. Tus fondos, fuera de alcance.</Words></h2>
+              <h2 id="landing-exchanges-title"><Words>Tus exchanges, en automático.</Words>{" "}<span className="landing-accent"><Words from={4}>Tus fondos, fuera de alcance.</Words></span></h2>
               <p>
                 Conecta Binance y/o Bybit mediante APIs limitadas a consulta. JJXCAPITAL comprueba las órdenes P2P completadas y las incorpora a tu historial desde el momento en que conectas cada API.
               </p>
@@ -406,7 +406,7 @@ const MainApp = () => {
                 <li><CheckIcon aria-hidden="true" /><span>Permisos de solo lectura: la API no puede crear órdenes, realizar pagos ni liberar activos.</span></li>
                 <li><CheckIcon aria-hidden="true" /><span>Las operaciones quedan organizadas en tu historial y pueden vincularse a sesiones compatibles.</span></li>
               </ul>
-              <button className="jjx-btn jjx-btn-secondary" type="button" onClick={() => openAuth("register")}>
+              <button className="jjx-btn jjx-btn-primary" type="button" onClick={() => openAuth("register")}>
                 Crear cuenta y conectar <ArrowRightIcon aria-hidden="true" />
               </button>
             </div>
@@ -416,6 +416,7 @@ const MainApp = () => {
                 <span className="jjx-tile"><ShieldCheckIcon aria-hidden="true" /></span>
                 <span className="jjx-mono">Integraciones Binance + Bybit P2P</span>
               </div>
+              <ShieldVisual />
               <table>
                 <caption className="sr-only">Permisos de las APIs conectadas</caption>
                 <thead>
@@ -446,8 +447,10 @@ const MainApp = () => {
             </div>
           </section>
 
-          <section className="landing-section landing-split landing-split-reverse" aria-labelledby="landing-currencies-title">
-            <div className="landing-card landing-profit-card jjx-spot jjx-tilt" data-reveal aria-label="Ejemplo ilustrativo de beneficio por moneda">
+          <section className="landing-section landing-split landing-split-reverse landing-glow" aria-labelledby="landing-currencies-title">
+            <div className="landing-card landing-profit-card jjx-spot jjx-tilt" data-loop data-reveal aria-label="Ejemplo ilustrativo de beneficio por moneda">
+              <Coin3D symbol="€" className="split-coin is-top" />
+              <Coin3D symbol="$" className="split-coin is-bottom" />
               <div className="landing-card-head">
                 <span className="jjx-tile"><ChartBarSquareIcon aria-hidden="true" /></span>
                 <span className="jjx-mono">Beneficio realizado por moneda</span>
@@ -466,27 +469,27 @@ const MainApp = () => {
               <p className="landing-card-note">Ejemplo ilustrativo · cada divisa por separado</p>
             </div>
             <div className="landing-section-copy" data-reveal style={{ "--d": 1 }}>
-              <h2 id="landing-currencies-title"><Words>USD, USDT y EUR no se mezclan como si fueran la misma moneda.</Words></h2>
+              <h2 id="landing-currencies-title"><Words>USD, USDT y EUR</Words>{" "}<span className="landing-accent"><Words from={4}>no se mezclan</Words></span>{" "}<Words from={7}>como si fueran la misma moneda.</Words></h2>
               <p>
                 El beneficio realizado se calcula por moneda con el método FIFO. Cada importe conserva su divisa, para que sepas cuánto ganas de verdad en cada una.
               </p>
               <dl className="landing-principles">
-                <div><dt>Claridad financiera</dt><dd>Cada resultado en su propia unidad de cuenta, fiat o cripto.</dd></div>
-                <div><dt>Decisiones informadas</dt><dd>Simula resultados y revisa las comisiones antes de sacar conclusiones.</dd></div>
-                <div><dt>Control de tus datos</dt><dd>Consulta tus registros y exporta el historial cuando lo necesites.</dd></div>
+                <div><dt><CoinsIcon aria-hidden="true" />Claridad financiera</dt><dd>Cada resultado en su propia unidad de cuenta, fiat o cripto.</dd></div>
+                <div><dt><CalculatorIcon aria-hidden="true" />Decisiones informadas</dt><dd>Simula resultados y revisa las comisiones antes de sacar conclusiones.</dd></div>
+                <div><dt><DocumentArrowDownIcon aria-hidden="true" />Control de tus datos</dt><dd>Consulta tus registros y exporta el historial cuando lo necesites.</dd></div>
               </dl>
             </div>
           </section>
 
-          <section className="landing-section landing-steps" aria-labelledby="landing-steps-title">
+          <section className="landing-section landing-steps landing-band" aria-labelledby="landing-steps-title">
             <div className="landing-section-head" data-reveal>
               <h2 id="landing-steps-title"><Words>En marcha en tres pasos.</Words></h2>
             </div>
             <ol className="landing-step-list" data-reveal>
               {steps.map(([Icon, title, description], index) => (
-                <li key={title} style={{ "--i": index }}>
-                  <span className="landing-step-icon"><Icon aria-hidden="true" /></span>
-                  <h3>{index + 1}. {title}</h3>
+                <li key={title} className="jjx-spot" style={{ "--i": index }}>
+                  <StepVisual index={index} />
+                  <h3><span className="jjx-tile"><Icon aria-hidden="true" /></span>{index + 1}. {title}</h3>
                   <p>{description}</p>
                 </li>
               ))}

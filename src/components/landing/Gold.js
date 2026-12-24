@@ -90,11 +90,12 @@ export const GoldWave = ({ paused = false, theme }) => {
 const CANDLES = Array.from({ length: 34 }, (_, i) => {
   const swing = Math.sin(i * 1.7) * 9 + Math.sin(i * 0.6) * 12;
   const body = 16 + Math.abs(Math.sin(i * 2.3)) * 34;
-  return { x: i * 30 + 8, y: 176 - i * 3.4 - swing, body, down: Math.sin(i * 2.9) > 0.45 };
-});
+  return { i, x: i * 30 + 8, y: 176 - i * 3.4 - swing, body, down: Math.sin(i * 2.9) > 0.45 };
+// The middle fades out behind the text, so nothing is drawn there.
+}).filter(({ x }) => x < 330 || x > 690);
 export const Candles = () => (
   <svg className="gold-candles" viewBox="0 0 1020 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-    {CANDLES.map(({ x, y, body, down }, i) => (
+    {CANDLES.map(({ i, x, y, body, down }) => (
       <g key={x} className={down ? "is-down" : undefined} style={{ "--i": i }}>
         <path d={`M${x + 7} ${y - 13}V${y + body + 13}`} />
         <rect x={x} y={y} width="14" height={body} rx="2" />

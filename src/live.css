@@ -246,14 +246,6 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 /* Permissions appear one after another as the card arrives. */
 .jjx-reveal-ready .is-revealed .landing-permission-mark { animation: jjx-pop 420ms var(--ease-spring) calc(var(--i) * 90ms + 250ms) both; }
 
-/* Steps joined by a line that draws itself */
-.landing-step-list::before { content: ""; position: absolute; top: 28px; left: 28px; right: calc(33.33% - 28px); height: 2px; background: linear-gradient(90deg, rgb(var(--gold)), rgb(var(--rule-strong))); transform-origin: left; }
-.landing-step-list li { position: relative; padding: 0 20px 0 0; border-top: 0; }
-.landing-step-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 20px; border: 1px solid rgb(var(--gold) / 0.45); border-radius: 14px; background: color-mix(in srgb, rgb(var(--gold)) 14%, rgb(var(--canvas))); box-shadow: 0 0 0 8px rgb(var(--canvas)); color: rgb(var(--ink)); }
-.landing-step-icon svg { width: 29px; height: 29px; }
-.jjx-reveal-ready .landing-step-list.is-revealed::before { animation: jjx-grow 1.1s var(--ease-in-out) 150ms both; }
-.jjx-reveal-ready .landing-step-list.is-revealed .landing-step-icon { animation: jjx-pop 460ms var(--ease-spring) calc(var(--i) * 380ms + 100ms) both; }
-@keyframes jjx-grow { from { transform: scaleX(0); } }
 
 /* Pro plan: a light travels around its border */
 @property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -284,11 +276,6 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
   .hero-chip-lock { right: 14px; }
 }
 @media (max-width: 1023px) {
-  .landing-step-list { gap: 28px; }
-  .landing-step-list::before { top: 28px; bottom: 60px; left: 27px; right: auto; width: 2px; height: auto; background: linear-gradient(rgb(var(--gold)), rgb(var(--rule-strong))); transform-origin: top; }
-  .landing-step-list li { min-height: 76px; padding: 4px 0 0 80px; }
-  .landing-step-icon { position: absolute; left: 0; top: 0; }
-  @keyframes jjx-grow { from { transform: scaleY(0); } }
 }
 @media (max-width: 639px) {
   .hero-window-bar small { font-size: 12px; }

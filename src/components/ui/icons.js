@@ -43,7 +43,7 @@ export {
   PiPathDuotone as RouteIcon,
   PiPencilSimpleLineDuotone as PencilSquareIcon,
   PiPlayDuotone as PlayIcon,
-  PiPlugsConnectedDuotone as PlugsIcon,
+  PiPlugChargingDuotone as PlugsIcon,
   PiPlusCircleDuotone as PlusCircleIcon,
   PiReceiptDuotone as ReceiptIcon,
   PiRocketLaunchDuotone as RocketIcon,
