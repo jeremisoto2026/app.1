@@ -1,0 +1,319 @@
+/* JJXCAPITAL · icons, living details and landing scenes.
+   Loops read --loop: they stop off screen, when the visitor pauses them and
+   under reduced motion (index.css). Entrances never use --loop. */
+
+/* ───────── Two-tone icons: ink outline, violet fill, like the logo ───────── */
+svg [opacity="0.2"] { fill: rgb(var(--stamp)); opacity: 0.42; }
+.jjx-notice svg [opacity="0.2"],
+.jjx-stamp svg [opacity="0.2"],
+.jjx-state-icon svg [opacity="0.2"],
+.jjx-btn-primary svg [opacity="0.2"],
+.jjx-button-primary svg [opacity="0.2"] { fill: currentColor; opacity: 0.28; }
+
+.jjx-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgb(var(--stamp) / 0.13);
+  box-shadow: inset 0 0 0 1px rgb(var(--stamp) / 0.2);
+  color: rgb(var(--ink));
+}
+.jjx-tile svg { width: 20px; height: 20px; }
+.jjx-page-head h1 { display: flex; align-items: center; gap: 10px; }
+.jjx-page-head h1 > svg { width: 27px; height: 27px; flex: none; animation: jjx-pop 460ms var(--ease-spring) both; }
+.operation-form legend { display: flex; align-items: center; gap: 8px; }
+.operation-form legend > svg { width: 19px; height: 19px; flex: none; }
+.dashboard-side h2 > svg,
+.dashboard-block-head h2 > svg { display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
+.sim-break-even span > svg { display: inline-block; width: 18px; height: 18px; margin-right: 7px; vertical-align: -4px; }
+
+@keyframes jjx-pop { from { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.08); } }
+@keyframes jjx-ping { from { opacity: 0.6; transform: scale(1); } 70%, to { opacity: 0; transform: scale(3); } }
+
+/* ───────── Small marks ───────── */
+.jjx-live-dot { position: relative; display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--gain)); }
+.jjx-live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; opacity: 0; animation: jjx-ping 2.2s var(--ease-out) 12; animation-play-state: var(--loop, running); }
+.jjx-landing .jjx-live-dot::after { animation-iteration-count: infinite; }
+
+.jjx-coins { display: inline-flex; flex: none; }
+.jjx-coins i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgb(var(--panel-3)); box-shadow: 0 0 0 2px rgb(var(--panel)); color: rgb(var(--ink)); font: 700 12px/1 var(--font-sans); transition: transform var(--dur) var(--ease-spring); }
+.jjx-coins i::before { content: attr(data-symbol); }
+.jjx-coins i:first-child { padding-right: 5px; font-size: 11.5px; }
+.jjx-coins .is-crypto { margin-left: -7px; background: rgb(var(--stamp-strong)); color: #fff; }
+@media (hover: hover) {
+  button:hover > .jjx-coins i:first-child { transform: translateX(-2px); }
+  button:hover > .jjx-coins .is-crypto { transform: translateX(2px); }
+}
+
+.jjx-exchange { display: inline-flex; align-items: center; gap: 8px; }
+.jjx-exchange::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--ink-4)); }
+.jjx-exchange[data-exchange^="binance"]::before { border-radius: 1px; background: rgb(240 185 11); transform: rotate(45deg); }
+.jjx-exchange[data-exchange^="bybit"]::before { background: rgb(247 140 0); }
+
+.jjx-drawn-check { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jjx-drawn-check > * { stroke-dasharray: 1; animation: jjx-draw 380ms var(--ease-out) both; }
+.jjx-drawn-check path { animation-delay: 240ms; }
+
+.jjx-ring { flex: none; width: 26px; height: 26px; transform: rotate(-90deg); fill: none; stroke-width: 5; }
+.jjx-ring circle { stroke: rgb(var(--panel-3)); }
+.jjx-ring .is-value { stroke: rgb(var(--stamp)); stroke-dasharray: var(--ring) 100; animation: jjx-ring 900ms var(--ease-out) both; }
+@keyframes jjx-ring { from { stroke-dasharray: 0 100; } }
+
+/* ───────── Light that follows the pointer along the edge of a panel ───────── */
+@media (hover: hover) {
+  .jjx-panel::after,
+  .jjx-spot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0), rgb(var(--stamp) / 0.85), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur) var(--ease-out);
+  }
+  .jjx-panel:hover::after,
+  .jjx-spot:hover::after { opacity: 1; }
+
+  .jjx-btn-primary::after,
+  .jjx-button-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgb(var(--stamp) / 0.38) 50%, transparent 65%);
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+  .jjx-btn-primary:hover:not(:disabled)::after,
+  .jjx-button-primary:hover:not(:disabled)::after { transform: translateX(100%); transition: transform 620ms var(--ease-out); }
+}
+
+/* ───────── App ───────── */
+.app-backdrop { background: radial-gradient(900px 420px at 82% -120px, rgb(var(--stamp) / 0.13), transparent 70%), rgb(var(--canvas)); }
+
+.jjx-nav-indicator { background: rgb(var(--stamp) / 0.16); }
+.jjx-nav-tab.is-active .jjx-nav-icon { animation: jjx-pop 420ms var(--ease-spring) both; }
+.jjx-nav-tab.is-active .jjx-nav-icon [opacity="0.2"] { opacity: 0.75; }
+.jjx-nav-tab:not(.is-active) .jjx-nav-icon [opacity="0.2"] { fill: currentColor; opacity: 0.2; }
+@media (hover: hover) {
+  .jjx-nav-tab:not(.is-active):hover .jjx-nav-icon { transform: scale(1.1); }
+  .jjx-nav-tab:not(.is-active):hover .jjx-nav-icon [opacity="0.2"] { fill: rgb(var(--stamp)); opacity: 0.5; }
+}
+@media (min-width: 768px) { .jjx-nav-indicator { background: rgb(var(--stamp) / 0.16); } }
+
+.dashboard-kpis dt { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.dashboard-kpis dt .jjx-tile { width: 26px; height: 26px; border-radius: 6px; }
+.dashboard-kpis dt .jjx-tile svg { width: 16px; height: 16px; }
+.dashboard-pro { background: radial-gradient(260px 160px at 100% 0, rgb(var(--stamp) / 0.2), transparent 75%), rgb(var(--panel)); }
+.dashboard-steps li > .jjx-tile { position: absolute; left: 0; top: 16px; }
+
+.profit-chart-plot .is-area { fill: url(#profit-area); }
+.profit-chart-plot .is-line { stroke: rgb(var(--stamp)); stroke-width: 2.25; }
+.profit-chart-plot .is-dot { fill: rgb(var(--stamp)); }
+.profit-chart-plot .is-last { animation: jjx-fade-in 200ms 600ms both; }
+.profit-chart-plot .is-ping { fill: rgb(var(--stamp)); opacity: 0; transform-box: fill-box; transform-origin: center; animation: jjx-ping 1.8s 700ms var(--ease-out) 5; }
+
+.jjx-empty > .jjx-tile { width: 48px; height: 48px; border-radius: 10px; margin-bottom: 4px; animation: jjx-pop 520ms 120ms var(--ease-spring) both; }
+.jjx-empty > .jjx-tile svg { width: 27px; height: 27px; }
+
+/* ───────── Landing: loops ───────── */
+.jjx-landing [data-loop] { --loop: paused; }
+.jjx-landing [data-loop].is-playing { --loop: running; }
+.jjx-landing.is-still, .jjx-landing.is-still [data-loop] { --loop: paused; }
+
+.landing-sky { position: absolute; inset: 0 0 auto; height: 880px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.landing-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(var(--ink) / 0.05) 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, rgb(var(--ink) / 0.05) 1px, transparent 1px) 0 0 / 56px 56px;
+  -webkit-mask-image: radial-gradient(70% 75% at 65% 25%, #000, transparent);
+  mask-image: radial-gradient(70% 75% at 65% 25%, #000, transparent);
+}
+.landing-sky i { position: absolute; width: 900px; height: 700px; background: radial-gradient(closest-side, rgb(var(--stamp-strong) / 0.3), transparent); animation: jjx-drift 16s ease-in-out infinite alternate; animation-play-state: var(--loop, running); }
+.landing-sky i:first-child { right: -160px; top: -160px; }
+.landing-sky i:last-child { left: -420px; top: 120px; opacity: 0.5; animation-duration: 22s; animation-direction: alternate-reverse; }
+@keyframes jjx-drift { to { transform: translate3d(-70px, 50px, 0) scale(1.12); } }
+
+/* Hero */
+.hero-scene { position: relative; padding: 50px 0; }
+.hero-window { box-shadow: 0 30px 80px -30px rgb(var(--stamp-strong) / 0.45); }
+.hero-window-bar > span { display: inline-flex; align-items: center; gap: 9px; }
+.hero-window-bar > span svg { width: 22px; height: 22px; }
+.hero-window-bar small { display: inline-flex; align-items: center; gap: 8px; }
+.hero-tick { animation: jjx-tick 420ms var(--ease-out) both; }
+@keyframes jjx-tick { from { opacity: 0.2; transform: translateY(6px); } }
+.hero-chart { position: relative; height: 116px; border-bottom: 1px solid rgb(var(--rule)); }
+.hero-chart svg { display: block; width: 100%; height: 100%; }
+.hero-chart path { transition: d 700ms var(--ease-out); }
+.hero-chart .is-line { fill: none; stroke: rgb(var(--stamp)); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.hero-chart-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: rgb(var(--stamp)); box-shadow: 0 0 0 3px rgb(var(--panel)); transition: top 700ms var(--ease-out); }
+.hero-chart-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: jjx-ping 2.2s var(--ease-out) infinite; animation-play-state: var(--loop, running); }
+.hero-orders td .history-kind { margin-left: 10px; }
+.hero-chip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 16px 9px 9px;
+  border: 1px solid rgb(var(--rule-strong));
+  border-radius: 10px;
+  background: rgb(var(--panel-2));
+  box-shadow: 0 14px 34px -12px rgb(var(--shadow-color) / var(--shadow-strength));
+  animation: jjx-float 3.6s ease-in-out infinite alternate;
+  animation-play-state: var(--loop, running);
+}
+.hero-chip strong { display: block; font-size: 13px; font-weight: 650; color: rgb(var(--ink)); }
+.hero-chip small { display: block; margin-top: 1px; font-size: 12px; color: rgb(var(--ink-3)); white-space: nowrap; }
+.hero-chip-order { bottom: 0; left: -22px; }
+.hero-chip-lock { top: 0; right: -18px; animation-delay: -1.8s; }
+.hero-chip-spin { animation: jjx-spin 800ms var(--ease-out); }
+@keyframes jjx-float { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
+.landing-hero-visual figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.landing-pause { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: rgb(var(--ink-3)); font: 600 12.5px/1 var(--font-sans); cursor: pointer; }
+.landing-pause:hover { color: rgb(var(--ink)); }
+.landing-pause svg { width: 13px; height: 13px; }
+@media (prefers-reduced-motion: reduce) { .landing-pause { display: none; } }
+
+/* Moving strip */
+.landing-ticker { max-width: 1200px; margin: 0 auto 28px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.landing-ticker > div { display: flex; width: max-content; animation: jjx-marquee 42s linear infinite; animation-play-state: var(--loop, running); }
+.landing-ticker:hover > div { animation-play-state: paused; }
+.landing-ticker ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.landing-ticker li { display: flex; align-items: center; gap: 10px; padding: 12px 22px; font-size: 15px; font-weight: 600; color: rgb(var(--ink-2)); white-space: nowrap; }
+.landing-ticker svg { width: 22px; height: 22px; color: rgb(var(--ink)); }
+@keyframes jjx-marquee { to { transform: translateX(-50%); } }
+
+.landing-stat-icon { width: 28px; height: 28px; margin-bottom: 6px; color: rgb(var(--ink)); }
+
+/* Features */
+.landing-feature-grid { gap: 16px; }
+.landing-feature { position: relative; display: flex; flex-direction: column; padding: 0 22px 24px; border: 1px solid rgb(var(--rule)); border-radius: 12px; background: rgb(var(--panel)); overflow: hidden; }
+.landing-feature h3 { display: flex; align-items: center; gap: 12px; }
+.landing-feature p { margin-top: 10px; }
+.landing-feature-visual { display: grid; place-items: center; height: 184px; margin: 0 -22px 22px; border-bottom: 1px solid rgb(var(--rule)); background: radial-gradient(60% 90% at 50% 100%, rgb(var(--stamp) / 0.13), transparent), rgb(var(--panel-2) / 0.5); }
+.fv { position: relative; }
+.fv-wire { fill: none; stroke: rgb(var(--rule-strong)); stroke-width: 1.5; }
+.fv-pulse { fill: none; stroke: rgb(var(--stamp)); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 14 120; stroke-dashoffset: 16; animation: fv-run 2.6s linear var(--delay, 0s) infinite; animation-play-state: var(--loop, running); }
+@keyframes fv-run { from { stroke-dashoffset: 16; } to { stroke-dashoffset: -101; } }
+.fv-import { width: min(100%, 520px); aspect-ratio: 520 / 150; }
+.fv-import > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fv-node { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 10px; font-size: 14px; font-weight: 750; color: #17181b; }
+.fv-node.is-binance { left: 13.5%; top: 26.7%; background: rgb(240 185 11); }
+.fv-node.is-bybit { left: 13.5%; top: 73.3%; background: rgb(247 166 0); }
+.fv-node.is-brand { left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; }
+.fv-node.is-brand::before { content: ""; position: absolute; inset: 6px; border-radius: 14px; background: rgb(var(--stamp)); animation: fv-halo 2.6s var(--ease-out) infinite; animation-play-state: var(--loop, running); }
+.fv-node.is-brand svg { position: relative; width: 68px; height: 68px; }
+@keyframes fv-halo { from { opacity: 0.45; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+.fv-node.is-end { left: 86.5%; top: 50%; width: 84px; margin-left: -42px; height: 76px; margin-top: -38px; border: 1px solid rgb(var(--rule-strong)); background: rgb(var(--panel)); }
+.fv-rows { display: grid; gap: 9px; width: 56px; }
+.fv-rows i { height: 7px; border-radius: 4px; background: rgb(var(--stamp)); transform-origin: left; animation: fv-row 2.6s var(--ease-out) infinite; animation-play-state: var(--loop, running); }
+.fv-rows i:nth-child(2) { background: rgb(var(--ink-4)); animation-delay: 0.2s; }
+.fv-rows i:nth-child(3) { background: rgb(var(--ink-4)); animation-delay: 0.4s; }
+@keyframes fv-row { from { transform: scaleX(0.15); } 40%, to { transform: scaleX(1); } }
+
+.fv-currency { display: grid; gap: 12px; width: 100%; margin: 0; padding: 0 22px; list-style: none; }
+.fv-currency li { display: grid; grid-template-columns: 30px minmax(40px, 1fr) auto; align-items: center; gap: 12px; font-size: 14px; }
+.fv-currency li > i, .fv-coin { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(var(--panel-3)); color: rgb(var(--ink)); font: 700 14px/1 var(--font-sans); }
+.jjx-spark { display: block; width: 100%; height: 26px; overflow: visible; fill: none; stroke: rgb(var(--gain)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jjx-spark.is-loss { stroke: rgb(var(--loss)); }
+.landing-profit-card .jjx-spark { height: 40px; margin-bottom: 18px; }
+.jjx-reveal-ready .is-revealed .jjx-spark { animation: jjx-wipe 1.1s var(--ease-in-out) calc(var(--i, 0) * 140ms + 200ms) both; }
+@keyframes jjx-wipe { from { clip-path: inset(-6px 100% -6px 0); } to { clip-path: inset(-6px 0 -6px 0); } }
+
+.fv-sim { width: min(78%, 270px); text-align: center; }
+.fv-sim-track { position: relative; height: 8px; border-radius: 4px; background: rgb(var(--panel-3)); }
+.fv-sim-track i { position: absolute; inset: 0; border-radius: 4px; background: rgb(var(--stamp)); transform-origin: left; transform: scaleX(0.72); animation: fv-fill 4.4s var(--ease-in-out) infinite alternate; animation-play-state: var(--loop, running); }
+.fv-sim-track b { position: absolute; inset: 0; transform: translateX(72%); animation: fv-slide 4.4s var(--ease-in-out) infinite alternate; animation-play-state: var(--loop, running); }
+.fv-sim-track b::before { content: ""; position: absolute; left: -10px; top: -6px; width: 20px; height: 20px; border-radius: 50%; background: rgb(var(--ink)); box-shadow: 0 0 0 4px rgb(var(--stamp) / 0.3); }
+@keyframes fv-fill { from { transform: scaleX(0.3); } to { transform: scaleX(0.85); } }
+@keyframes fv-slide { from { transform: translateX(30%); } to { transform: translateX(85%); } }
+.landing-feature .fv-sim p { display: flex; justify-content: space-between; margin: 16px 0 10px; font-size: 12.5px; }
+.fv-sim strong { font-size: 24px; font-weight: 680; letter-spacing: -0.02em; }
+.fv-sim small { display: block; font-size: 12.5px; color: rgb(var(--ink-3)); }
+
+.fv-arb { display: flex; align-items: center; gap: 6px; }
+.fv-arb svg { width: 120px; height: 80px; }
+.fv-coin { width: 54px; height: 54px; font-size: 23px; box-shadow: inset 0 0 0 1px rgb(var(--rule-strong)); }
+.fv-coin.is-crypto { background: rgb(var(--stamp-strong)); color: #fff; }
+
+.fv-sheet { display: grid; width: 190px; border: 1px solid rgb(var(--rule-strong)); border-radius: 8px; background: rgb(var(--panel)); overflow: hidden; }
+.fv-sheet i { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; padding: 10px 12px; }
+.fv-sheet i + i { border-top: 1px solid rgb(var(--rule)); }
+.fv-sheet i:first-child { background: rgb(var(--stamp) / 0.2); }
+.fv-sheet u { height: 6px; border-radius: 3px; background: rgb(var(--ink-4)); transform-origin: left; animation: fv-row 3.6s var(--ease-out) calc(var(--i) * 0.22s) infinite; animation-play-state: var(--loop, running); }
+.fv-export .jjx-tile { position: absolute; right: -20px; bottom: -14px; width: 48px; height: 48px; border-radius: 10px; background: rgb(var(--stamp-strong)); color: #fff; animation: jjx-float 2.4s ease-in-out infinite alternate; animation-play-state: var(--loop, running); }
+.fv-export .jjx-tile svg { width: 27px; height: 27px; }
+.fv-export .jjx-tile [opacity="0.2"] { fill: #fff; opacity: 0.3; }
+
+/* Permissions appear one after another as the card arrives. */
+.jjx-reveal-ready .is-revealed .landing-permission-mark { animation: jjx-pop 420ms var(--ease-spring) calc(var(--i) * 90ms + 250ms) both; }
+
+/* Steps joined by a line that draws itself */
+.landing-step-list::before { content: ""; position: absolute; top: 28px; left: 28px; right: calc(33.33% - 28px); height: 2px; background: linear-gradient(90deg, rgb(var(--stamp)), rgb(var(--rule-strong))); transform-origin: left; }
+.landing-step-list li { position: relative; padding: 0 20px 0 0; border-top: 0; }
+.landing-step-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 20px; border: 1px solid rgb(var(--stamp) / 0.45); border-radius: 14px; background: color-mix(in srgb, rgb(var(--stamp)) 14%, rgb(var(--canvas))); box-shadow: 0 0 0 8px rgb(var(--canvas)); color: rgb(var(--ink)); }
+.landing-step-icon svg { width: 29px; height: 29px; }
+.jjx-reveal-ready .landing-step-list.is-revealed::before { animation: jjx-grow 1.1s var(--ease-in-out) 150ms both; }
+.jjx-reveal-ready .landing-step-list.is-revealed .landing-step-icon { animation: jjx-pop 460ms var(--ease-spring) calc(var(--i) * 380ms + 100ms) both; }
+@keyframes jjx-grow { from { transform: scaleX(0); } }
+
+/* Pro plan: a light travels around its border */
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.landing-plan { border-radius: 12px; }
+.landing-plan h3 { display: flex; align-items: center; gap: 9px; }
+.landing-plan h3 svg { width: 24px; height: 24px; }
+.landing-plan.is-pro {
+  border-color: transparent;
+  background:
+    radial-gradient(340px 220px at 100% 0, rgb(var(--stamp) / 0.17), transparent 75%) padding-box,
+    linear-gradient(rgb(var(--panel)), rgb(var(--panel))) padding-box,
+    conic-gradient(from var(--turn), rgb(var(--stamp) / 0.35), rgb(var(--stamp)) 12%, rgb(var(--stamp) / 0.35) 30%, rgb(var(--stamp) / 0.35)) border-box;
+  animation: jjx-turn 7s linear infinite;
+  animation-play-state: var(--loop, running);
+}
+@keyframes jjx-turn { to { --turn: 360deg; } }
+
+/* Closing call */
+.landing-cta { border-radius: 14px; background: radial-gradient(60% 90% at 50% 0, rgb(var(--stamp-strong) / 0.28), transparent), rgb(var(--panel)); }
+.landing-cta-mark { position: relative; display: block; width: 68px; height: 68px; margin: 0 auto 28px; }
+.landing-cta-mark svg { position: relative; width: 68px; height: 68px; }
+.landing-cta-mark::before, .landing-cta-mark::after { content: ""; position: absolute; inset: 0; border: 1px solid rgb(var(--stamp)); border-radius: 16px; opacity: 0; animation: jjx-ring-out 3.6s var(--ease-out) infinite; animation-play-state: var(--loop, running); }
+.landing-cta-mark::after { animation-delay: -1.8s; }
+@keyframes jjx-ring-out { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
+
+@media (max-width: 1239px) {
+  .hero-chip-order { left: 14px; }
+  .hero-chip-lock { right: 14px; }
+}
+@media (max-width: 1023px) {
+  .landing-step-list { gap: 28px; }
+  .landing-step-list::before { top: 28px; bottom: 60px; left: 27px; right: auto; width: 2px; height: auto; background: linear-gradient(rgb(var(--stamp)), rgb(var(--rule-strong))); transform-origin: top; }
+  .landing-step-list li { min-height: 76px; padding: 4px 0 0 80px; }
+  .landing-step-icon { position: absolute; left: 0; top: 0; }
+  @keyframes jjx-grow { from { transform: scaleY(0); } }
+}
+@media (max-width: 639px) {
+  .hero-window-bar small { font-size: 12px; }
+  .landing-ticker { margin-bottom: 20px; }
+  .landing-ticker li { padding: 10px 16px; font-size: 14px; }
+  .landing-feature { padding: 0 18px 22px; }
+  .landing-feature-visual { height: 168px; margin: 0 -18px 20px; }
+  .fv-node { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+  .fv-node.is-brand, .fv-node.is-brand svg { width: 56px; height: 56px; }
+  .fv-node.is-brand { margin: -28px 0 0 -28px; }
+  .fv-node.is-end { width: 64px; margin-left: -32px; height: 62px; margin-top: -31px; }
+  .fv-rows { width: 42px; }
+}
+@media (max-width: 639px) {
+  .dashboard-kpis > div:nth-child(n + 3) dt { flex-direction: column; align-items: flex-start; gap: 6px; }
+}

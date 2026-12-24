@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { ArrowsRightLeftIcon, CoinsIcon, RouteIcon, TagIcon, TargetIcon } from "./ui/icons";
 import { TabIndicator } from "./ui/motion";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
@@ -55,7 +56,7 @@ export default function UnifiedSimulator() {
     <div className="jjx-screen p-4 text-white md:p-8">
       <div className="mx-auto max-w-6xl space-y-4">
         <header className="jjx-page-head"><div>
-          <h1>Simulador</h1>
+          <h1><ArrowsRightLeftIcon aria-hidden="true" />Simulador</h1>
           <p>Calcula un escenario con tus precios y comisiones. No ejecuta órdenes.</p>
         </div></header>
         <div className="jjx-tabs w-fit max-w-full" role="group" aria-label="Tipo de simulación">
@@ -67,14 +68,14 @@ export default function UnifiedSimulator() {
           <form className="jjx-panel operation-form" onSubmit={(event) => event.preventDefault()}>
             {mode === "cross" && (
               <fieldset>
-                <legend>Ruta</legend>
+                <legend><RouteIcon aria-hidden="true" />Ruta</legend>
                 <div className="operation-field"><Label id="sim-field-1-label" htmlFor="sim-field-1">Exchange de origen</Label><Select value={source} onValueChange={setSource}><SelectTrigger id="sim-field-1" aria-labelledby="sim-field-1-label"><SelectValue /></SelectTrigger><SelectContent>{EXCHANGES.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
                 <div className="operation-field"><Label id="sim-field-2-label" htmlFor="sim-field-2">Exchange de destino</Label><Select value={destination} onValueChange={setDestination}><SelectTrigger id="sim-field-2" aria-labelledby="sim-field-2-label"><SelectValue /></SelectTrigger><SelectContent>{EXCHANGES.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
                 {sameExchange && <p role="alert" className="jjx-notice jjx-notice-loss is-wide">Selecciona exchanges de origen y destino diferentes.</p>}
               </fieldset>
             )}
             <fieldset>
-              <legend>Capital</legend>
+              <legend><CoinsIcon aria-hidden="true" />Capital</legend>
               <div className="operation-field"><Label id="sim-field-3-label" htmlFor="sim-field-3">Criptomoneda</Label><Select value={crypto} onValueChange={setCrypto}><SelectTrigger id="sim-field-3" aria-labelledby="sim-field-3-label"><SelectValue /></SelectTrigger><SelectContent>{CRYPTOS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
               <div className="operation-field"><Label id="sim-field-4-label" htmlFor="sim-field-4">Moneda</Label><Select value={fiat} onValueChange={setFiat}><SelectTrigger id="sim-field-4" aria-labelledby="sim-field-4-label"><SelectValue /></SelectTrigger><SelectContent>{FIATS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
               <div className="operation-field">
@@ -88,7 +89,7 @@ export default function UnifiedSimulator() {
               <div className="operation-field"><Label htmlFor="sim-field-6">Capital inicial ({startCurrency})</Label><Input id="sim-field-6" type="number" inputMode="decimal" min="0" step="any" placeholder="Ej. 1000" value={capital} onChange={e=>setCapital(e.target.value)} /></div>
             </fieldset>
             <fieldset>
-              <legend>Precios y comisiones</legend>
+              <legend><TagIcon aria-hidden="true" />Precios y comisiones</legend>
               <div className="operation-field"><Label htmlFor="sim-field-7">Precio de compra ({fiat}/{crypto})</Label><Input id="sim-field-7" type="number" inputMode="decimal" min="0" step="any" placeholder="0.00" value={buyPrice} onChange={e=>setBuyPrice(e.target.value)} /></div>
               <div className="operation-field"><Label htmlFor="sim-field-8">Precio de venta ({fiat}/{crypto})</Label><Input id="sim-field-8" type="number" inputMode="decimal" min="0" step="any" placeholder="0.00" value={sellPrice} onChange={e=>setSellPrice(e.target.value)} /></div>
               <div className="operation-field"><Label htmlFor="sim-field-9">Comisión compra (%)</Label><Input id="sim-field-9" type="number" inputMode="decimal" min="0" max="99.99" step="any" value={buyFee} onChange={e=>setBuyFee(e.target.value)} /></div>
@@ -109,7 +110,7 @@ export default function UnifiedSimulator() {
               <div><dt>Equivalente en cripto</dt><dd>{result ? money(result.profitCrypto, crypto) : "—"}</dd></div>
             </dl>
             <div className="sim-break-even">
-              <span>Precio de venta para no perder</span>
+              <span><TargetIcon aria-hidden="true" />Precio de venta para no perder</span>
               <strong>{breakEven ? preciseRate.format(breakEven) + " " + fiat : "—"}</strong>
             </div>
             <p className="jjx-receipt-foot">Estimación con los datos que has escrito. No garantiza que la orden se ejecute a ese precio.</p>

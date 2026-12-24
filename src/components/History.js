@@ -14,7 +14,8 @@ import { calculateArbitrageSessionResult, calculateDashboardMetrics, calculateOp
 import { buildProfessionalExcelXml, downloadExcelXml } from "../utils/spreadsheet";
 import { filterOperations } from "../utils/operationFilters";
 import { 
-  TrashIcon, 
+  ClockIcon,
+  TrashIcon,
   PencilSquareIcon,
   DocumentArrowDownIcon, 
   MagnifyingGlassIcon, 
@@ -26,7 +27,7 @@ import {
   ChevronRightIcon,
   ArrowPathIcon,
   XMarkIcon
-} from "@heroicons/react/24/outline";
+} from "./ui/icons";
 import { format } from 'date-fns';
 import { Label } from "./ui/label";
 import { TabIndicator } from "./ui/motion";
@@ -820,7 +821,7 @@ const History = () => {
       <div className="max-w-6xl mx-auto space-y-6">
         <header className="jjx-page-head">
           <div>
-            <h1>Historial de operaciones</h1>
+            <h1><ClockIcon aria-hidden="true" />Historial de operaciones</h1>
           <p>
             Todas tus compras y ventas, con su beneficio calculado.
           </p>

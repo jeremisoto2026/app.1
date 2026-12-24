@@ -10,24 +10,16 @@ import {
   ShieldCheckIcon,
   SunIcon,
   MoonIcon,
-} from "@heroicons/react/24/outline";
-import {
-  ChartBarIcon as ChartBarSolidIcon,
-  ArrowsRightLeftIcon as ArrowsRightLeftSolidIcon,
-  BoltIcon as BoltSolidIcon,
-  DocumentTextIcon as DocumentTextSolidIcon,
-  ClockIcon as ClockSolidIcon,
-  UserCircleIcon as UserCircleSolidIcon,
-} from "@heroicons/react/24/solid";
+} from "./ui/icons";
 import BrandMark from "./BrandMark";
 
 const tabs = [
-  { id: "dashboard", icon: ChartBarIcon, activeIcon: ChartBarSolidIcon, label: "Resumen", mobileLabel: "Inicio" },
-  { id: "operations", icon: DocumentTextIcon, activeIcon: DocumentTextSolidIcon, label: "Registrar", mobileLabel: "Registrar" },
-  { id: "history", icon: ClockIcon, activeIcon: ClockSolidIcon, label: "Historial", mobileLabel: "Historial" },
-  { id: "sessions", icon: BoltIcon, activeIcon: BoltSolidIcon, label: "Arbitrajes", mobileLabel: "Arbitrajes" },
-  { id: "simulator", icon: ArrowsRightLeftIcon, activeIcon: ArrowsRightLeftSolidIcon, label: "Simulador", mobileLabel: "Simular" },
-  { id: "profile", icon: UserCircleIcon, activeIcon: UserCircleSolidIcon, label: "Perfil", mobileLabel: "Perfil" },
+  { id: "dashboard", icon: ChartBarIcon, label: "Resumen", mobileLabel: "Inicio" },
+  { id: "operations", icon: DocumentTextIcon, label: "Registrar", mobileLabel: "Registrar" },
+  { id: "history", icon: ClockIcon, label: "Historial", mobileLabel: "Historial" },
+  { id: "sessions", icon: BoltIcon, label: "Arbitrajes", mobileLabel: "Arbitrajes" },
+  { id: "simulator", icon: ArrowsRightLeftIcon, label: "Simulador", mobileLabel: "Simular" },
+  { id: "profile", icon: UserCircleIcon, label: "Perfil", mobileLabel: "Perfil" },
 ];
 
 const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleCollapsed, theme, onToggleTheme }) => {
@@ -53,7 +45,7 @@ const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleColl
           <span className="jjx-nav-indicator" aria-hidden="true" />
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
-            const Icon = isActive ? tab.activeIcon : tab.icon;
+            const Icon = tab.icon;
 
             return (
               <button
@@ -65,7 +57,7 @@ const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleColl
                 onClick={() => onTabChange(tab.id)}
                 className={"jjx-nav-tab" + (isActive ? " is-active" : "")}
               >
-                <Icon className="jjx-nav-icon" aria-hidden="true" />
+                <Icon key={isActive ? "on" : "off"} className="jjx-nav-icon" aria-hidden="true" />
                 <span className="jjx-nav-label jjx-nav-label-mobile">{tab.mobileLabel}</span>
                 <span className="jjx-nav-label jjx-nav-label-desktop">{tab.label}</span>
               </button>

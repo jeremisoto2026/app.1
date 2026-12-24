@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import BrandMark from "./BrandMark";
 import { useAuth } from '../contexts/AuthContext';
 import { FaGoogle } from "react-icons/fa";
-import { XMarkIcon, EyeIcon, EyeSlashIcon, ShieldCheckIcon, ExclamationTriangleIcon, CheckCircleIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon, EyeIcon, EyeSlashIcon, ShieldCheckIcon, ExclamationTriangleIcon, CheckCircleIcon, ArrowRightIcon } from "./ui/icons";
 
 const getAuthErrorMessage = (error) => {
   const messages = {

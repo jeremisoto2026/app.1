@@ -12,7 +12,8 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Alert, AlertDescription } from './ui/alert';
-import { PlusCircleIcon } from '@heroicons/react/24/outline';
+import { DrawnCheck } from './ui/marks';
+import { BoltIcon, CoinsIcon, DocumentTextIcon, PlusCircleIcon, TagIcon } from "./ui/icons";
 
 const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
   const { user } = useAuth();
@@ -274,8 +275,9 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
     return (
       <div className="jjx-screen p-4 md:p-8">
         <div className="mx-auto max-w-6xl space-y-5">
-          <header className="jjx-page-head"><div><h1>Registrar operación</h1><p>Registra compras y ventas dentro de un arbitraje.</p></div></header>
+          <header className="jjx-page-head"><div><h1><DocumentTextIcon aria-hidden="true" />Registrar operación</h1><p>Registra compras y ventas dentro de un arbitraje.</p></div></header>
           <div className="jjx-empty">
+          <span className="jjx-tile"><BoltIcon aria-hidden="true" /></span>
           <strong>Aún no tienes un arbitraje</strong>
           <p>Primero crea un arbitraje. Las compras y ventas se guardarán dentro de ese espacio y no se mezclarán con otros pares de monedas.</p>
           {error && <p role="alert" className="text-sm text-loss">{error}</p>}
@@ -291,7 +293,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
       <div className="mx-auto max-w-6xl">
         <header className="jjx-page-head">
           <div>
-            <h1>Registrar operación</h1>
+            <h1><DocumentTextIcon aria-hidden="true" />Registrar operación</h1>
             <p>Anota una compra o una venta. No se envía ninguna orden al exchange.</p>
           </div>
         </header>
@@ -299,7 +301,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
         <form onSubmit={handleSubmit} className="operation-layout">
           <div className="jjx-panel operation-form">
             <fieldset disabled={loading}>
-              <legend>Operación</legend>
+              <legend><DocumentTextIcon aria-hidden="true" />Operación</legend>
               <div className="is-wide">
                 <div className="operation-side" role="group" aria-label="Tipo de operación">
                   <TabIndicator />
@@ -335,7 +337,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
             </fieldset>
 
             <fieldset disabled={loading}>
-              <legend>Importes</legend>
+              <legend><CoinsIcon aria-hidden="true" />Importes</legend>
               {isSale ? (
                 <div className="operation-field">
                   <Label htmlFor="crypto_amount">Cantidad que vendes ({crypto})</Label>
@@ -354,7 +356,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
             </fieldset>
 
             <fieldset disabled={loading}>
-              <legend>Detalles <span>opcionales</span></legend>
+              <legend><TagIcon aria-hidden="true" />Detalles <span>opcionales</span></legend>
               <div className="operation-field">
                 <Label htmlFor="fee">Comisión ({isSale ? fiat : crypto})</Label>
                 <Input id="fee" type="number" inputMode="decimal" min="0" step={isSale ? '0.01' : '0.00000001'} placeholder="0.00" value={formData.fee} onChange={(e) => handleInputChange('fee', e.target.value)} aria-describedby="fee-hint" />
@@ -400,7 +402,7 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
             </section>
 
             {error && <Alert className="jjx-notice jjx-notice-loss"><AlertDescription>{error}</AlertDescription></Alert>}
-            {success && <Alert role="status" aria-live="polite" className="jjx-notice jjx-notice-gain"><AlertDescription>{success}</AlertDescription></Alert>}
+            {success && <Alert role="status" aria-live="polite" className="jjx-notice jjx-notice-gain"><DrawnCheck /><AlertDescription>{success}</AlertDescription></Alert>}
 
             <Button type="submit" disabled={loading} className="w-full jjx-btn-primary">
               {loading ? <><span className="jjx-spinner" aria-hidden="true" /> Guardando…</> : <><PlusCircleIcon aria-hidden="true" /> Guardar operación</>}

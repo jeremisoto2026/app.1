@@ -18,10 +18,11 @@ import {
   ClockIcon,
   CheckCircleIcon,
   BoltIcon,
+  PlugsIcon,
   LockClosedIcon,
   ClipboardDocumentIcon,
   ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+} from "./ui/icons";
 
 const asText = (value, fallback = "") => {
   if (typeof value === "string") return value;
@@ -50,7 +51,7 @@ const formatDate = (timestamp, authDate) => {
 
 const PROFILE_SECTIONS = [
   { id: "account", label: "Cuenta", Icon: UserCircleIcon },
-  { id: "connections", label: "Conexiones", Icon: BoltIcon },
+  { id: "connections", label: "Conexiones", Icon: PlugsIcon },
   { id: "plan", label: "Plan y pagos", Icon: CreditCardIcon },
 ];
 
@@ -455,7 +456,7 @@ export default function Profile({ initialSection = "account" }) {
       <div className="profile-container mx-auto max-w-6xl">
         <div className="jjx-page-head profile-page-heading">
           <div>
-            <h1 className="profile-page-title">Perfil</h1>
+            <h1 className="profile-page-title"><UserCircleIcon aria-hidden="true" />Perfil</h1>
             <p className="profile-page-subtitle">Tu cuenta, tus conexiones y tu plan.</p>
           </div>
         </div>
@@ -515,11 +516,11 @@ export default function Profile({ initialSection = "account" }) {
 
         <section className="profile-surface jjx-panel profile-rows" aria-label="Privacidad y ayuda">
           <div>
-            <ShieldCheckIcon aria-hidden="true" />
+            <span className="jjx-tile"><ShieldCheckIcon aria-hidden="true" /></span>
             <div><h2>Privacidad y acceso</h2><p>Tu historial está separado del de otras cuentas. Cierra la sesión si usas un equipo compartido.</p></div>
           </div>
           <div>
-            <LifebuoyIcon aria-hidden="true" />
+            <span className="jjx-tile"><LifebuoyIcon aria-hidden="true" /></span>
             <div><h2>¿Necesitas ayuda?</h2><p>Escríbenos si tienes problemas con tu cuenta o al registrar una operación. Se abrirá un borrador en Gmail.</p></div>
             <a
               href="https://mail.google.com/mail/?view=cm&fs=1&to=soportejjxcapital%40gmail.com&su=Soporte%20JJXCAPITAL"

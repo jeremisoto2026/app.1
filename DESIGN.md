@@ -8,11 +8,11 @@ A professional workspace for P2P traders: neutral graphite surfaces, dense align
 
 Principles:
 - **Figures first.** Amounts are the largest and brightest thing on a screen. Tables beat cards; numeric columns align right.
-- **Neutral surfaces, meaningful color.** Green is gain or purchase, red is loss or sale, amber is caution. Nothing else is colored inside the app.
+- **Neutral surfaces, meaningful color.** Green is gain or purchase, red is loss or sale, amber is caution. Violet marks identity and the active section, never a value.
 - **Exchange colors are tags only.** Binance yellow and Bybit orange appear on their small marks, never on buttons, backgrounds or headings. JJXCAPITAL is not an official product of either.
 - **One primary button per screen.** White on dark, near-black on light (`--action`). Everything else is secondary.
 - **Explain on demand.** Method notes live in `.jjx-more` ("Cómo se calculan estas cifras"), not in permanent paragraphs.
-- **Flat.** One-pixel lines separate things. No glows, gradients, glass or stacked cards; shadows only on dialogs and menus.
+- **Calm surfaces, living details.** One-pixel lines separate things. Violet light is allowed as a soft backdrop, under the chart line, on the Pro plan and on the edge of a panel under the pointer. No gradient text, glass or cards inside cards.
 
 ## Logo
 
@@ -29,7 +29,7 @@ Inside the app use `src/components/BrandMark.js`, which follows the theme.
 - `public/favicon.svg`: heavier cut of the same mark for 16–32px; follows the light or dark setting of the device. `public/apple-touch-icon.png` is square; iOS rounds it.
 - `public/jjxcapital-logo.svg` (light backgrounds) and `jjxcapital-logo-dark.svg` (dark backgrounds): mark plus name, letters outlined.
 
-The name is set as **JJX** in weight 800 and CAPITAL in 500, dimmer, with 0.01em tracking. The J is the only violet shape in the app; never recolor the mark, add effects or separate the X from the tile. Minimum size 16px.
+The name is set as **JJX** in weight 800 and CAPITAL in 500, dimmer, with 0.01em tracking. Violet belongs to the J and to the accents that echo it (icon fill, active section, chart line); never recolor the mark, add effects or separate the X from the tile. Minimum size 16px.
 
 ## Tokens
 
@@ -81,6 +81,10 @@ Radii are small: 4px for controls inside a group, 6px for buttons and inputs, 8p
 
 One primary (white/black) button per screen; the rest are secondary.
 
+## Icons
+
+One family, Phosphor, exported from `src/components/ui/icons.js`: two-tone for things, bold for controls. Ink outline with a violet fill layer; inside buttons, notices and status badges the fill follows the text color. `.jjx-tile` frames an icon that names a figure or a feature. `src/components/ui/marks.js` holds `CoinPair`, `ExchangeName`, `LiveDot`, `DrawnCheck`, `RateRing` and `Spark`. Each currency has its own line and scale; never draw two currencies on one scale.
+
 ## Motion
 
 Motion explains a change or confirms an action. It never delays work: everything is clickable as soon as it is visible.
@@ -98,7 +102,7 @@ Motion explains a change or confirms an action. It never delays work: everything
 | Buttons | Press to 0.97; trailing arrow moves 3px |
 | Landing | Copy enters in 80ms steps; three sample orders arrive in the product table, then it stays still; sections reveal on scroll |
 
-Rules: rows of a table are never staggered; tab content appears at once; nothing loops except loading. Under `prefers-reduced-motion` movement, delays and counting are removed. Shared code is in `src/components/ui/motion.js`.
+Rules: rows of a table are never staggered; tab content appears at once; loops belong to the landing (`src/live.css`): they stop off screen, with the "Pausar animaciones" button and under reduced motion. Inside the app a pulse repeats a few times and stops. Under `prefers-reduced-motion` movement, delays and counting are removed. Shared code is in `src/components/ui/motion.js`.
 
 ## Components (App.css)
 

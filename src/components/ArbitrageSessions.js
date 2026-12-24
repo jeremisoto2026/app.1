@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../contexts/AuthContext";
-import { ArrowDownTrayIcon, PlusIcon, CheckCircleIcon, PlayIcon, TrashIcon, DocumentPlusIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
+import { CoinPair, ExchangeName, LiveDot } from "./ui/marks";
+import { BoltIcon, ArrowDownTrayIcon, PlusIcon, CheckCircleIcon, PlayIcon, TrashIcon, DocumentPlusIcon, PencilSquareIcon } from "./ui/icons";
 import { TabIndicator } from "./ui/motion";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { calculateArbitrageSessionResult, calculateDashboardMetrics, getAccountingCryptoAmount, getOperationDate } from "../utils/financialCalculations";
@@ -416,7 +417,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
   if (loading) {
     return (
       <div className="jjx-screen"><div className="mx-auto max-w-6xl space-y-5">
-        <header className="jjx-page-head"><h1>Mis arbitrajes</h1></header>
+        <header className="jjx-page-head"><h1><BoltIcon aria-hidden="true" />Mis arbitrajes</h1></header>
         <p className="sr-only" role="status">Cargando tus arbitrajes y operaciones…</p>
         <div className="arbitrage-layout" aria-hidden="true">
           <div className="jjx-panel history-loading">{[0, 1, 2].map((row) => <div key={row} className="jjx-skeleton" />)}</div>
@@ -441,7 +442,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
     <div className="jjx-screen"><div className="mx-auto max-w-6xl space-y-5">
       <header className="jjx-page-head">
           <div>
-            <h1>Mis arbitrajes</h1>
+            <h1><BoltIcon aria-hidden="true" />Mis arbitrajes</h1>
             <p>Cada par de monedas, con sus propias compras, ventas y resultado.</p>
           </div>
           <button type="button" onClick={() => { setError(""); setShowCreate(true); }} disabled={loadFailed} className={selectedSession ? "jjx-button-secondary" : "jjx-button-primary"}><PlusIcon className="h-4 w-4" /> Nuevo arbitraje</button>
@@ -499,6 +500,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
         <button type="button" onClick={loadData} className="jjx-button-secondary">Volver a intentar</button>
       ) : !selectedSession ? (
         <div className="jjx-empty">
+          <span className="jjx-tile"><BoltIcon aria-hidden="true" /></span>
           <strong>Crea tu primer arbitraje</strong>
           <p>Por ejemplo, EUR / USDT. Cada arbitraje guarda sus propias compras, ventas y resultado.</p>
           <button type="button" onClick={() => setShowCreate(true)} className="jjx-button-primary mt-2"><PlusIcon className="h-4 w-4" /> Crear arbitraje</button>
@@ -518,6 +520,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
                 {items.map(item => (
                   <li key={item.id}>
                     <button type="button" aria-current={selected === item.id ? "true" : undefined} onClick={() => openSession(item.id)}>
+                      <CoinPair fiat={item.fiat} crypto={item.crypto} />
                       <strong>{item.name}</strong>
                       <span>{pair(item)}</span>
                       <b className={toneOf(resultById[item.id].profit)}>{money(resultById[item.id].profit, resultById[item.id].baseCurrency)}</b>
@@ -532,9 +535,10 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
         <div className="arbitrage-detail">
           <section className="jjx-panel arbitrage-summary" aria-labelledby="arbitrage-title">
             <header>
+              <CoinPair fiat={selectedSession.fiat} crypto={selectedSession.crypto} />
               <div>
                 <h2 id="arbitrage-title">{selectedSession.name}</h2>
-                <p><span className={"jjx-stamp " + (isActive ? "jjx-stamp-gain" : "jjx-stamp-muted")}>{isActive ? "En curso" : "Terminado"}</span> {pair(selectedSession)} · {selectedSession.strategy || "Comercio P2P"}</p>
+                <p><span className={"jjx-stamp " + (isActive ? "jjx-stamp-gain" : "jjx-stamp-muted")}>{isActive && <LiveDot />}{isActive ? "En curso" : "Terminado"}</span> {pair(selectedSession)} · {selectedSession.strategy || "Comercio P2P"}</p>
               </div>
               <div className="arbitrage-actions">
                 {isActive && <button type="button" onClick={() => onOpenOperations?.(selectedSession.id)} className="jjx-button-primary"><DocumentPlusIcon className="h-4 w-4" /> Registrar compra/venta</button>}
@@ -603,7 +607,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
                     <tr key={item.id}>
                       <td className="is-date">{formatDate(item.timestamp)}</td>
                       <td className="is-kind"><span className={"history-kind" + (item.operation_type === "Venta" ? " is-sale" : "")}>{item.operation_type || "—"}</span></td>
-                      <td className="is-exchange">{item.exchange || "—"}</td>
+                      <td className="is-exchange"><ExchangeName name={item.exchange} /></td>
                       <td className="is-qty">{money(item.crypto_amount, item.crypto || selectedSession.crypto)}</td>
                       <td className="is-rate">{item.exchange_rate ? preciseRate.format(item.exchange_rate) : "—"}</td>
                       <td className="is-fiat">{money(item.fiat_amount, item.fiat || selectedSession.fiat)}</td>

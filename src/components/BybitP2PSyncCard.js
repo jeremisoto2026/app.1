@@ -6,7 +6,7 @@ import {
   LinkIcon,
   ShieldCheckIcon,
   XCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "./ui/icons";
 import { useAuth } from "../contexts/AuthContext";
 
 const callApi = async (user, path, method = "GET", body) => {

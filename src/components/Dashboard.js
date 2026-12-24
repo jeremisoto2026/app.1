@@ -11,6 +11,18 @@ import { formatCurrencyAmount } from "../utils/numberFormatting";
 import { loadBybitPreviewOperations } from "../utils/bybitP2POperations";
 import {
   ArrowRightIcon,
+  CalculatorIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  CoinsIcon,
+  CrownIcon,
+  DocumentArrowDownIcon,
+  DocumentTextIcon,
+  PlugsIcon,
+  StackIcon,
+  TrendUpIcon,
+  BoltIcon,
+  ChartBarIcon,
   ChartBarSquareIcon,
   DocumentPlusIcon,
   ShieldCheckIcon,
@@ -18,8 +30,9 @@ import {
   SunIcon,
   ExclamationTriangleIcon,
   MoonIcon,
-} from "@heroicons/react/24/outline";
+} from "./ui/icons";
 import BrandMark from "./BrandMark";
+import { CoinPair, ExchangeName, LiveDot, RateRing } from "./ui/marks";
 
 const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
 
@@ -215,7 +228,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
     return (
       <div className="jjx-screen dashboard-page">
         <div className="dashboard-container">
-          <header className="jjx-page-head"><h1>Resumen</h1></header>
+          <header className="jjx-page-head"><h1><ChartBarIcon aria-hidden="true" />Resumen</h1></header>
           <p className="sr-only" role="status">Preparando tu resumen</p>
           <div className="dashboard-loading" aria-hidden="true">
             <div className="jjx-panel dashboard-kpis">
@@ -296,7 +309,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
         </header>
 
         <header className="jjx-page-head">
-          <h1>Resumen</h1>
+          <h1><ChartBarIcon aria-hidden="true" />Resumen</h1>
           <div className="dashboard-welcome-actions">
             <button type="button" className="jjx-btn jjx-btn-primary" onClick={onOpenOperations}>
               <DocumentPlusIcon aria-hidden="true" /> Registrar operación
@@ -307,16 +320,16 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
         <section aria-label="Indicadores principales">
           <dl className="jjx-panel dashboard-kpis">
             <div>
-              <dt>Beneficio realizado</dt>
+              <dt><span className="jjx-tile"><CoinsIcon aria-hidden="true" /></span>Beneficio realizado</dt>
               <dd>{renderProfit(profitEntries, "Aparecerá cuando cierres ventas con su coste de compra.")}</dd>
             </div>
             <div className="is-month">
-              <dt>Beneficio en 30 días</dt>
+              <dt><span className="jjx-tile"><TrendUpIcon aria-hidden="true" /></span>Beneficio en 30 días</dt>
               <dd>{renderProfit(monthlyEntries, "Aún no hay resultados recientes.")}</dd>
             </div>
-            <div><dt>Operaciones</dt><dd><AnimatedFigure value={metrics.totalOperations} play={playFigures} format={wholeNumber} /></dd></div>
-            <div><dt>Cerradas</dt><dd><AnimatedFigure value={metrics.closedSales} play={playFigures} format={wholeNumber} /></dd></div>
-            <div><dt>Tasa de éxito</dt><dd>{metrics.closedSales ? <AnimatedFigure value={metrics.successRate} play={playFigures} format={(shown) => shown.toFixed(1).replace(".", ",") + " %"} /> : "—"}</dd></div>
+            <div><dt><span className="jjx-tile"><StackIcon aria-hidden="true" /></span>Operaciones</dt><dd><AnimatedFigure value={metrics.totalOperations} play={playFigures} format={wholeNumber} /></dd></div>
+            <div><dt><span className="jjx-tile"><CheckCircleIcon aria-hidden="true" /></span>Cerradas</dt><dd><AnimatedFigure value={metrics.closedSales} play={playFigures} format={wholeNumber} /></dd></div>
+            <div><dt><RateRing value={metrics.closedSales ? metrics.successRate : 0} />Tasa de éxito</dt><dd>{metrics.closedSales ? <AnimatedFigure value={metrics.successRate} play={playFigures} format={(shown) => shown.toFixed(1).replace(".", ",") + " %"} /> : "—"}</dd></div>
           </dl>
           <details className="jjx-more">
             <summary>Cómo se calculan estas cifras</summary>
@@ -334,7 +347,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
           {metrics.totalOperations > 0 ? (
             <section className="jjx-panel dashboard-recent" aria-labelledby="dashboard-recent-heading">
               <header className="dashboard-block-head">
-                <h2 id="dashboard-recent-heading">Últimas operaciones</h2>
+                <h2 id="dashboard-recent-heading"><ClockIcon aria-hidden="true" />Últimas operaciones</h2>
                 <button type="button" className="jjx-link" onClick={onOpenHistory}>Ver historial <ArrowRightIcon aria-hidden="true" /></button>
               </header>
               <table>
@@ -353,7 +366,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
                     <tr key={operation.id}>
                       <td className="is-date is-soft">{operation.date ? recentDate.format(operation.date) : "Sin fecha"}</td>
                       <td className="is-kind"><span className={"history-kind" + (operation.operation_type === "Venta" ? " is-sale" : "")}>{operation.operation_type || "—"}</span></td>
-                      <td className="is-exchange">{operation.exchange || "—"}</td>
+                      <td className="is-exchange"><ExchangeName name={operation.exchange} /></td>
                       <td className="is-qty is-strong">{formatPrecise(operation.crypto_amount)} {operation.crypto || ""}</td>
                       <td className="is-rate">{formatPrecise(operation.exchange_rate)}</td>
                       <td className="is-fiat is-strong">{operation.fiat ? formatAmount(operation.fiat_amount, operation.fiat) : formatPrecise(operation.fiat_amount)}</td>
@@ -366,9 +379,9 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
             <section className="jjx-panel dashboard-start" aria-labelledby="dashboard-start-heading">
               <h2 id="dashboard-start-heading">Empieza tu registro</h2>
               <ol className="dashboard-steps">
-                <li><strong>Registra primero las compras</strong><p>Guarda la cantidad recibida, el coste y las comisiones.</p></li>
-                <li><strong>Introduce ventas con sus datos reales</strong><p>Usa la moneda de cotización correcta y la fecha de la operación.</p></li>
-                <li><strong>Revisa y exporta el historial</strong><p>Comprueba los filtros y conserva una copia de tus registros.</p></li>
+                <li><span className="jjx-tile"><DocumentTextIcon aria-hidden="true" /></span><strong>Registra primero las compras</strong><p>Guarda la cantidad recibida, el coste y las comisiones.</p></li>
+                <li><span className="jjx-tile"><CalculatorIcon aria-hidden="true" /></span><strong>Introduce ventas con sus datos reales</strong><p>Usa la moneda de cotización correcta y la fecha de la operación.</p></li>
+                <li><span className="jjx-tile"><DocumentArrowDownIcon aria-hidden="true" /></span><strong>Revisa y exporta el historial</strong><p>Comprueba los filtros y conserva una copia de tus registros.</p></li>
               </ol>
             </section>
           )}
@@ -378,7 +391,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
           <div className="dashboard-aside">
             <section className="jjx-panel dashboard-arbitrages" aria-labelledby="dashboard-arbitrages-heading">
               <header className="dashboard-block-head">
-                <h2 id="dashboard-arbitrages-heading">Arbitrajes en curso{activeArbitrages.length > 0 && <small>{activeArbitrages.length}</small>}</h2>
+                <h2 id="dashboard-arbitrages-heading"><BoltIcon aria-hidden="true" />Arbitrajes en curso{activeArbitrages.length > 0 && <small>{activeArbitrages.length}</small>}</h2>
                 {activeArbitrages.length > 0 && <button type="button" className="jjx-link" onClick={() => onOpenArbitrages()}>Ver todos</button>}
               </header>
               {activeArbitrages.length > 0 ? (
@@ -386,6 +399,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
                   {activeArbitrages.slice(0, ARBITRAGE_LIMIT).map((session) => (
                     <li key={session.id}>
                       <button type="button" onClick={() => onOpenArbitrages(session.id)}>
+                        <CoinPair fiat={session.fiat} crypto={session.crypto} />
                         <span><strong>{session.name}</strong><small>{session.fiat || "EUR"} / {session.crypto || "USDT"}</small></span>
                         <span>
                           <strong className={session.result.profit > 0 ? "jjx-gain" : session.result.profit < 0 ? "jjx-loss" : ""}>{formatAmount(session.result.profit, session.result.baseCurrency)}</strong>
@@ -405,6 +419,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
 
             <section className="jjx-panel dashboard-side" aria-labelledby="dashboard-exchanges-promo-heading">
               <h2 id="dashboard-exchanges-promo-heading">
+                <PlugsIcon aria-hidden="true" />
                 {bothExchangesConnected
                   ? "Binance y Bybit están conectadas."
                   : connectedExchangeCount === 1 ? "Ya tienes una conexión activa." : "Conecta Binance y Bybit."}
@@ -425,6 +440,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
                     <span>{name}</span>
                     {exchangeConnectionsKnown && (
                       <small className={"jjx-stamp " + (exchangeConnections[key] ? "jjx-stamp-gain" : "jjx-stamp-muted")}>
+                        {exchangeConnections[key] && <LiveDot />}
                         {exchangeConnections[key] ? "Conectado" : "Pendiente"}
                       </small>
                     )}
@@ -446,8 +462,8 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
             </section>
 
             {hasActivePro === false && (
-              <section className="jjx-panel dashboard-side" aria-labelledby="dashboard-pro-promo-heading">
-                <h2 id="dashboard-pro-promo-heading">JJXCAPITAL Pro</h2>
+              <section className="jjx-panel dashboard-side dashboard-pro" aria-labelledby="dashboard-pro-promo-heading">
+                <h2 id="dashboard-pro-promo-heading"><CrownIcon aria-hidden="true" />JJXCAPITAL Pro</h2>
                 <p>Arbitrajes ilimitados, movimientos y exportaciones sin tope.</p>
                 <div className="dashboard-pro-price"><strong>15 USDT</strong><span>por 30 días</span></div>
                 <p>{paymentsPaused ? "Disponible al terminar la beta gratuita." : "Se activa al confirmar el pago."}</p>

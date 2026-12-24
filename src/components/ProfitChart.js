@@ -125,6 +125,12 @@ const ProfitChart = ({ salesByCurrency, undated = {} }) => {
         onKeyDown={handleKeys}
       >
         <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden="true">
+          <defs>
+            <linearGradient id="profit-area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="rgb(var(--stamp))" stopOpacity="0.3" />
+              <stop offset="1" stopColor="rgb(var(--stamp))" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
           {ticks.map((tick) => (
             <g key={tick}>
               <line className={tick === 0 ? "is-zero" : "is-grid"} x1={PAD.left} x2={right} y1={y(tick)} y2={y(tick)} />
@@ -140,7 +146,7 @@ const ProfitChart = ({ salesByCurrency, undated = {} }) => {
               <path className="is-line" d={line} pathLength="1" />
               {point
                 ? <><line className="is-cursor" x1={x(point.time)} x2={x(point.time)} y1={PAD.top} y2={HEIGHT - PAD.bottom} /><circle className="is-dot" cx={x(point.time)} cy={y(point.total)} r="5" /></>
-                : <circle className="is-dot is-last" cx={right} cy={y(total)} r="4" />}
+                : <><circle className="is-ping" cx={right} cy={y(total)} r="4" /><circle className="is-dot is-last" cx={right} cy={y(total)} r="4" /></>}
             </g>
           )}
         </svg>
