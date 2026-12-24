@@ -1113,10 +1113,10 @@
   transition: background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), backdrop-filter var(--dur);
 }
 .landing-header.is-scrolled {
-  background: rgb(var(--canvas) / 0.94);
+  background: rgb(var(--canvas) / 0.8);
   border-bottom-color: rgb(var(--rule));
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
 }
 .landing-header-inner {
   display: flex;
@@ -1143,10 +1143,10 @@
 .landing-brand { display: inline-flex; align-items: center; gap: 11px; color: rgb(var(--ink)); text-decoration: none; font-weight: 800; font-size: 17px; letter-spacing: 0.01em; }
 .landing-brand-mark { display: block; width: 38px; height: 38px; border-radius: 6px; }
 .landing-brand svg { display: block; width: 38px; height: 38px; }
-.jjx-mark-tile { fill: #161a21; }
-.jjx-mark-ring { fill: none; stroke: #f7c446; stroke-width: 1.5; stroke-opacity: 0.6; }
+.jjx-mark-tile { fill: #131b33; }
+.jjx-mark-ring { fill: none; stroke: #ffcd3c; stroke-width: 1.5; stroke-opacity: 0.55; }
 .jjx-mark-x { fill: #fff; }
-.jjx-mark-j { fill: #f7c446; }
+.jjx-mark-j { fill: #ffcd3c; }
 .jjx-brand-dim { font-weight: 500; color: rgb(var(--ink-3)); }
 
 .landing-main { position: relative; z-index: 1; display: block; }

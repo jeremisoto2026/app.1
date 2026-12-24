@@ -36,12 +36,10 @@ import {
 } from "./components/ui/icons";
 import "./App.css";
 import "./live.css";
-import "./gold.css";
-import { Coin3D, LiveDot, Spark } from "./components/ui/marks";
+import "./night.css";
+import { LiveDot, Spark } from "./components/ui/marks";
 import BrandMark from "./components/BrandMark";
-import { FeatureTicker, FeatureVisual, HeroPreview, ShieldVisual, StepVisual } from "./components/landing/Visuals";
-import { Candles, GoldWave, Words } from "./components/landing/Gold";
-
+import { ClosingLine, FeatureTicker, FeatureVisual, HeroPreview, ShieldVisual, StepVisual, Words } from "./components/landing/Visuals";
 
 const stats = [
   { icon: PlugsIcon, value: 2, label: "exchanges P2P conectables", suffix: "" },
@@ -181,8 +179,8 @@ const useVisibleLoops = (active) => {
   }, [active]);
 };
 
-// A soft light follows the pointer over panels, and .jjx-tilt pieces lean towards
-// it. CSS draws both from --mx, --my, --ax, --ay and --tilt.
+// A soft light follows the pointer along the edge of a panel (--mx, --my), and the
+// product window of the hero leans towards it.
 const useSpotlight = () => {
   useEffect(() => {
     if (typeof window.matchMedia !== "function" || !window.matchMedia("(hover: hover)").matches || prefersReducedMotion()) return undefined;
@@ -193,18 +191,18 @@ const useSpotlight = () => {
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const panel = event.target.closest?.(".jjx-panel, .jjx-spot, .jjx-tilt");
-        if (leaning && leaning !== panel) leaning.style.setProperty("--tilt", "0deg");
+        if (leaning && leaning !== panel) leaning.style.rotate = "";
         leaning = panel?.classList.contains("jjx-tilt") ? panel : null;
         if (!panel) return;
         const box = panel.getBoundingClientRect();
-        panel.style.setProperty("--mx", event.clientX - box.left + "px");
-        panel.style.setProperty("--my", event.clientY - box.top + "px");
-        if (!leaning) return;
+        if (!leaning) {
+          panel.style.setProperty("--mx", event.clientX - box.left + "px");
+          panel.style.setProperty("--my", event.clientY - box.top + "px");
+          return;
+        }
         const across = (event.clientX - box.left) / box.width - 0.5;
         const down = (event.clientY - box.top) / box.height - 0.5;
-        panel.style.setProperty("--ax", (-down).toFixed(3));
-        panel.style.setProperty("--ay", (across || 0.001).toFixed(3));
-        panel.style.setProperty("--tilt", (Math.hypot(across, down) * 12).toFixed(1) + "deg");
+        panel.style.rotate = `${(-down).toFixed(3)} ${(across || 0.001).toFixed(3)} 0 ${(Math.hypot(across, down) * 9).toFixed(1)}deg`;
       });
     };
     document.addEventListener("pointermove", move, { passive: true });
@@ -295,7 +293,7 @@ const MainApp = () => {
   if (!user) {
     return (
       <div className={"jjx-landing" + (loopsPaused ? " is-still" : "")}>
-        <div className="landing-sky" data-loop aria-hidden="true"><i /><i /><GoldWave paused={loopsPaused} theme={theme} /></div>
+        <div className="landing-sky" aria-hidden="true" />
         <header className={`landing-header ${scrolled ? "is-scrolled" : ""}`}>
           <div className="landing-header-inner">
             <BrandLockup />
@@ -322,9 +320,9 @@ const MainApp = () => {
                 <LiveDot />
                 {paymentsPaused ? "Beta gratuita · Plazas limitadas" : "Binance P2P + Bybit P2P · Importación en vivo"}
               </span>
-              <h1 id="landing-title" className="landing-enter" style={{ "--d": 1 }}>
+              <h1 id="landing-title">
                 <Words>Binance + Bybit.</Words>
-                <span className="landing-gold">Todo tu P2P, bajo control.</span>
+                <span className="landing-headline"><Words from={2}>Todo tu P2P, bajo control.</Words></span>
               </h1>
               <p className="landing-lead landing-enter" style={{ "--d": 2 }}>
                 Conecta Binance P2P y Bybit P2P con APIs de solo lectura. JJXCAPITAL importa automáticamente las órdenes completadas desde el momento de conexión y las organiza junto a tus sesiones de arbitraje.
@@ -332,7 +330,7 @@ const MainApp = () => {
 
               <div className="landing-hero-actions landing-enter" style={{ "--d": 3 }}>
                 <button
-                  className="jjx-btn jjx-btn-primary jjx-btn-lg is-glinting"
+                  className="jjx-btn jjx-btn-primary jjx-btn-lg"
                   type="button"
                   onClick={() => openAuth("register")}
                   aria-label="Crear una cuenta gratis"
@@ -378,14 +376,14 @@ const MainApp = () => {
 
           <section className="landing-section landing-features" id="funciones" aria-labelledby="landing-features-title">
             <div className="landing-section-head" data-reveal>
-              <h2 id="landing-features-title"><Words>Todo lo esencial, en un panel profesional.</Words></h2>
+              <h2 id="landing-features-title">Todo lo esencial, en un panel profesional.</h2>
               <p>Herramientas para organizar operaciones manuales y órdenes P2P sincronizadas, revisar resultados y simular escenarios con claridad.</p>
             </div>
             <ul className="landing-feature-grid">
               {features.map((feature, index) => {
                 const Icon = feature.icon;
                 return (
-                  <li key={feature.title} className={"landing-feature jjx-spot jjx-tilt" + (feature.wide ? " is-wide" : "")} data-reveal style={{ "--d": index % 3 }}>
+                  <li key={feature.title} className={"landing-feature jjx-spot" + (feature.wide ? " is-wide" : "")} data-reveal style={{ "--d": index % 3 }}>
                     <FeatureVisual name={feature.visual} />
                     <h3><span className="jjx-tile"><Icon aria-hidden="true" /></span>{feature.title}</h3>
                     <p>{feature.description}</p>
@@ -397,7 +395,7 @@ const MainApp = () => {
 
           <section className="landing-section landing-split landing-band" id="seguridad" aria-labelledby="landing-exchanges-title">
             <div className="landing-section-copy" data-reveal>
-              <h2 id="landing-exchanges-title"><Words>Tus exchanges, en automático.</Words>{" "}<span className="landing-accent"><Words from={4}>Tus fondos, fuera de alcance.</Words></span></h2>
+              <h2 id="landing-exchanges-title">Tus exchanges, en automático. <span className="landing-accent">Tus fondos, fuera de alcance.</span></h2>
               <p>
                 Conecta Binance y/o Bybit mediante APIs limitadas a consulta. JJXCAPITAL comprueba las órdenes P2P completadas y las incorpora a tu historial desde el momento en que conectas cada API.
               </p>
@@ -411,7 +409,7 @@ const MainApp = () => {
               </button>
             </div>
 
-            <div className="landing-card landing-permission-card jjx-spot jjx-tilt" data-reveal style={{ "--d": 1 }}>
+            <div className="landing-card landing-permission-card jjx-spot" data-reveal style={{ "--d": 1 }}>
               <div className="landing-card-head">
                 <span className="jjx-tile"><ShieldCheckIcon aria-hidden="true" /></span>
                 <span className="jjx-mono">Integraciones Binance + Bybit P2P</span>
@@ -447,10 +445,8 @@ const MainApp = () => {
             </div>
           </section>
 
-          <section className="landing-section landing-split landing-split-reverse landing-glow" aria-labelledby="landing-currencies-title">
-            <div className="landing-card landing-profit-card jjx-spot jjx-tilt" data-loop data-reveal aria-label="Ejemplo ilustrativo de beneficio por moneda">
-              <Coin3D symbol="€" className="split-coin is-top" />
-              <Coin3D symbol="$" className="split-coin is-bottom" />
+          <section className="landing-section landing-split landing-split-reverse" aria-labelledby="landing-currencies-title">
+            <div className="landing-card landing-profit-card jjx-spot" data-reveal aria-label="Ejemplo ilustrativo de beneficio por moneda">
               <div className="landing-card-head">
                 <span className="jjx-tile"><ChartBarSquareIcon aria-hidden="true" /></span>
                 <span className="jjx-mono">Beneficio realizado por moneda</span>
@@ -469,7 +465,7 @@ const MainApp = () => {
               <p className="landing-card-note">Ejemplo ilustrativo · cada divisa por separado</p>
             </div>
             <div className="landing-section-copy" data-reveal style={{ "--d": 1 }}>
-              <h2 id="landing-currencies-title"><Words>USD, USDT y EUR</Words>{" "}<span className="landing-accent"><Words from={4}>no se mezclan</Words></span>{" "}<Words from={7}>como si fueran la misma moneda.</Words></h2>
+              <h2 id="landing-currencies-title">USD, USDT y EUR <span className="landing-accent">no se mezclan</span> como si fueran la misma moneda.</h2>
               <p>
                 El beneficio realizado se calcula por moneda con el método FIFO. Cada importe conserva su divisa, para que sepas cuánto ganas de verdad en cada una.
               </p>
@@ -483,7 +479,7 @@ const MainApp = () => {
 
           <section className="landing-section landing-steps landing-band" aria-labelledby="landing-steps-title">
             <div className="landing-section-head" data-reveal>
-              <h2 id="landing-steps-title"><Words>En marcha en tres pasos.</Words></h2>
+              <h2 id="landing-steps-title">En marcha en tres pasos.</h2>
             </div>
             <ol className="landing-step-list" data-reveal>
               {steps.map(([Icon, title, description], index) => (
@@ -498,10 +494,10 @@ const MainApp = () => {
 
           <section className="landing-section landing-pricing" id="precios" aria-labelledby="landing-pricing-title">
             <div className="landing-section-head" data-reveal>
-              <h2 id="landing-pricing-title"><Words>Empieza gratis. Amplía cuando lo necesites.</Words></h2>
+              <h2 id="landing-pricing-title">Empieza gratis. Amplía cuando lo necesites.</h2>
             </div>
             <div className="landing-plan-grid">
-              <article className="landing-plan jjx-spot jjx-tilt" data-reveal>
+              <article className="landing-plan jjx-spot" data-reveal>
                 <h3>Gratuito</h3>
                 <p className="landing-plan-price"><strong className="jjx-mono">0 €</strong><span>/ siempre</span></p>
                 <p className="landing-plan-copy">Para registrar, revisar y organizar tus operaciones.</p>
@@ -512,7 +508,7 @@ const MainApp = () => {
                 </ul>
                 <button className="jjx-btn jjx-btn-secondary jjx-btn-block" type="button" onClick={() => openAuth("register")}>Empezar gratis</button>
               </article>
-              <article className="landing-plan is-pro jjx-tilt" data-loop data-reveal style={{ "--d": 1 }}>
+              <article className="landing-plan is-pro" data-reveal style={{ "--d": 1 }}>
                 <span className="landing-plan-badge">{paymentsPaused ? "Tras la beta" : "Pro"}</span>
                 <h3><CrownIcon aria-hidden="true" /> JJXCAPITAL Pro</h3>
                 <p className="landing-plan-price"><strong className="jjx-mono">15 USDT</strong><span>/ 30 días</span></p>
@@ -529,12 +525,10 @@ const MainApp = () => {
             </div>
           </section>
 
-          <section className="landing-cta" aria-labelledby="landing-cta-title" data-loop data-reveal>
-            <Candles />
-            <Coin3D symbol="₮" className="cta-coin is-left" />
-            <Coin3D symbol="€" className="cta-coin is-right" />
+          <section className="landing-cta" aria-labelledby="landing-cta-title" data-reveal>
+            <ClosingLine />
             <span className="landing-cta-mark" aria-hidden="true"><BrandMark /></span>
-            <h2 id="landing-cta-title"><Words>Todo empieza con un buen registro.</Words></h2>
+            <h2 id="landing-cta-title">Todo empieza con un buen registro.</h2>
             <p>Crea tu cuenta y organiza tus operaciones desde un espacio de trabajo claro y profesional.</p>
             <div className="landing-cta-actions">
               <button className="jjx-btn jjx-btn-primary jjx-btn-lg" type="button" onClick={() => openAuth("register")}>

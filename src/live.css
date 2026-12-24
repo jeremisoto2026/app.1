@@ -2,8 +2,8 @@
    Loops read --loop: they stop off screen, when the visitor pauses them and
    under reduced motion (index.css). Entrances never use --loop. */
 
-/* ───────── Two-tone icons: ink outline, gold fill, like the logo ───────── */
-svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
+/* ───────── Two-tone icons: ink outline, blue fill ───────── */
+svg [opacity="0.2"] { fill: rgb(var(--accent)); opacity: 0.42; }
 .jjx-notice svg [opacity="0.2"],
 .jjx-stamp svg [opacity="0.2"],
 .jjx-state-icon svg [opacity="0.2"],
@@ -17,8 +17,8 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: rgb(var(--gold) / 0.13);
-  box-shadow: inset 0 0 0 1px rgb(var(--gold) / 0.2);
+  background: rgb(var(--accent) / 0.13);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent) / 0.2);
   color: rgb(var(--ink));
 }
 .jjx-tile svg { width: 20px; height: 20px; }
@@ -42,7 +42,7 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 .jjx-coins i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgb(var(--panel-3)); box-shadow: 0 0 0 2px rgb(var(--panel)); color: rgb(var(--ink)); font: 700 12px/1 var(--font-sans); transition: transform var(--dur) var(--ease-spring); }
 .jjx-coins i::before { content: attr(data-symbol); }
 .jjx-coins i:first-child { padding-right: 5px; font-size: 11.5px; }
-.jjx-coins .is-crypto { margin-left: -7px; background: var(--metal); color: rgb(var(--on-action)); }
+.jjx-coins .is-crypto { margin-left: -7px; background: rgb(var(--action)); color: rgb(var(--on-action)); }
 @media (hover: hover) {
   button:hover > .jjx-coins i:first-child { transform: translateX(-2px); }
   button:hover > .jjx-coins .is-crypto { transform: translateX(2px); }
@@ -59,7 +59,7 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 
 .jjx-ring { flex: none; width: 26px; height: 26px; transform: rotate(-90deg); fill: none; stroke-width: 5; }
 .jjx-ring circle { stroke: rgb(var(--panel-3)); }
-.jjx-ring .is-value { stroke: rgb(var(--gold)); stroke-dasharray: var(--ring) 100; animation: jjx-ring 900ms var(--ease-out) both; }
+.jjx-ring .is-value { stroke: rgb(var(--accent)); stroke-dasharray: var(--ring) 100; animation: jjx-ring 900ms var(--ease-out) both; }
 @keyframes jjx-ring { from { stroke-dasharray: 0 100; } }
 
 /* ───────── Light that follows the pointer along the edge of a panel ───────── */
@@ -72,7 +72,7 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
     z-index: 1;
     padding: 1px;
     border-radius: inherit;
-    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0), rgb(var(--gold) / 0.85), transparent 70%);
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0), rgb(var(--accent) / 0.85), transparent 70%);
     -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     opacity: 0;
@@ -85,29 +85,26 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 }
 
 /* ───────── App ───────── */
-.app-backdrop { background: radial-gradient(900px 420px at 82% -120px, rgb(var(--gold) / 0.13), transparent 70%), rgb(var(--canvas)); }
-
-.jjx-nav-indicator { background: rgb(var(--gold) / 0.16); }
+.jjx-nav-indicator { background: rgb(var(--accent) / 0.16); }
 .jjx-nav-tab.is-active .jjx-nav-icon { animation: jjx-pop 420ms var(--ease-spring) both; }
 .jjx-nav-tab.is-active .jjx-nav-icon [opacity="0.2"] { opacity: 0.75; }
 .jjx-nav-tab:not(.is-active) .jjx-nav-icon [opacity="0.2"] { fill: currentColor; opacity: 0.2; }
 @media (hover: hover) {
   .jjx-nav-tab:not(.is-active):hover .jjx-nav-icon { transform: scale(1.1); }
-  .jjx-nav-tab:not(.is-active):hover .jjx-nav-icon [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.5; }
+  .jjx-nav-tab:not(.is-active):hover .jjx-nav-icon [opacity="0.2"] { fill: rgb(var(--accent)); opacity: 0.5; }
 }
-@media (min-width: 768px) { .jjx-nav-indicator { background: rgb(var(--gold) / 0.16); } }
+@media (min-width: 768px) { .jjx-nav-indicator { background: rgb(var(--accent) / 0.16); } }
 
 .dashboard-kpis dt { display: flex; align-items: center; gap: 8px; min-height: 26px; }
 .dashboard-kpis dt .jjx-tile { width: 26px; height: 26px; border-radius: 6px; }
 .dashboard-kpis dt .jjx-tile svg { width: 16px; height: 16px; }
-.dashboard-pro { background: radial-gradient(260px 160px at 100% 0, rgb(var(--gold) / 0.2), transparent 75%), rgb(var(--panel)); }
 .dashboard-steps li > .jjx-tile { position: absolute; left: 0; top: 16px; }
 
 .profit-chart-plot .is-area { fill: url(#profit-area); }
-.profit-chart-plot .is-line { stroke: rgb(var(--gold)); stroke-width: 2.25; }
-.profit-chart-plot .is-dot { fill: rgb(var(--gold)); }
+.profit-chart-plot .is-line { stroke: rgb(var(--accent)); stroke-width: 2.25; }
+.profit-chart-plot .is-dot { fill: rgb(var(--accent)); }
 .profit-chart-plot .is-last { animation: jjx-fade-in 200ms 600ms both; }
-.profit-chart-plot .is-ping { fill: rgb(var(--gold)); opacity: 0; transform-box: fill-box; transform-origin: center; animation: jjx-ping 1.8s 700ms var(--ease-out) 5; }
+.profit-chart-plot .is-ping { fill: rgb(var(--accent)); opacity: 0; transform-box: fill-box; transform-origin: center; animation: jjx-ping 1.8s 700ms var(--ease-out) 5; }
 
 .jjx-empty > .jjx-tile { width: 48px; height: 48px; border-radius: 10px; margin-bottom: 4px; animation: jjx-pop 520ms 120ms var(--ease-spring) both; }
 .jjx-empty > .jjx-tile svg { width: 27px; height: 27px; }
@@ -117,23 +114,9 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 .jjx-landing [data-loop].is-playing { --loop: running; }
 .jjx-landing.is-still, .jjx-landing.is-still [data-loop] { --loop: paused; }
 
-.landing-sky { position: absolute; inset: 0 0 auto; height: 880px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
-.landing-sky::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(rgb(var(--ink) / 0.05) 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, rgb(var(--ink) / 0.05) 1px, transparent 1px) 0 0 / 56px 56px;
-  -webkit-mask-image: radial-gradient(70% 75% at 65% 25%, #000, transparent);
-  mask-image: radial-gradient(70% 75% at 65% 25%, #000, transparent);
-}
-.landing-sky i { position: absolute; width: 900px; height: 700px; background: radial-gradient(closest-side, rgb(var(--gold-deep) / 0.3), transparent); animation: jjx-drift 16s ease-in-out infinite alternate; animation-play-state: var(--loop, running); }
-.landing-sky i:first-child { right: -160px; top: -160px; }
-.landing-sky i:last-child { left: -420px; top: 120px; opacity: 0.5; animation-duration: 22s; animation-direction: alternate-reverse; }
-@keyframes jjx-drift { to { transform: translate3d(-70px, 50px, 0) scale(1.12); } }
-
 /* Hero */
 .hero-scene { position: relative; padding: 50px 0; }
-.hero-window { box-shadow: 0 30px 80px -30px rgb(var(--gold-deep) / 0.45); }
+.hero-window { box-shadow: 0 30px 80px -30px rgb(var(--accent-deep) / 0.45); }
 .hero-window-bar > span { display: inline-flex; align-items: center; gap: 9px; }
 .hero-window-bar > span svg { width: 22px; height: 22px; }
 .hero-window-bar small { display: inline-flex; align-items: center; gap: 8px; }
@@ -142,8 +125,8 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 .hero-chart { position: relative; height: 116px; border-bottom: 1px solid rgb(var(--rule)); }
 .hero-chart svg { display: block; width: 100%; height: 100%; }
 .hero-chart path { transition: d 700ms var(--ease-out); }
-.hero-chart .is-line { fill: none; stroke: rgb(var(--gold)); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.hero-chart-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: rgb(var(--gold)); box-shadow: 0 0 0 3px rgb(var(--panel)); transition: top 700ms var(--ease-out); }
+.hero-chart .is-line { fill: none; stroke: rgb(var(--accent)); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.hero-chart-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: rgb(var(--accent)); box-shadow: 0 0 0 3px rgb(var(--panel)); transition: top 700ms var(--ease-out); }
 .hero-chart-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: jjx-ping 2.2s var(--ease-out) infinite; animation-play-state: var(--loop, running); }
 .hero-orders td .history-kind { margin-left: 10px; }
 .hero-chip {
@@ -157,15 +140,12 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
   border-radius: 10px;
   background: rgb(var(--panel-2));
   box-shadow: 0 14px 34px -12px rgb(var(--shadow-color) / var(--shadow-strength));
-  animation: jjx-float 3.6s ease-in-out infinite alternate;
-  animation-play-state: var(--loop, running);
 }
 .hero-chip strong { display: block; font-size: 13px; font-weight: 650; color: rgb(var(--ink)); }
 .hero-chip small { display: block; margin-top: 1px; font-size: 12px; color: rgb(var(--ink-3)); white-space: nowrap; }
 .hero-chip-order { bottom: 0; left: -22px; }
-.hero-chip-lock { top: 0; right: -18px; animation-delay: -1.8s; }
+.hero-chip-lock { top: 0; right: -18px; }
 .hero-chip-spin { animation: jjx-spin 800ms var(--ease-out); }
-@keyframes jjx-float { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
 .landing-hero-visual figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
 .landing-pause { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: rgb(var(--ink-3)); font: 600 12.5px/1 var(--font-sans); cursor: pointer; }
 .landing-pause:hover { color: rgb(var(--ink)); }
@@ -188,10 +168,10 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 .landing-feature { position: relative; display: flex; flex-direction: column; padding: 0 22px 24px; border: 1px solid rgb(var(--rule)); border-radius: 12px; background: rgb(var(--panel)); overflow: hidden; }
 .landing-feature h3 { display: flex; align-items: center; gap: 12px; }
 .landing-feature p { margin-top: 10px; }
-.landing-feature-visual { display: grid; place-items: center; height: 184px; margin: 0 -22px 22px; border-bottom: 1px solid rgb(var(--rule)); background: radial-gradient(60% 90% at 50% 100%, rgb(var(--gold) / 0.13), transparent), rgb(var(--panel-2) / 0.5); }
+.landing-feature-visual { display: grid; place-items: center; height: 184px; margin: 0 -22px 22px; border-bottom: 1px solid rgb(var(--rule)); background: radial-gradient(60% 90% at 50% 100%, rgb(var(--accent) / 0.13), transparent), rgb(var(--panel-2) / 0.5); }
 .fv { position: relative; }
 .fv-wire { fill: none; stroke: rgb(var(--rule-strong)); stroke-width: 1.5; }
-.fv-pulse { fill: none; stroke: rgb(var(--gold)); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 14 120; stroke-dashoffset: 16; animation: fv-run 2.6s linear var(--delay, 0s) infinite; animation-play-state: var(--loop, running); }
+.fv-pulse { fill: none; stroke: rgb(var(--accent)); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 14 120; stroke-dashoffset: 16; animation: fv-run 2.6s linear var(--delay, 0s) infinite; animation-play-state: var(--loop, running); }
 @keyframes fv-run { from { stroke-dashoffset: 16; } to { stroke-dashoffset: -101; } }
 .fv-import { width: min(100%, 520px); aspect-ratio: 520 / 150; }
 .fv-import > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -199,15 +179,11 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 .fv-node.is-binance { left: 13.5%; top: 26.7%; background: rgb(240 185 11); }
 .fv-node.is-bybit { left: 13.5%; top: 73.3%; background: rgb(247 166 0); }
 .fv-node.is-brand { left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; }
-.fv-node.is-brand::before { content: ""; position: absolute; inset: -7px; border-radius: 22px; background: rgb(var(--gold)); animation: fv-halo 2.6s linear infinite; animation-play-state: var(--loop, running); }
-.fv-node.is-brand svg { position: relative; width: 68px; height: 68px; }
-@keyframes fv-halo { 0%, 100% { opacity: 0.04; } 50% { opacity: 0.3; } }
+.fv-node.is-brand svg { width: 68px; height: 68px; }
 .fv-node.is-end { left: 86.5%; top: 50%; width: 84px; margin-left: -42px; height: 76px; margin-top: -38px; border: 1px solid rgb(var(--rule-strong)); background: rgb(var(--panel)); }
 .fv-rows { display: grid; gap: 9px; width: 56px; }
-.fv-rows i { height: 7px; border-radius: 4px; background: rgb(var(--gold)); transform-origin: left; animation: fv-row 2.6s var(--ease-out) infinite; animation-play-state: var(--loop, running); }
-.fv-rows i:nth-child(2) { background: rgb(var(--ink-4)); animation-delay: 0.2s; }
-.fv-rows i:nth-child(3) { background: rgb(var(--ink-4)); animation-delay: 0.4s; }
-@keyframes fv-row { from { transform: scaleX(0.15); } 40%, to { transform: scaleX(1); } }
+.fv-rows i { height: 7px; border-radius: 4px; background: rgb(var(--accent)); transform-origin: left; }
+.fv-rows i + i { background: rgb(var(--ink-4)); }
 
 .fv-currency { display: grid; gap: 12px; width: 100%; margin: 0; padding: 0 22px; list-style: none; }
 .fv-currency li { display: grid; grid-template-columns: 30px minmax(40px, 1fr) auto; align-items: center; gap: 12px; font-size: 14px; }
@@ -220,11 +196,9 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 
 .fv-sim { width: min(78%, 270px); text-align: center; }
 .fv-sim-track { position: relative; height: 8px; border-radius: 4px; background: rgb(var(--panel-3)); }
-.fv-sim-track i { position: absolute; inset: 0; border-radius: 4px; background: rgb(var(--gold)); transform-origin: left; transform: scaleX(0.72); animation: fv-fill 4.4s var(--ease-in-out) infinite alternate; animation-play-state: var(--loop, running); }
-.fv-sim-track b { position: absolute; inset: 0; transform: translateX(72%); animation: fv-slide 4.4s var(--ease-in-out) infinite alternate; animation-play-state: var(--loop, running); }
-.fv-sim-track b::before { content: ""; position: absolute; left: -10px; top: -6px; width: 20px; height: 20px; border-radius: 50%; background: rgb(var(--ink)); box-shadow: 0 0 0 4px rgb(var(--gold) / 0.3); }
-@keyframes fv-fill { from { transform: scaleX(0.3); } to { transform: scaleX(0.85); } }
-@keyframes fv-slide { from { transform: translateX(30%); } to { transform: translateX(85%); } }
+.fv-sim-track i { position: absolute; inset: 0; border-radius: 4px; background: rgb(var(--accent)); transform-origin: left; transform: scaleX(0.72); transition: transform 500ms var(--ease-in-out); }
+.fv-sim-track b { position: absolute; inset: 0; transform: translateX(72%); transition: transform 500ms var(--ease-in-out); }
+.fv-sim-track b::before { content: ""; position: absolute; left: -10px; top: -6px; width: 20px; height: 20px; border-radius: 50%; background: rgb(var(--ink)); box-shadow: 0 0 0 4px rgb(var(--accent) / 0.3); }
 .landing-feature .fv-sim p { display: flex; justify-content: space-between; margin: 16px 0 10px; font-size: 12.5px; }
 .fv-sim strong { font-size: 24px; font-weight: 680; letter-spacing: -0.02em; }
 .fv-sim small { display: block; font-size: 12.5px; color: rgb(var(--ink-3)); }
@@ -232,14 +206,14 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 .fv-arb { display: flex; align-items: center; gap: 6px; }
 .fv-arb svg { width: 120px; height: 80px; }
 .fv-coin { width: 54px; height: 54px; font-size: 23px; box-shadow: inset 0 0 0 1px rgb(var(--rule-strong)); }
-.fv-coin.is-crypto { background: var(--metal); color: rgb(var(--on-action)); }
+.fv-coin.is-crypto { background: rgb(var(--action)); color: rgb(var(--on-action)); }
 
 .fv-sheet { display: grid; width: 190px; border: 1px solid rgb(var(--rule-strong)); border-radius: 8px; background: rgb(var(--panel)); overflow: hidden; }
 .fv-sheet i { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; padding: 10px 12px; }
 .fv-sheet i + i { border-top: 1px solid rgb(var(--rule)); }
-.fv-sheet i:first-child { background: rgb(var(--gold) / 0.2); }
-.fv-sheet u { height: 6px; border-radius: 3px; background: rgb(var(--ink-4)); transform-origin: left; animation: fv-row 3.6s var(--ease-out) calc(var(--i) * 0.22s) infinite; animation-play-state: var(--loop, running); }
-.fv-export .jjx-tile { position: absolute; right: -20px; bottom: -14px; width: 48px; height: 48px; border-radius: 10px; background: var(--metal); color: rgb(var(--on-action)); animation: jjx-float 2.4s ease-in-out infinite alternate; animation-play-state: var(--loop, running); }
+.fv-sheet i:first-child { background: rgb(var(--accent) / 0.2); }
+.fv-sheet u { height: 6px; border-radius: 3px; background: rgb(var(--ink-4)); transform-origin: left; }
+.fv-export .jjx-tile { position: absolute; right: -20px; bottom: -14px; width: 48px; height: 48px; border-radius: 10px; background: rgb(var(--accent-deep)); color: rgb(var(--on-accent)); transition: transform var(--dur) var(--ease-out); }
 .fv-export .jjx-tile svg { width: 27px; height: 27px; }
 .fv-export .jjx-tile [opacity="0.2"] { fill: currentColor; opacity: 0.25; }
 
@@ -247,35 +221,13 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 .jjx-reveal-ready .is-revealed .landing-permission-mark { animation: jjx-pop 420ms var(--ease-spring) calc(var(--i) * 90ms + 250ms) both; }
 
 
-/* Pro plan: a light travels around its border */
-@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.landing-plan { border-radius: 12px; }
+.landing-plan { border-radius: 14px; }
 .landing-plan h3 { display: flex; align-items: center; gap: 9px; }
 .landing-plan h3 svg { width: 24px; height: 24px; }
-.landing-plan.is-pro {
-  border-color: transparent;
-  background:
-    radial-gradient(340px 220px at 100% 0, rgb(var(--gold) / 0.17), transparent 75%) padding-box,
-    linear-gradient(rgb(var(--panel)), rgb(var(--panel))) padding-box,
-    conic-gradient(from var(--turn), rgb(var(--gold) / 0.35), rgb(var(--gold)) 12%, rgb(var(--gold) / 0.35) 30%, rgb(var(--gold) / 0.35)) border-box;
-  animation: jjx-turn 7s linear infinite;
-  animation-play-state: var(--loop, running);
-}
-@keyframes jjx-turn { to { --turn: 360deg; } }
-
-/* Closing call */
-.landing-cta { border-radius: 14px; background: radial-gradient(60% 90% at 50% 0, rgb(var(--gold-deep) / 0.28), transparent), rgb(var(--panel)); }
-.landing-cta-mark { position: relative; display: block; width: 68px; height: 68px; margin: 0 auto 28px; }
-.landing-cta-mark svg { position: relative; width: 68px; height: 68px; }
-.landing-cta-mark::before, .landing-cta-mark::after { content: ""; position: absolute; inset: 0; border: 1px solid rgb(var(--gold)); border-radius: 16px; opacity: 0; animation: jjx-ring-out 3.6s var(--ease-out) infinite; animation-play-state: var(--loop, running); }
-.landing-cta-mark::after { animation-delay: -1.8s; }
-@keyframes jjx-ring-out { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
 
 @media (max-width: 1239px) {
   .hero-chip-order { left: 14px; }
   .hero-chip-lock { right: 14px; }
-}
-@media (max-width: 1023px) {
 }
 @media (max-width: 639px) {
   .hero-window-bar small { font-size: 12px; }

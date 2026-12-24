@@ -1,5 +1,5 @@
-/* JJXCAPITAL · Gold design system.
-   Blue-graphite surfaces, metallic gold for actions and identity, dense data.
+/* JJXCAPITAL · Night blue and gold.
+   Navy surfaces, blue for data and selection, gold only for the main action and the brand.
    Tokens are RGB triplets so Tailwind can apply alpha (rgb(var(--x) / a)). */
 
 @font-face {
@@ -40,48 +40,49 @@
 @tailwind utilities;
 
 @layer base {
-  /* Dark: the default. Blue-graphite ground, gold actions. */
+  /* Dark: the default. --stamp is the blue that is readable as text; --accent is for lines and fills. */
   :root,
   html[data-jjx-theme="dark"] {
     color-scheme: dark;
-    --canvas: 11 14 19;
-    --canvas-deep: 8 10 14;
-    --panel: 21 25 32;
-    --panel-2: 28 33 42;
-    --panel-3: 41 48 59;
-    --rule: 38 44 55;
-    --rule-strong: 63 72 87;
-    --ink: 240 242 246;
-    --ink-2: 203 208 217;
-    --ink-3: 156 164 178;
-    --ink-4: 142 150 165;
+    --canvas: 9 13 27;
+    --canvas-deep: 6 9 20;
+    --panel: 17 23 43;
+    --panel-2: 24 32 57;
+    --panel-3: 36 46 78;
+    --rule: 33 42 71;
+    --rule-strong: 55 68 108;
+    --ink: 241 244 252;
+    --ink-2: 199 207 228;
+    --ink-3: 154 165 194;
+    --ink-4: 142 153 183;
 
-    --stamp: 247 196 70;
-    --stamp-strong: 236 166 22;
-    --stamp-soft: 255 224 148;
-    --stamp-tint: 49 40 20;
-    --on-stamp: 28 20 4;
-    --action: 247 196 70;
+    --stamp: 134 170 255;
+    --stamp-strong: 92 141 255;
+    --stamp-soft: 190 209 255;
+    --stamp-tint: 24 38 82;
+    --on-stamp: 8 14 34;
+    --action: 255 205 60;
     --on-action: 28 20 4;
-    --gold: 247 196 70;
-    --gold-deep: 226 152 18;
-    --metal: linear-gradient(180deg, #ffdb7a, #f3b32a);
-    --metal-text: linear-gradient(100deg, #ffe7a6, #f7c446 38%, #fff3cf 50%, #f0ae26 62%, #ffdb7a);
+    --accent: 92 141 255;
+    --accent-deep: 58 104 240;
+    --on-accent: 255 255 255;
+    --gold: 255 205 60;
+    --headline: 255 205 60;
 
-    --gain: 46 189 133;
+    --gain: 38 205 145;
     --gain-strong: 16 185 129;
     --gain-soft: 167 243 208;
-    --gain-tint: 16 40 33;
+    --gain-tint: 14 44 48;
 
-    --loss: 246 97 113;
+    --loss: 255 104 126;
     --loss-strong: 225 29 72;
     --loss-soft: 254 205 211;
-    --loss-tint: 52 24 31;
+    --loss-tint: 54 26 46;
 
     --caution: 255 152 84;
     --caution-strong: 234 88 12;
     --caution-soft: 255 208 176;
-    --caution-tint: 54 33 20;
+    --caution-tint: 56 36 34;
 
     --shadow-color: 0 0 0;
     --shadow-strength: 0.5;
@@ -89,32 +90,33 @@
     --surface-highlight-a: 0.05;
   }
 
-  /* Daylight: warm white surfaces, gold actions. --stamp is the readable gold for text; --gold is for fills and lines. */
+  /* Daylight: cool white surfaces. Gold stays a fill here: it is not readable as text on white. */
   html[data-jjx-theme="light"] {
     color-scheme: light;
-    --canvas: 248 247 243;
-    --canvas-deep: 240 238 231;
+    --canvas: 245 247 252;
+    --canvas-deep: 234 239 249;
     --panel: 255 255 255;
-    --panel-2: 250 248 243;
-    --panel-3: 238 235 226;
-    --rule: 231 228 219;
-    --rule-strong: 208 203 190;
-    --ink: 23 24 27;
-    --ink-2: 58 61 67;
-    --ink-3: 94 98 106;
-    --ink-4: 103 107 116;
+    --panel-2: 246 248 253;
+    --panel-3: 229 235 247;
+    --rule: 222 228 241;
+    --rule-strong: 194 204 225;
+    --ink: 14 21 43;
+    --ink-2: 50 59 88;
+    --ink-3: 84 94 124;
+    --ink-4: 94 104 134;
 
-    --stamp: 132 88 0;
-    --stamp-strong: 168 112 0;
-    --stamp-soft: 108 72 0;
-    --stamp-tint: 255 244 214;
-    --on-stamp: 28 20 4;
-    --action: 245 188 52;
+    --stamp: 36 78 208;
+    --stamp-strong: 46 92 230;
+    --stamp-soft: 28 60 165;
+    --stamp-tint: 228 236 255;
+    --on-stamp: 255 255 255;
+    --action: 255 200 48;
     --on-action: 28 20 4;
-    --gold: 204 142 6;
-    --gold-deep: 226 158 20;
-    --metal: linear-gradient(180deg, #ffd566, #f2b430);
-    --metal-text: linear-gradient(100deg, #8a5a00, #b57a00 38%, #7a4f00 50%, #b57a00 62%, #8a5a00);
+    --accent: 46 92 230;
+    --accent-deep: 46 92 230;
+    --on-accent: 255 255 255;
+    --gold: 184 120 0;
+    --headline: 36 78 208;
 
     --gain: 4 112 81;
     --gain-strong: 5 150 105;
@@ -131,7 +133,7 @@
     --caution-soft: 140 48 4;
     --caution-tint: 255 236 222;
 
-    --shadow-color: 20 22 28;
+    --shadow-color: 22 36 84;
     --shadow-strength: 0.12;
     --surface-highlight: 255 255 255;
     --surface-highlight-a: 0.7;
@@ -173,8 +175,8 @@
     --text-2xl: 28px;
     --text-3xl: 34px;
 
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --dur-fast: 140ms;
     --dur: 240ms;
     --dur-slow: 560ms;

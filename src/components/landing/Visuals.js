@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { prefersReducedMotion } from "../ui/motion";
-import { Coin3D, ExchangeName, LiveDot, Spark } from "../ui/marks";
+import { ExchangeName, LiveDot, Spark } from "../ui/marks";
 import {
   ArrowPathIcon,
   ArrowRightIcon,
@@ -14,6 +14,15 @@ import {
   TrendUpIcon,
 } from "../ui/icons";
 import BrandMark from "../BrandMark";
+
+// Words rise one after another out of a hidden edge. The text stays intact for
+// screen readers and search because the words keep their spaces.
+export const Words = ({ children, from = 0 }) => String(children).split(" ").map((word, index) => (
+  <React.Fragment key={index}>
+    {index > 0 && " "}
+    <span className="jjx-word"><span style={{ "--w": from + index }}>{word}</span></span>
+  </React.Fragment>
+));
 
 // Everything here is illustrative. None of it is real account data.
 const ORDERS = [
@@ -79,7 +88,7 @@ export const HeroPreview = ({ paused = false }) => {
     if (last === FIRST || !body?.animate || prefersReducedMotion()) return;
     body.animate(
       [{ transform: `translateY(-${body.rows[0].offsetHeight}px)` }, { transform: "none" }],
-      { duration: 520, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+      { duration: 520, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
     );
   }, [last]);
 
@@ -101,9 +110,6 @@ export const HeroPreview = ({ paused = false }) => {
 
   return (
     <div className="hero-scene jjx-tilt" ref={rootRef} data-loop>
-      <Coin3D symbol="₮" className="hero-coin is-one" />
-      <Coin3D symbol="€" className="hero-coin is-two" />
-      <Coin3D symbol="$" className="hero-coin is-three" />
       <div className="hero-window">
         <div className="hero-window-bar"><span><BrandMark /> Resumen</span><small><LiveDot /> Importación automática</small></div>
         <div className="hero-kpis">
@@ -114,8 +120,8 @@ export const HeroPreview = ({ paused = false }) => {
           <svg viewBox="0 0 400 96" preserveAspectRatio="none">
             <defs>
               <linearGradient id="hero-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="rgb(var(--gold))" stopOpacity="0.34" />
-                <stop offset="1" stopColor="rgb(var(--gold))" stopOpacity="0" />
+                <stop offset="0" stopColor="rgb(var(--accent))" stopOpacity="0.34" />
+                <stop offset="1" stopColor="rgb(var(--accent))" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path className="is-area" d={area} style={{ d: `path("${area}")` }} fill="url(#hero-area)" />
@@ -268,6 +274,21 @@ export const StepVisual = ({ index }) => {
   const Visual = STEP_VISUALS[index];
   return <div className="landing-feature-visual" data-loop aria-hidden="true"><Visual /></div>;
 };
+
+// A line that draws itself behind the closing call. Decorative: it carries no figures.
+const CLOSING = "M0 210C70 205 100 176 170 180S270 214 340 196S450 128 530 140S640 172 720 142S830 66 910 78S1030 84 1152 22";
+export const ClosingLine = () => (
+  <svg className="landing-cta-line" viewBox="0 0 1152 240" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="closing-area" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="rgb(var(--accent))" stopOpacity="0.26" />
+        <stop offset="1" stopColor="rgb(var(--accent))" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+    <path d={CLOSING + "V240H0Z"} fill="url(#closing-area)" />
+    <path className="is-line" d={CLOSING} vectorEffect="non-scaling-stroke" />
+  </svg>
+);
 
 const VISUALS = { import: ImportVisual, currency: CurrencyVisual, simulator: SimulatorVisual, arbitrage: ArbitrageVisual, export: ExportVisual };
 export const FeatureVisual = ({ name }) => {

@@ -32,7 +32,7 @@ import {
   MoonIcon,
 } from "./ui/icons";
 import BrandMark from "./BrandMark";
-import { Coin3D, CoinPair, ExchangeName, LiveDot, RateRing } from "./ui/marks";
+import { CoinPair, ExchangeName, LiveDot, RateRing } from "./ui/marks";
 
 const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
 
@@ -463,7 +463,6 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
 
             {hasActivePro === false && (
               <section className="jjx-panel dashboard-side dashboard-pro" aria-labelledby="dashboard-pro-promo-heading">
-                <Coin3D symbol="₮" />
                 <h2 id="dashboard-pro-promo-heading"><CrownIcon aria-hidden="true" />JJXCAPITAL Pro</h2>
                 <p>Arbitrajes ilimitados, movimientos y exportaciones sin tope.</p>
                 <div className="dashboard-pro-price"><strong>15 USDT</strong><span>por 30 días</span></div>

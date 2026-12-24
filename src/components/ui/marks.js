@@ -26,7 +26,6 @@ export const DrawnCheck = () => (
   <svg className="jjx-drawn-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <circle cx="12" cy="12" r="10" pathLength="1" />
     <path d="M7.5 12.4l3 3 6-6.4" pathLength="1" />
-    {[0, 45, 90, 135, 180, 225, 270, 315].map((turn) => <path key={turn} className="is-ray" d="M12 -1v-5" transform={`rotate(${turn} 12 12)`} pathLength="1" />)}
   </svg>
 );
 
@@ -44,16 +43,4 @@ export const RateRing = ({ value }) => (
     <circle cx="18" cy="18" r="15" />
     <circle className="is-value" cx="18" cy="18" r="15" pathLength="100" style={{ "--ring": Math.max(0, Math.min(100, value)) }} />
   </svg>
-);
-
-// A gold coin with real thickness that turns in space. Decorative.
-const EDGE = [-3, -2, -1, 0, 1, 2, 3];
-export const Coin3D = ({ symbol, className = "" }) => (
-  <span className={"jjx-coin3d " + className} aria-hidden="true">
-    <span>
-      {EDGE.map((z) => <i key={z} style={{ "--z": z }} />)}
-      <b data-symbol={symbol} />
-      <b className="is-back" data-symbol={symbol} />
-    </span>
-  </span>
 );
