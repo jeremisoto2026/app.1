@@ -19,6 +19,7 @@ import {
   ClockIcon as ClockSolidIcon,
   UserCircleIcon as UserCircleSolidIcon,
 } from "@heroicons/react/24/solid";
+import BrandMark from "./BrandMark";
 
 const tabs = [
   { id: "dashboard", icon: ChartBarIcon, activeIcon: ChartBarSolidIcon, label: "Resumen", mobileLabel: "Inicio" },
@@ -43,7 +44,7 @@ const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleColl
       <div className="jjx-nav-inner">
         <span className="jjx-nav-brand" aria-hidden="true">
           <span className="jjx-nav-brand-mark">
-            <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" />
+            <BrandMark />
           </span>
           <span className="jjx-nav-brand-name">JJX<span className="jjx-brand-dim">CAPITAL</span></span>
         </span>

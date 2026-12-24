@@ -28,6 +28,7 @@ import {
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import "./App.css";
+import BrandMark from "./components/BrandMark";
 
 // Illustrative content for the landing. None of it is real account data.
 // Newest first; "total" and "profit" are the figures once that order has arrived.
@@ -103,7 +104,7 @@ const sampleProfit = [
 const BrandLockup = ({ footer = false }) => (
   <a className={"landing-brand" + (footer ? " landing-brand-footer" : "")} href="#inicio" aria-label={footer ? "Volver al inicio de JJXCAPITAL" : "JJXCAPITAL, inicio"}>
     <span className="landing-brand-mark">
-      <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" aria-hidden="true" />
+      <BrandMark />
     </span>
     <span>JJX<span className="jjx-brand-dim">CAPITAL</span></span>
   </a>

@@ -19,6 +19,7 @@ import {
   ExclamationTriangleIcon,
   MoonIcon,
 } from "@heroicons/react/24/outline";
+import BrandMark from "./BrandMark";
 
 const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
 
@@ -266,7 +267,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
 
         <header className="dashboard-topbar">
           <span className="dashboard-brand" aria-hidden="true">
-            <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" />
+            <BrandMark />
             <span>JJX<span className="jjx-brand-dim">CAPITAL</span></span>
           </span>
           <div className="dashboard-topbar-actions">

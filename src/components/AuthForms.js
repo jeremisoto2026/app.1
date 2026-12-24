@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import BrandMark from "./BrandMark";
 import { useAuth } from '../contexts/AuthContext';
 import { FaGoogle } from "react-icons/fa";
 import { XMarkIcon, EyeIcon, EyeSlashIcon, ShieldCheckIcon, ExclamationTriangleIcon, CheckCircleIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
@@ -110,7 +111,7 @@ const AuthForms = ({ mode, onClose, onSwitchMode }) => {
     <div className="jjx-auth-overlay">
       <div className="jjx-auth-modal" role="dialog" aria-modal="true" aria-labelledby="jjx-auth-title">
         <header className="jjx-auth-head">
-          <span className="jjx-auth-mark" aria-hidden="true"><img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" /></span>
+          <span className="jjx-auth-mark" aria-hidden="true"><BrandMark /></span>
           <button type="button" onClick={onClose} aria-label="Cerrar formulario" className="jjx-icon-button">
             <XMarkIcon aria-hidden="true" />
           </button>

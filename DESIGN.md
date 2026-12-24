@@ -16,13 +16,20 @@ Principles:
 
 ## Logo
 
-A violet tile (`#6046F5`) with a white X whose rising leg is a J: the two letters of the name, and a line that goes up. Flat, no gradient.
+An X whose rising leg is a J: the two letters of the name, and a line that goes up. The tile matches the primary button and only the J is violet. Flat, no gradient.
 
-- `public/jjxcapital-mark.svg`: the mark, used in the app at 28px and up.
-- `public/favicon.svg`: heavier cut of the same mark for 16–32px. `public/apple-touch-icon.png` is square; iOS rounds it.
+| Background | Tile | X | J |
+|---|---|---|---|
+| Dark | `#F4F5F6` | `#111214` | `#6046F5` |
+| Light | `#131418` | `#FFFFFF` | `#8F7BFF` |
+
+Inside the app use `src/components/BrandMark.js`, which follows the theme.
+
+- `public/jjxcapital-mark.svg` (light backgrounds) and `jjxcapital-mark-dark.svg` (dark backgrounds): the mark, for 28px and up.
+- `public/favicon.svg`: heavier cut of the same mark for 16–32px; follows the light or dark setting of the device. `public/apple-touch-icon.png` is square; iOS rounds it.
 - `public/jjxcapital-logo.svg` (light backgrounds) and `jjxcapital-logo-dark.svg` (dark backgrounds): mark plus name, letters outlined.
 
-The name is set as **JJX** in weight 800 and CAPITAL in 500, dimmer, with 0.01em tracking. The tile is the only violet surface in the app; never recolor it, add effects or separate the X from the tile. Minimum size 16px.
+The name is set as **JJX** in weight 800 and CAPITAL in 500, dimmer, with 0.01em tracking. The J is the only violet shape in the app; never recolor the mark, add effects or separate the X from the tile. Minimum size 16px.
 
 ## Tokens
 
