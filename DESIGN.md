@@ -58,11 +58,15 @@ Radii are small: 4px for controls inside a group, 6px for buttons and inputs, 8p
 
 ## Screens
 
-- **Resumen:** strip of key figures, latest eight operations as a table, exchanges and Pro in a narrow column. With no operations, "Empieza tu registro" replaces the table.
-- **Registrar:** Compra/Venta switch, form, and a side panel with the balances of the chosen arbitrage.
-- **Historial:** filters in one row, one chronological list with Todas / Compras / Ventas, detail of a sale behind a chevron. Records are compact rows in one panel, never a card each; on phones each row stacks with its labels.
-- **Perfil:** three tabs (Cuenta, Conexiones, Plan y pagos).
-- Never add up or compare amounts in different currencies.
+- **Resumen:** key figures, then the profit chart and the latest eight operations; beside them, arbitrages in progress with their result, exchanges and Pro. With no operations, "Empieza tu registro" replaces the table.
+- **Profit chart:** realized profit accumulated, one currency at a time, 30 days or everything. Stepped neutral line (profit only moves when a sale closes), zero always on the axis, tooltip by mouse, touch or arrow keys, and a hidden table for screen readers. Its totals must match the key figures; undated sales are declared.
+- **Registrar:** three groups (Operación, Importes, Detalles opcionales) and a side panel that stays in view: what you receive, balance before → after, errors and the save button. Currencies come from the arbitrage and are never asked twice.
+- **Historial:** two underlined views (Operaciones, Resultado por arbitraje). Kind tabs, search and Filtros in one bar; active filters stay visible as removable chips. Export opens a dialog. Records are compact rows in one panel, never a card each.
+- **Arbitrajes:** list with each result, split into En curso and Terminados (a select below 1024px). The detail opens with result and ROI, then supporting figures, then one table of movements. Creating happens in a dialog.
+- **Simulador:** Capital, then Precios y comisiones; the result updates as you type and shows each step and the break-even selling price. No submit button.
+- **Perfil:** settings layout, sections beside the content (tabs on phones): Cuenta, Conexiones, Plan y pagos. Usage is one table, not three cards.
+
+One primary (white/black) button per screen; the rest are secondary.
 
 ## Motion
 
@@ -72,7 +76,8 @@ Motion explains a change or confirms an action. It never delays work: everything
 |---|---|
 | Opening a screen | Blocks rise 8px in one wave with shrinking gaps (0/40/70/90ms, 360ms) |
 | First Resumen of the visit | Figures count up once (650ms); returning shows them at once |
-| Loading Resumen | Skeleton with the shape of the page |
+| Profit chart | The line draws once (700ms) when it appears or its currency or period changes |
+| Loading a screen | Skeleton with the shape of the page |
 | Tabs and Compra/Venta | `TabIndicator` slides to the selection (260ms) and can be interrupted |
 | Sidebar | Highlight slides to the item (280ms) |
 | Theme | Page crossfade (260ms) where the browser supports it |

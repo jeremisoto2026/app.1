@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import { TabIndicator } from "./ui/motion";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
@@ -10,6 +9,7 @@ import { formatCurrencyAmount } from "../utils/numberFormatting";
 const CRYPTOS = ["USDT", "USDC", "BTC", "ETH", "BNB", "SOL", "XRP", "LTC"];
 const FIATS = ["EUR", "USD", "VES", "MXN", "COP", "ARS", "BRL", "CLP"];
 const EXCHANGES = ["Binance", "Bybit", "Bitget", "OKX", "KuCoin", "Otro"];
+const preciseRate = new Intl.NumberFormat("es-ES", { maximumSignificantDigits: 7 });
 const money = (value, currency) => formatCurrencyAmount(value, currency) + " " + currency;
 
 export default function UnifiedSimulator() {
@@ -24,7 +24,6 @@ export default function UnifiedSimulator() {
   const [sellFee, setSellFee] = useState("0");
   const [source, setSource] = useState("Binance");
   const [destination, setDestination] = useState("Bybit");
-  const [error, setError] = useState("");
 
   const result = useMemo(() => {
     const c = Number(capital), b = Number(buyPrice), s = Number(sellPrice);
@@ -43,12 +42,14 @@ export default function UnifiedSimulator() {
     return { initial: c, cryptoBought, finalCrypto: cryptoBought, finalFiat: fiatAfterSell, profitFiat: fiatAfterSell - c, profitCrypto: (fiatAfterSell - c) / s, percent: (fiatAfterSell / c - 1) * 100 };
   }, [mode, startWith, capital, buyPrice, sellPrice, buyFee, sellFee, source, destination]);
 
-  const changeMode = (next) => { setMode(next); setError(""); };
-  const submit = (event) => {
-    event.preventDefault();
-    if (!result) { setError(mode === "cross" && source === destination ? "Selecciona exchanges de origen y destino diferentes." : "Revisa el capital, los precios y las comisiones."); return; }
-    setError("");
-  };
+  const sameExchange = mode === "cross" && source === destination;
+  // Selling exactly here returns the starting capital, whichever side it starts on.
+  const breakEven = result ? Number(buyPrice) / ((1 - Number(buyFee || 0) / 100) * (1 - Number(sellFee || 0) / 100)) : null;
+  const startCurrency = startWith === "fiat" ? fiat : crypto;
+  const buyStep = [startWith === "fiat" ? "Compras" : "Recompras", result && money(startWith === "fiat" ? result.cryptoBought : result.finalCrypto, crypto)];
+  const sellStep = ["Vendes y recibes", result && money(result.finalFiat, fiat)];
+  const steps = startWith === "fiat" ? [buyStep, sellStep] : [sellStep, buyStep];
+  const percentLabel = (value) => value.toFixed(2).replace(".", ",") + " %";
 
   return (
     <div className="jjx-screen p-4 text-white md:p-8">
@@ -59,49 +60,59 @@ export default function UnifiedSimulator() {
         </div></header>
         <div className="jjx-tabs w-fit max-w-full" role="group" aria-label="Tipo de simulación">
           <TabIndicator />
-          <button type="button" aria-pressed={mode === "p2p"} onClick={() => changeMode("p2p")}>Comercio P2P</button>
-          <button type="button" aria-pressed={mode === "cross"} onClick={() => changeMode("cross")}>P2P entre plataformas</button>
+          <button type="button" aria-pressed={mode === "p2p"} onClick={() => setMode("p2p")}>Comercio P2P</button>
+          <button type="button" aria-pressed={mode === "cross"} onClick={() => setMode("cross")}>P2P entre plataformas</button>
         </div>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_0.9fr]">
-          <Card className="rounded-lg border-rule bg-panel text-white shadow-none">
-            <CardHeader><CardTitle>{mode === "p2p" ? "Configuración P2P" : "Ruta entre plataformas"}</CardTitle></CardHeader>
-            <CardContent>
-              <form className="space-y-5" onSubmit={submit}>
-                {mode === "cross" && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2"><Label id="sim-field-1-label" htmlFor="sim-field-1">Exchange de origen</Label><Select value={source} onValueChange={setSource}><SelectTrigger id="sim-field-1" aria-labelledby="sim-field-1-label"><SelectValue /></SelectTrigger><SelectContent>{EXCHANGES.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
-                  <div className="space-y-2"><Label id="sim-field-2-label" htmlFor="sim-field-2">Exchange de destino</Label><Select value={destination} onValueChange={setDestination}><SelectTrigger id="sim-field-2" aria-labelledby="sim-field-2-label"><SelectValue /></SelectTrigger><SelectContent>{EXCHANGES.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
-                </div>}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2"><Label id="sim-field-3-label" htmlFor="sim-field-3">Criptomoneda</Label><Select value={crypto} onValueChange={setCrypto}><SelectTrigger id="sim-field-3" aria-labelledby="sim-field-3-label"><SelectValue /></SelectTrigger><SelectContent>{CRYPTOS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
-                  <div className="space-y-2"><Label id="sim-field-4-label" htmlFor="sim-field-4">Moneda fiat de referencia</Label><Select value={fiat} onValueChange={setFiat}><SelectTrigger id="sim-field-4" aria-labelledby="sim-field-4-label"><SelectValue /></SelectTrigger><SelectContent>{FIATS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
+        <div className="sim-layout">
+          <form className="jjx-panel operation-form" onSubmit={(event) => event.preventDefault()}>
+            {mode === "cross" && (
+              <fieldset>
+                <legend>Ruta</legend>
+                <div className="operation-field"><Label id="sim-field-1-label" htmlFor="sim-field-1">Exchange de origen</Label><Select value={source} onValueChange={setSource}><SelectTrigger id="sim-field-1" aria-labelledby="sim-field-1-label"><SelectValue /></SelectTrigger><SelectContent>{EXCHANGES.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
+                <div className="operation-field"><Label id="sim-field-2-label" htmlFor="sim-field-2">Exchange de destino</Label><Select value={destination} onValueChange={setDestination}><SelectTrigger id="sim-field-2" aria-labelledby="sim-field-2-label"><SelectValue /></SelectTrigger><SelectContent>{EXCHANGES.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
+                {sameExchange && <p role="alert" className="jjx-notice jjx-notice-loss is-wide">Selecciona exchanges de origen y destino diferentes.</p>}
+              </fieldset>
+            )}
+            <fieldset>
+              <legend>Capital</legend>
+              <div className="operation-field"><Label id="sim-field-3-label" htmlFor="sim-field-3">Criptomoneda</Label><Select value={crypto} onValueChange={setCrypto}><SelectTrigger id="sim-field-3" aria-labelledby="sim-field-3-label"><SelectValue /></SelectTrigger><SelectContent>{CRYPTOS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
+              <div className="operation-field"><Label id="sim-field-4-label" htmlFor="sim-field-4">Moneda</Label><Select value={fiat} onValueChange={setFiat}><SelectTrigger id="sim-field-4" aria-labelledby="sim-field-4-label"><SelectValue /></SelectTrigger><SelectContent>{FIATS.map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
+              <div className="operation-field">
+                <span id="sim-start-label" className="operation-label">Empiezas con</span>
+                <div className="operation-side is-neutral" role="group" aria-labelledby="sim-start-label">
+                  <TabIndicator />
+                  <button type="button" aria-pressed={startWith === "fiat"} onClick={() => setStartWith("fiat")}>{fiat}</button>
+                  <button type="button" aria-pressed={startWith === "crypto"} onClick={() => setStartWith("crypto")}>{crypto}</button>
                 </div>
-                <div className="space-y-2"><Label id="sim-field-5-label" htmlFor="sim-field-5">Capital inicial en</Label><Select value={startWith} onValueChange={setStartWith}><SelectTrigger id="sim-field-5" aria-labelledby="sim-field-5-label"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fiat">Fiat ({fiat})</SelectItem><SelectItem value="crypto">Criptomoneda ({crypto})</SelectItem></SelectContent></Select></div>
-                <div className="space-y-2"><Label htmlFor="sim-field-6">Capital inicial ({startWith === "fiat" ? fiat : crypto})</Label><Input id="sim-field-6" type="number" min="0.00000001" step="any" value={capital} onChange={e=>setCapital(e.target.value)} required /></div>
-                <p className="text-xs leading-5 text-gray-400">Introduce los precios a mano: el de compra (o recompra) y el de venta. Las comisiones se aplican como porcentaje del importe de cada operación.</p>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2"><Label htmlFor="sim-field-7">Precio de compra ({fiat}/{crypto})</Label><Input id="sim-field-7" type="number" min="0.00000001" step="any" value={buyPrice} onChange={e=>setBuyPrice(e.target.value)} required /></div>
-                  <div className="space-y-2"><Label htmlFor="sim-field-8">Precio de venta ({fiat}/{crypto})</Label><Input id="sim-field-8" type="number" min="0.00000001" step="any" value={sellPrice} onChange={e=>setSellPrice(e.target.value)} required /></div>
-                  <div className="space-y-2"><Label htmlFor="sim-field-9">Comisión compra (%)</Label><Input id="sim-field-9" type="number" min="0" max="99.99" step="any" value={buyFee} onChange={e=>setBuyFee(e.target.value)} /></div>
-                  <div className="space-y-2"><Label htmlFor="sim-field-10">Comisión venta (%)</Label><Input id="sim-field-10" type="number" min="0" max="99.99" step="any" value={sellFee} onChange={e=>setSellFee(e.target.value)} /></div>
-                </div>
-                {error && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
-                <button type="submit" className="w-full rounded-xl jjx-btn-primary px-5 py-3 font-semibold">Calcular escenario</button>
-              </form>
-            </CardContent>
-          </Card>
-          <section className="jjx-receipt self-start" aria-labelledby="sim-result-title">
+              </div>
+              <div className="operation-field"><Label htmlFor="sim-field-6">Capital inicial ({startCurrency})</Label><Input id="sim-field-6" type="number" inputMode="decimal" min="0" step="any" placeholder="Ej. 1000" value={capital} onChange={e=>setCapital(e.target.value)} /></div>
+            </fieldset>
+            <fieldset>
+              <legend>Precios y comisiones</legend>
+              <div className="operation-field"><Label htmlFor="sim-field-7">Precio de compra ({fiat}/{crypto})</Label><Input id="sim-field-7" type="number" inputMode="decimal" min="0" step="any" placeholder="0.00" value={buyPrice} onChange={e=>setBuyPrice(e.target.value)} /></div>
+              <div className="operation-field"><Label htmlFor="sim-field-8">Precio de venta ({fiat}/{crypto})</Label><Input id="sim-field-8" type="number" inputMode="decimal" min="0" step="any" placeholder="0.00" value={sellPrice} onChange={e=>setSellPrice(e.target.value)} /></div>
+              <div className="operation-field"><Label htmlFor="sim-field-9">Comisión compra (%)</Label><Input id="sim-field-9" type="number" inputMode="decimal" min="0" max="99.99" step="any" value={buyFee} onChange={e=>setBuyFee(e.target.value)} /></div>
+              <div className="operation-field"><Label htmlFor="sim-field-10">Comisión venta (%)</Label><Input id="sim-field-10" type="number" inputMode="decimal" min="0" max="99.99" step="any" value={sellFee} onChange={e=>setSellFee(e.target.value)} /></div>
+            </fieldset>
+          </form>
+          <section className="jjx-receipt sim-result" aria-labelledby="sim-result-title">
             <div className="jjx-receipt-head">
-              <div><strong id="sim-result-title">Resultado estimado</strong><span>{mode === "cross" ? source + " → " + destination : "Comercio P2P · " + crypto + " / " + fiat}</span></div>
+              <div><strong id="sim-result-title">Resultado estimado</strong><span>{mode === "cross" ? source + " → " + destination : crypto + " / " + fiat}</span></div>
             </div>
-            {!result ? <p className="text-sm text-ink-3">Completa valores válidos para ver el resultado. El cálculo se actualiza automáticamente.</p> : <div className="space-y-4">
-              <div><p className="text-xs text-ink-3">Beneficio estimado en fiat</p><p className={"mt-1 text-3xl font-semibold " + (result.profitFiat >= 0 ? "text-gain" : "text-loss")}>{money(result.profitFiat, fiat)}</p></div>
-              <div><p className="text-xs text-ink-3">Beneficio estimado en cripto (equivalente al precio de referencia)</p><p className={"mt-1 text-xl font-semibold " + (result.profitCrypto >= 0 ? "text-gain" : "text-loss")}>{money(result.profitCrypto, crypto)}</p></div>
-              <dl className="jjx-leaders border-t border-rule pt-2">
-                <div><dt>Rentabilidad</dt><dd>{result.percent.toFixed(4).replace(".", ",")} %</dd></div>
-                <div><dt>Capital final estimado</dt><dd>{money(startWith === "crypto" ? result.finalCrypto : result.finalFiat, startWith === "crypto" ? crypto : fiat)}</dd></div>
-              </dl>
-              <p className="jjx-receipt-foot">Estimación matemática con los precios y comisiones introducidos. El beneficio en cripto es una equivalencia de referencia, no una valoración de cartera ni una garantía de ejecución.</p>
-            </div>}
+            <p className={"sim-profit " + (!result ? "is-empty" : result.profitFiat > 0 ? "text-gain" : result.profitFiat < 0 ? "text-loss" : "")} aria-live="polite">
+              {result ? (result.profitFiat > 0 ? "+" : "") + money(result.profitFiat, fiat) : money(0, fiat)}
+            </p>
+            <p className="sim-profit-note">{result ? percentLabel(result.percent) + " sobre el capital inicial" : "Escribe el capital y los dos precios; se calcula al momento."}</p>
+            <dl className="jjx-leaders">
+              <div><dt>Empiezas con</dt><dd>{result ? money(result.initial, startCurrency) : "—"}</dd></div>
+              {steps.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}
+              <div><dt>Equivalente en cripto</dt><dd>{result ? money(result.profitCrypto, crypto) : "—"}</dd></div>
+            </dl>
+            <div className="sim-break-even">
+              <span>Precio de venta para no perder</span>
+              <strong>{breakEven ? preciseRate.format(breakEven) + " " + fiat : "—"}</strong>
+            </div>
+            <p className="jjx-receipt-foot">Estimación con los datos que has escrito. No garantiza que la orden se ejecute a ese precio.</p>
           </section>
         </div>
       </div>

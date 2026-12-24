@@ -19,13 +19,13 @@ import {
   DocumentArrowDownIcon, 
   MagnifyingGlassIcon, 
   FunnelIcon, 
-  CalendarIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  ArrowPathIcon
+  ArrowPathIcon,
+  XMarkIcon
 } from "@heroicons/react/24/outline";
 import { format } from 'date-fns';
 import { Label } from "./ui/label";
@@ -67,6 +67,7 @@ const History = () => {
   // En móvil los filtros y la exportación empiezan plegados; en escritorio siempre se ven.
   const [showFilters, setShowFilters] = useState(false);
   const [showExport, setShowExport] = useState(false);
+  const [view, setView] = useState("operations");
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [operationToDelete, setOperationToDelete] = useState(null);
@@ -528,7 +529,7 @@ const History = () => {
     }
 
     const exported = exportToExcel(dataToExport);
-    if (!exported) return;
+    if (exported) setShowExport(false);
   };
   
   const formatCurrency = (value, currency = "") => {
@@ -627,7 +628,21 @@ const History = () => {
   const hasActiveFilters = Boolean(
     filters.crypto || filters.fiat || filters.exchange || filters.search.trim() || sessionFilter !== "all"
   );
-  const activeFilterCount = [filters.crypto, filters.fiat, filters.exchange, filters.search.trim(), sessionFilter !== "all"].filter(Boolean).length;
+  const clearFilters = () => {
+    setFilters({ crypto: "", fiat: "", exchange: "", search: "" });
+    setSessionFilter("all");
+    setSortOrder("newest");
+    setPage(1);
+  };
+  const dropFilter = (field) => setFilters((previous) => ({ ...previous, [field]: "" }));
+  // What is filtering the list stays in sight even with the panel folded.
+  const filterChips = [
+    sessionFilter !== "all" && ["session", sessionFilter === "__legacy__" ? "Sin arbitraje" : sessions.find(({ id }) => id === sessionFilter)?.name || "Arbitraje", () => setSessionFilter("all")],
+    filters.crypto && ["crypto", filters.crypto, () => dropFilter("crypto")],
+    filters.fiat && ["fiat", filters.fiat, () => dropFilter("fiat")],
+    filters.exchange && ["exchange", filters.exchange, () => dropFilter("exchange")],
+    sortOrder !== "newest" && ["sort", "Más antiguas primero", () => setSortOrder("newest")],
+  ].filter(Boolean);
 
   const renderOperations = (ops, operationLabel) => {
     if (ops.length === 0) {
@@ -810,112 +825,10 @@ const History = () => {
             Todas tus compras y ventas, con su beneficio calculado.
           </p>
           </div>
+          <button type="button" className="jjx-btn jjx-btn-secondary" onClick={() => setShowExport(true)} disabled={loading || operations.length === 0}>
+            <DocumentArrowDownIcon aria-hidden="true" /> Exportar Excel
+          </button>
         </header>
-
-        {/* Filtros */}
-        <section className="jjx-panel history-tools history-filters" aria-labelledby="history-filters-title">
-          <header className="history-tools-head">
-            <h2 id="history-filters-title"><FunnelIcon aria-hidden="true" /> Filtros y búsqueda</h2>
-            <button type="button" className="history-tools-toggle" aria-expanded={showFilters} aria-controls="history-filters-body" onClick={() => setShowFilters((value) => !value)}>
-              {showFilters ? "Ocultar" : "Mostrar"}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-            </button>
-          </header>
-          <div id="history-filters-body" className={"history-tools-body" + (showFilters ? " is-open" : "")}>
-            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3">
-              <div className="space-y-2">
-                <Label id="history-session-label" htmlFor="history-session" className="text-gray-300 font-medium">Arbitraje</Label>
-                <Select value={sessionFilter} onValueChange={setSessionFilter}>
-                  <SelectTrigger id="history-session" aria-labelledby="history-session-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                    <SelectValue placeholder="Todos" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-rule text-white">
-                    <SelectItem value="all">Todos</SelectItem>
-                    {sessions.map(session => <SelectItem key={session.id} value={session.id}>{session.name} ({session.fiat || "EUR"} / {session.crypto || "USDT"})</SelectItem>)}
-                    <SelectItem value="__legacy__">Operaciones antiguas sin arbitraje</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label id="history-crypto-label" htmlFor="history-crypto" className="text-gray-300 font-medium">Criptomoneda</Label>
-                <Select value={filters.crypto || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, crypto: value === "__all__" ? "" : value }))}>
-                  <SelectTrigger id="history-crypto" aria-labelledby="history-crypto-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                    <SelectValue placeholder="Todas" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-rule text-white">
-                    <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas</SelectItem>
-                    {getUniqueValues("crypto").map((crypto) => (
-                      <SelectItem key={crypto} value={crypto} className="rounded-lg focus:bg-purple-500/10">
-                        {crypto}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label id="history-fiat-label" htmlFor="history-fiat" className="text-gray-300 font-medium">Moneda</Label>
-                <Select value={filters.fiat || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, fiat: value === "__all__" ? "" : value }))}>
-                  <SelectTrigger id="history-fiat" aria-labelledby="history-fiat-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                    <SelectValue placeholder="Todas" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-rule text-white">
-                    <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas</SelectItem>
-                    {getUniqueValues("fiat").map((fiat) => (
-                      <SelectItem key={fiat} value={fiat} className="rounded-lg focus:bg-purple-500/10">
-                        {fiat}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label id="history-exchange-label" htmlFor="history-exchange" className="text-gray-300 font-medium">Plataforma</Label>
-                <Select value={filters.exchange || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, exchange: value === "__all__" ? "" : value }))}>
-                  <SelectTrigger id="history-exchange" aria-labelledby="history-exchange-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                    <SelectValue placeholder="Todas" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-rule text-white">
-                    <SelectItem value="__all__" className="rounded-lg focus:bg-purple-500/10">Todas</SelectItem>
-                    {getUniqueValues("exchange").map((exchange) => (
-                      <SelectItem key={exchange} value={exchange} className="rounded-lg focus:bg-purple-500/10">
-                        {exchange}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label id="history-sort-label" htmlFor="history-sort" className="text-gray-300 font-medium">Orden</Label>
-                <Select value={sortOrder} onValueChange={setSortOrder}>
-                  <SelectTrigger id="history-sort" aria-labelledby="history-sort-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                    <SelectValue placeholder="Elegir orden" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-rule text-white">
-                    <SelectItem value="newest">Más recientes</SelectItem>
-                    <SelectItem value="oldest">Más antiguas</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="history-search" className="text-gray-300 font-medium">Búsqueda</Label>
-                <div className="relative">
-                  <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
-                  <Input
-                    id="history-search"
-                    aria-label="Buscar operaciones"
-                    placeholder="Orden, cripto…"
-                    value={filters.search}
-                    onChange={(e) => setFilters((previous) => ({ ...previous, search: e.target.value }))}
-                    className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl pl-10"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {fetchError && (
           <div role="alert" className="rounded-xl border border-red-500/30 bg-red-900/20 p-4 text-red-200">
@@ -928,48 +841,140 @@ const History = () => {
           </div>
         )}
 
-        {loading ? (
-          <div className="flex justify-center py-16">
-            <div className="text-center">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-500/10 rounded-2xl mb-4">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-400"></div>
-              </div>
-              <h3 className="text-xl text-gray-300 mb-2">Cargando operaciones</h3>
-              <p className="text-gray-500">Estamos recuperando tu historial...</p>
-            </div>
+        {sessionResults.length > 0 && (
+          <div className="jjx-tabs history-views" role="group" aria-label="Vista del historial">
+            <TabIndicator />
+            <button type="button" aria-pressed={view === "operations"} onClick={() => setView("operations")}>Operaciones</button>
+            <button type="button" aria-pressed={view === "results"} onClick={() => setView("results")}>Resultado por arbitraje</button>
           </div>
-        ) : (
-          <section aria-labelledby="history-list-title">
-            <div className="history-list-bar">
-              <h2 id="history-list-title" className="history-section-title">Operaciones</h2>
-              {(hasActiveFilters || sortOrder !== "newest") && (
-                <button
-                  type="button"
-                  className="history-tools-clear"
-                  onClick={() => {
-                    setFilters({ crypto: "", fiat: "", exchange: "", search: "" });
-                    setSessionFilter("all");
-                    setSortOrder("newest");
-                    setPage(1);
-                  }}
-                >
-                  <ArrowPathIcon aria-hidden="true" /> Limpiar filtros
-                </button>
-              )}
+        )}
+
+        {loading ? (
+          <div className="jjx-panel history-loading" role="status">
+            <span className="sr-only">Cargando operaciones</span>
+            {[0, 1, 2, 3, 4, 5].map((row) => <div key={row} className="jjx-skeleton" aria-hidden="true" />)}
+          </div>
+        ) : view === "operations" && (
+          <section aria-label="Operaciones">
+            <div className="history-toolbar">
               <div className="jjx-tabs" role="group" aria-label="Tipo de operación">
-          <TabIndicator />
+                <TabIndicator />
                 {operationKinds.map(({ id, label, operations: items }) => (
                   <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>
                     {label} <small>{items.length}</small>
                   </button>
                 ))}
               </div>
+              <div className="history-search">
+                <MagnifyingGlassIcon aria-hidden="true" />
+                <Input
+                  id="history-search"
+                  type="search"
+                  aria-label="Buscar operaciones"
+                  placeholder="Orden, cripto, plataforma…"
+                  value={filters.search}
+                  onChange={(e) => setFilters((previous) => ({ ...previous, search: e.target.value }))}
+                />
+              </div>
+              <button type="button" className="jjx-btn jjx-btn-secondary" aria-expanded={showFilters} aria-controls="history-filters-body" onClick={() => setShowFilters((value) => !value)}>
+                <FunnelIcon aria-hidden="true" /> Filtros{filterChips.length > 0 ? ` (${filterChips.length})` : ""}
+              </button>
             </div>
+
+            <div id="history-filters-body" className="jjx-panel history-filters" hidden={!showFilters}>
+              <div className="space-y-2">
+                <Label id="history-session-label" htmlFor="history-session">Arbitraje</Label>
+                <Select value={sessionFilter} onValueChange={setSessionFilter}>
+                  <SelectTrigger id="history-session" aria-labelledby="history-session-label">
+                    <SelectValue placeholder="Todos" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos</SelectItem>
+                    {sessions.map(session => <SelectItem key={session.id} value={session.id}>{session.name} ({session.fiat || "EUR"} / {session.crypto || "USDT"})</SelectItem>)}
+                    <SelectItem value="__legacy__">Operaciones antiguas sin arbitraje</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label id="history-crypto-label" htmlFor="history-crypto">Criptomoneda</Label>
+                <Select value={filters.crypto || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, crypto: value === "__all__" ? "" : value }))}>
+                  <SelectTrigger id="history-crypto" aria-labelledby="history-crypto-label">
+                    <SelectValue placeholder="Todas" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__all__">Todas</SelectItem>
+                    {getUniqueValues("crypto").map((crypto) => (
+                      <SelectItem key={crypto} value={crypto}>
+                        {crypto}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label id="history-fiat-label" htmlFor="history-fiat">Moneda</Label>
+                <Select value={filters.fiat || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, fiat: value === "__all__" ? "" : value }))}>
+                  <SelectTrigger id="history-fiat" aria-labelledby="history-fiat-label">
+                    <SelectValue placeholder="Todas" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__all__">Todas</SelectItem>
+                    {getUniqueValues("fiat").map((fiat) => (
+                      <SelectItem key={fiat} value={fiat}>
+                        {fiat}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label id="history-exchange-label" htmlFor="history-exchange">Plataforma</Label>
+                <Select value={filters.exchange || "__all__"} onValueChange={(value) => setFilters((previous) => ({ ...previous, exchange: value === "__all__" ? "" : value }))}>
+                  <SelectTrigger id="history-exchange" aria-labelledby="history-exchange-label">
+                    <SelectValue placeholder="Todas" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__all__">Todas</SelectItem>
+                    {getUniqueValues("exchange").map((exchange) => (
+                      <SelectItem key={exchange} value={exchange}>
+                        {exchange}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label id="history-sort-label" htmlFor="history-sort">Orden</Label>
+                <Select value={sortOrder} onValueChange={setSortOrder}>
+                  <SelectTrigger id="history-sort" aria-labelledby="history-sort-label">
+                    <SelectValue placeholder="Elegir orden" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="newest">Más recientes</SelectItem>
+                    <SelectItem value="oldest">Más antiguas</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {(filterChips.length > 0 || filters.search.trim()) && (
+              <div className="history-chips">
+                {filterChips.map(([id, label, remove]) => (
+                  <button key={id} type="button" onClick={remove} aria-label={"Quitar filtro: " + label}><span>{label}</span><XMarkIcon aria-hidden="true" /></button>
+                ))}
+                <button type="button" className="history-tools-clear" onClick={clearFilters}>
+                  <ArrowPathIcon aria-hidden="true" /> Limpiar filtros
+                </button>
+              </div>
+            )}
             {renderOperations(activeKind.operations, activeKind.empty)}
           </section>
         )}
 
-        {sessionResults.length > 0 && (
+        {!loading && view === "results" && (
           <section className="jjx-panel history-results" aria-labelledby="history-results-title">
             <header>
               <h2 id="history-results-title">Resultado por arbitraje</h2>
@@ -991,56 +996,31 @@ const History = () => {
             </ul>
           </section>
         )}
+      </div>
 
-        {/* Exportar */}
-        <section className="jjx-panel history-tools" aria-labelledby="history-export-title">
-          <header className="history-tools-head">
-            <h2 id="history-export-title"><DocumentArrowDownIcon aria-hidden="true" /> Exportar historial</h2>
-            <button type="button" className="history-tools-toggle" aria-expanded={showExport} aria-controls="history-export-body" onClick={() => setShowExport((value) => !value)}>
-              {showExport ? "Ocultar" : "Mostrar"}
-            </button>
-          </header>
-          <div id="history-export-body" className={"history-tools-body" + (showExport ? " is-open" : "")}>
-            <div className="flex flex-col md:flex-row gap-4 md:items-end">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full min-w-0 flex-1">
-                <div className="space-y-2 min-w-0">
-                  <Label htmlFor="export-start-date" className="text-gray-300 font-medium">Fecha de inicio</Label>
-                  <div className="relative w-full">
-                    <CalendarIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 pointer-events-none" />
-                    <Input
-                      id="export-start-date"
-                      type="date"
-                      value={exportStartDate}
-                      onChange={(e) => setExportStartDate(e.target.value)}
-                      className="w-full min-w-0 box-border bg-gray-800 border-rule text-white h-11 rounded-xl pl-10"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2 min-w-0">
-                  <Label htmlFor="export-end-date" className="text-gray-300 font-medium">Fecha de fin</Label>
-                  <div className="relative w-full">
-                    <CalendarIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 pointer-events-none" />
-                    <Input
-                      id="export-end-date"
-                      type="date"
-                      value={exportEndDate}
-                      onChange={(e) => setExportEndDate(e.target.value)}
-                      className="w-full min-w-0 box-border bg-gray-800 border-rule text-white h-11 rounded-xl pl-10"
-                    />
-                  </div>
-                </div>
-              </div>
-              <Button
-                onClick={handleExport}
-                className="w-full md:w-auto shrink-0 jjx-btn-primary text-white h-11 rounded-xl transition-all duration-300 shadow-lg"
-              >
-                <DocumentArrowDownIcon className="h-4 w-4 mr-2" />
-                Exportar Excel
-              </Button>
+      <Dialog open={showExport} onOpenChange={setShowExport}>
+        <DialogContent className="jjx-edit-dialog sm:max-w-[460px] bg-panel border border-rule text-white">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-white">Exportar a Excel</DialogTitle>
+            <DialogDescription className="text-gray-400">
+              {filteredOperations.length === 1 ? "Se exportará 1 operación" : `Se exportarán ${filteredOperations.length} operaciones`}{hasActiveFilters ? " con los filtros que tienes puestos" : ""}. Las fechas son opcionales.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="export-start-date">Desde</Label>
+              <Input id="export-start-date" type="date" value={exportStartDate} onChange={(e) => setExportStartDate(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="export-end-date">Hasta</Label>
+              <Input id="export-end-date" type="date" value={exportEndDate} onChange={(e) => setExportEndDate(e.target.value)} />
             </div>
           </div>
-        </section>
-      </div>
+          <Button onClick={handleExport} className="w-full jjx-btn-primary">
+            <DocumentArrowDownIcon aria-hidden="true" /> Descargar Excel
+          </Button>
+        </DialogContent>
+      </Dialog>
 
       {/* Edición de una operación. La fecha original se conserva para no alterar el orden FIFO. */}
       <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
@@ -1199,13 +1179,7 @@ const History = () => {
           <DialogFooter className="mt-6">
             <Button 
               onClick={() => setIsExportDialogOpen(false)}
-              className={`w-full rounded-xl ${
-                exportDialogConfig.type === 'warning' ? 
-                  'bg-caution-strong hover:bg-caution-strong/90 jjx-on-fill' :
-                exportDialogConfig.type === 'error' ? 
-                  'bg-loss-strong hover:bg-loss-strong/90 jjx-on-fill' :
-                  'jjx-btn-primary'
-              } text-white`}
+              className={"w-full jjx-btn-primary"}
             >
               Entendido
             </Button>

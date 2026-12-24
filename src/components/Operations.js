@@ -7,7 +7,6 @@ import { calculateOperationAmounts, calculateArbitrageSessionBalances } from '..
 import { formatCryptoAmount, formatFiatAmount } from '../utils/numberFormatting';
 import { loadBybitPreviewOperations } from '../utils/bybitP2POperations';
 import { TabIndicator } from "./ui/motion";
-import { Card, CardContent } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -108,9 +107,6 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
   }, [selectedSession?.id, selectedSession?.crypto, selectedSession?.fiat, selectedSession?.initialCapitalType]);
 
   const exchanges = ['Binance', 'Bybit', 'OKX', 'KuCoin'];
-    // Deben coincidir con las monedas permitidas al crear una sesión de arbitraje.
-  const cryptos = ['USDT', 'USDC', 'BTC', 'ETH', 'BNB', 'DAI'];
-  const fiats = ['EUR', 'USD', 'VES', 'COP', 'ARS', 'MXN', 'BRL', 'PEN', 'CLP', 'GBP'];
 
   const handleInputChange = (field, value) => {
     setFormData((previous) => {
@@ -240,6 +236,11 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
     }
   };
 
+  const crypto = selectedSession?.crypto || 'USDT';
+  const fiat = selectedSession?.fiat || 'EUR';
+  const isSale = operationType === 'Venta';
+  const hasCapital = Number(selectedSession?.initialCapital) > 0;
+  let balancesAfter = null;
   let previewAmountCrypto = null;
   let previewAmountFiat = null;
   const previewFee = formData.fee === '' ? 0 : Number(formData.fee);
@@ -256,6 +257,10 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
       });
       previewAmountCrypto = preview.crypto_amount;
       previewAmountFiat = preview.fiat_amount;
+      balancesAfter = calculateArbitrageSessionBalances(selectedSession, [
+        ...selectedSessionOperations,
+        { ...preview, operation_type: operationType, crypto, fiat, sessionId: selectedSession.id },
+      ]);
     }
   } catch {
     // A partial form must never look like a valid financial calculation.
@@ -291,239 +296,117 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
           </div>
         </header>
 
-        <div className="operation-layout">
-        <aside className="jjx-panel operation-context p-5" aria-label="Arbitraje de la operación">
-          <label htmlFor="active-arbitrage" className="mb-2 block text-sm font-medium text-gray-300">Arbitraje</label>
-          <select id="active-arbitrage" value={selectedSessionId} onChange={event => setSelectedSessionId(event.target.value)} className="jjx-select">
-            {activeSessions.map(item => <option key={item.id} value={item.id}>{item.name} · {item.fiat || 'EUR'} / {item.crypto || 'USDT'}</option>)}
-          </select>
-          <dl className="operation-balances">
-            <div>
-              <dt>{Number(selectedSession?.initialCapital) > 0 ? "Saldo fiat estimado" : "Flujo neto fiat registrado"}</dt>
-              <dd>{formatFiatAmount(sessionBalances.fiatBalance)} {selectedSession?.fiat || 'EUR'}</dd>
-            </div>
-            <div>
-              <dt>{Number(selectedSession?.initialCapital) > 0 ? "Saldo cripto estimado" : "Variación neta cripto registrada"}</dt>
-              <dd>{formatCryptoAmount(sessionBalances.cryptoBalance)} {selectedSession?.crypto || 'USDT'}</dd>
-            </div>
-          </dl>
-          <p className="mt-3 text-xs text-gray-500">Según lo registrado antes de esta operación; no es el saldo real de tu exchange.</p>
-        </aside>
-
-        <Card className="min-w-0 rounded-lg border border-rule bg-panel shadow-none">
-          <CardContent className="p-5 sm:p-6">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {error && (
-                <Alert className="border-red-500/30 bg-red-900/20 text-red-400 rounded-xl">
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-              {selectedSession && isFirstSessionOperation && (
-                <div className="rounded-xl border border-rule bg-purple-950/30 px-4 py-3 text-sm text-gray-300">
-                  {selectedSession.initialCapitalType === 'crypto'
-                    ? <>Este arbitraje comienza por el lado cripto: la primera operación es una venta. Introduce solo la cantidad de {selectedSession.crypto} que realmente quieras vender; después podrás comprar la cantidad que decidas.</>
-                    : <>Este arbitraje comienza por el lado fiat: la primera operación es una compra. Introduce solo el importe de {selectedSession.fiat} que realmente quieras invertir; después podrás vender la cantidad de cripto que decidas.</>}
-                </div>
-              )}
-
-              <div>
+        <form onSubmit={handleSubmit} className="operation-layout">
+          <div className="jjx-panel operation-form">
+            <fieldset disabled={loading}>
+              <legend>Operación</legend>
+              <div className="is-wide">
                 <div className="operation-side" role="group" aria-label="Tipo de operación">
                   <TabIndicator />
                   {["Compra", "Venta"].map((side) => (
                     <button key={side} type="button" data-side={side} aria-pressed={operationType === side} disabled={loading || isFirstSessionOperation} onClick={() => handleInputChange("operation_type", side)}>{side}</button>
                   ))}
                 </div>
-                {isFirstSessionOperation && <p className="mt-2 text-xs leading-5 text-gray-500">La primera operación está fijada por el tipo de inicio.</p>}
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="order_id" className="text-gray-300 font-medium">
-                    Número de orden (opcional)
-                  </Label>
-                  <Input
-                    id="order_id"
-                    type="text"
-                    autoComplete="off"
-                    placeholder="ID de la orden"
-                    value={formData.order_id}
-                    onChange={(e) => handleInputChange('order_id', e.target.value)}
-                    className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl"
-                    disabled={loading}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label id="exchange-label" htmlFor="exchange" className="text-gray-300 font-medium">
-                    Plataforma <span className="text-red-400">*</span>
-                  </Label>
-                  <Select value={formData.exchange} onValueChange={(value) => handleInputChange('exchange', value)} disabled={loading}>
-                    <SelectTrigger id="exchange" aria-labelledby="exchange-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                      <SelectValue placeholder="Selecciona plataforma" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-rule text-white">
-                      {exchanges.map(exchange => (
-                        <SelectItem key={exchange} value={exchange} className="rounded-lg focus:bg-purple-500/10">
-                          {exchange}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label id="crypto-label" htmlFor="crypto" className="text-gray-300 font-medium">
-                    Criptomoneda <span className="text-red-400">*</span>
-                  </Label>
-                  <Select value={formData.crypto} onValueChange={(value) => handleInputChange('crypto', value)} disabled={loading || Boolean(selectedSession)}>
-                    <SelectTrigger id="crypto" aria-labelledby="crypto-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                      <SelectValue placeholder="Selecciona criptomoneda" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-rule text-white">
-                      {[...new Set([...cryptos, selectedSession?.crypto].filter(Boolean))].map(crypto => (
-                        <SelectItem key={crypto} value={crypto} className="rounded-lg focus:bg-purple-500/10">
-                          {crypto}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label id="fiat-label" htmlFor="fiat" className="text-gray-300 font-medium">
-                    Moneda de cotización <span className="text-red-400">*</span>
-                  </Label>
-                  <Select value={formData.fiat} onValueChange={(value) => handleInputChange('fiat', value)} disabled={loading || Boolean(selectedSession)}>
-                    <SelectTrigger id="fiat" aria-labelledby="fiat-label" className="bg-gray-800 border-rule text-white h-11 rounded-xl">
-                      <SelectValue placeholder="Selecciona moneda de cotización" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-rule text-white">
-                      {[...new Set([...fiats, selectedSession?.fiat].filter(Boolean))].map(fiat => (
-                        <SelectItem key={fiat} value={fiat} className="rounded-lg focus:bg-purple-500/10">
-                          {fiat}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="crypto_amount" className="text-gray-300 font-medium">{operationType === 'Venta' ? "Cantidad de cripto a vender" : "Cripto recibida (calculada)"}</Label>
-                  <Input
-                    id="crypto_amount"
-                    type={operationType === 'Venta' ? "number" : "text"}
-                    min={operationType === 'Venta' ? "0" : undefined}
-                    step="any"
-                    placeholder={operationType === 'Venta' ? "Ej. 30" : "Cálculo automático"}
-                    value={operationType === 'Venta' ? formData.crypto_amount : (Number.isFinite(previewAmountCrypto) ? formatCryptoAmount(previewAmountCrypto) : '')}
-                    onChange={e => handleInputChange('crypto_amount', e.target.value)}
-                    readOnly={operationType !== 'Venta'}
-                    required={operationType === 'Venta'}
-                    className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl read-only:text-gray-200"
-                    disabled={loading}
-                  />
-                  {operationType === 'Venta' && <p className="text-xs text-gray-500">No tiene que coincidir con compras anteriores.</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="fiat_amount" className="text-gray-300 font-medium">{operationType === 'Compra' ? "Importe fiat a invertir" : "Importe fiat recibido (calculado)"}</Label>
-                  <Input
-                    id="fiat_amount"
-                    type={operationType === 'Compra' ? "number" : "text"}
-                    min={operationType === 'Compra' ? "0" : undefined}
-                    step="any"
-                    placeholder={operationType === 'Compra' ? "Ej. 50" : "Cálculo automático"}
-                    value={operationType === 'Compra' ? formData.fiat_amount : (Number.isFinite(previewAmountFiat) ? formatFiatAmount(previewAmountFiat) : '')}
-                    onChange={e => handleInputChange('fiat_amount', e.target.value)}
-                    readOnly={operationType !== 'Compra'}
-                    required={operationType === 'Compra'}
-                    className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl read-only:text-gray-200"
-                    disabled={loading}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="exchange_rate" className="text-gray-300 font-medium">
-                    Tasa de cambio <span className="text-red-400">*</span>
-                  </Label>
-                  <Input
-                    id="exchange_rate"
-                    type="number"
-                    min="0"
-                    step="any"
-                    placeholder="0.00"
-                    value={formData.exchange_rate}
-                    onChange={(e) => handleInputChange('exchange_rate', e.target.value)}
-                    className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl"
-                    disabled={loading}
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="fee" className="text-gray-300 font-medium">
-                    Comisión ({operationType === 'Venta' ? (formData.fiat || 'moneda de cotización') : (formData.crypto || 'cripto')})
-                  </Label>
-                  <Input
-                    id="fee"
-                    type="number"
-                    min="0"
-                    step={operationType === 'Compra' ? '0.00000001' : '0.01'}
-                    placeholder="0.00"
-                    value={formData.fee}
-                    onChange={(e) => handleInputChange('fee', e.target.value)}
-                    className="bg-gray-800 border-rule text-white placeholder-gray-500 h-11 rounded-xl"
-                    disabled={loading}
-                  />
-                  <p className="text-xs text-gray-500">
-                    {operationType === 'Venta'
-                      ? 'Introduce la comisión en la moneda de cotización; se resta del importe recibido.'
-                      : operationType === 'Compra'
-                        ? 'Introduce la comisión como cantidad cripto; se resta de la cripto recibida.'
-                        : 'La comisión es un importe fijo, no un porcentaje. La unidad depende de si compras o vendes.'}
+                {isFirstSessionOperation && (
+                  <p className="operation-hint">
+                    {isSale
+                      ? `Este arbitraje empieza con ${crypto}, así que la primera operación es una venta.`
+                      : `Este arbitraje empieza con ${fiat}, así que la primera operación es una compra.`}
                   </p>
-                </div>
-              </div>
-
-              <section className="operation-preview" aria-labelledby="operation-preview-title">
-                <h3 id="operation-preview-title">Previsión de la operación</h3>
-                <dl className="jjx-leaders">
-                  <div><dt>Cantidad en cripto</dt><dd>{Number.isFinite(previewAmountCrypto) ? formatCryptoAmount(previewAmountCrypto) + ' ' + (formData.crypto || '') : '—'}</dd></div>
-                  <div><dt>Importe</dt><dd>{Number.isFinite(previewAmountFiat) ? formatFiatAmount(previewAmountFiat) + ' ' + (formData.fiat || '') : '—'}</dd></div>
-                  <div><dt>Comisión</dt><dd>{Number.isFinite(previewFee) ? (operationType === 'Venta' ? formatFiatAmount(previewFee) : formatCryptoAmount(previewFee)) : (operationType === 'Venta' ? formatFiatAmount(0) : formatCryptoAmount(0))} {previewFeeCurrency || 'unidad'}</dd></div>
-                </dl>
-              </section>
-
-              {success && (
-                <Alert
-                  role="status"
-                  aria-live="polite"
-                  className="border-green-500/30 bg-green-900/20 text-green-400 rounded-xl"
-                >
-                  <AlertDescription>{success}</AlertDescription>
-                </Alert>
-              )}
-
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full jjx-btn-primary text-white font-medium h-12 rounded-xl transition-all duration-300 shadow-lg"
-              >
-                {loading ? (
-                  <div className="flex items-center gap-2">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                    Guardando...
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <PlusCircleIcon className="h-5 w-5" />
-                    Guardar operación
-                  </div>
                 )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-        </div>
+              </div>
+              <div className="operation-field">
+                <Label htmlFor="active-arbitrage">Arbitraje</Label>
+                <select id="active-arbitrage" value={selectedSessionId} onChange={event => setSelectedSessionId(event.target.value)} className="jjx-select">
+                  {activeSessions.map(item => <option key={item.id} value={item.id}>{item.name} · {item.fiat || 'EUR'} / {item.crypto || 'USDT'}</option>)}
+                </select>
+              </div>
+              <div className="operation-field">
+                <Label id="exchange-label" htmlFor="exchange">Plataforma</Label>
+                <Select value={formData.exchange} onValueChange={(value) => handleInputChange('exchange', value)} disabled={loading}>
+                  <SelectTrigger id="exchange" aria-labelledby="exchange-label">
+                    <SelectValue placeholder="Selecciona plataforma" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {exchanges.map(exchange => <SelectItem key={exchange} value={exchange}>{exchange}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </fieldset>
+
+            <fieldset disabled={loading}>
+              <legend>Importes</legend>
+              {isSale ? (
+                <div className="operation-field">
+                  <Label htmlFor="crypto_amount">Cantidad que vendes ({crypto})</Label>
+                  <Input id="crypto_amount" type="number" inputMode="decimal" min="0" step="any" placeholder="Ej. 30" value={formData.crypto_amount} onChange={e => handleInputChange('crypto_amount', e.target.value)} required />
+                </div>
+              ) : (
+                <div className="operation-field">
+                  <Label htmlFor="fiat_amount">Importe que pagas ({fiat})</Label>
+                  <Input id="fiat_amount" type="number" inputMode="decimal" min="0" step="any" placeholder="Ej. 50" value={formData.fiat_amount} onChange={e => handleInputChange('fiat_amount', e.target.value)} required />
+                </div>
+              )}
+              <div className="operation-field">
+                <Label htmlFor="exchange_rate">Tasa de cambio ({fiat} por {crypto})</Label>
+                <Input id="exchange_rate" type="number" inputMode="decimal" min="0" step="any" placeholder="0.00" value={formData.exchange_rate} onChange={(e) => handleInputChange('exchange_rate', e.target.value)} />
+              </div>
+            </fieldset>
+
+            <fieldset disabled={loading}>
+              <legend>Detalles <span>opcionales</span></legend>
+              <div className="operation-field">
+                <Label htmlFor="fee">Comisión ({isSale ? fiat : crypto})</Label>
+                <Input id="fee" type="number" inputMode="decimal" min="0" step={isSale ? '0.01' : '0.00000001'} placeholder="0.00" value={formData.fee} onChange={(e) => handleInputChange('fee', e.target.value)} aria-describedby="fee-hint" />
+                <p id="fee-hint" className="operation-hint">Importe fijo, no porcentaje. Se resta de lo que recibes.</p>
+              </div>
+              <div className="operation-field">
+                <Label htmlFor="order_id">Número de orden</Label>
+                <Input id="order_id" type="text" autoComplete="off" placeholder="ID de la orden" value={formData.order_id} onChange={(e) => handleInputChange('order_id', e.target.value)} />
+              </div>
+            </fieldset>
+          </div>
+
+          <aside className="jjx-panel operation-context" aria-label="Resumen de la operación">
+            <section className="operation-preview" aria-labelledby="operation-preview-title">
+              <h2 id="operation-preview-title">{isSale ? 'Vas a recibir' : 'Vas a comprar'}</h2>
+              <p className={"operation-total" + (balancesAfter ? "" : " is-empty")}>
+                {isSale
+                  ? formatFiatAmount(previewAmountFiat ?? 0)
+                  : formatCryptoAmount(previewAmountCrypto ?? 0)} <span>{isSale ? fiat : crypto}</span>
+              </p>
+              <dl className="jjx-leaders">
+                <div><dt>{isSale ? 'Vendes' : 'Pagas'}</dt><dd>{isSale
+                  ? (Number.isFinite(previewAmountCrypto) ? formatCryptoAmount(previewAmountCrypto) + ' ' + crypto : '—')
+                  : (Number.isFinite(previewAmountFiat) ? formatFiatAmount(previewAmountFiat) + ' ' + fiat : '—')}</dd></div>
+                <div><dt>Comisión</dt><dd>{isSale ? formatFiatAmount(previewFee) : formatCryptoAmount(previewFee)} {previewFeeCurrency || 'unidad'}</dd></div>
+              </dl>
+            </section>
+
+            <section className="operation-balances" aria-labelledby="operation-balances-title">
+              <h3 id="operation-balances-title">{hasCapital ? 'Saldo del arbitraje' : 'Flujo del arbitraje'}</h3>
+              <dl>
+                {[[fiat, sessionBalances.fiatBalance, balancesAfter?.fiatBalance, formatFiatAmount], [crypto, sessionBalances.cryptoBalance, balancesAfter?.cryptoBalance, formatCryptoAmount]].map(([currency, before, after, format]) => (
+                  <div key={currency}>
+                    <dt>{currency}</dt>
+                    <dd>
+                      <span className={after === undefined ? '' : 'is-before'}>{after !== undefined && <span className="sr-only">Ahora </span>}{format(before)}</span>
+                      {after !== undefined && <strong><span aria-hidden="true">→ </span><span className="sr-only">Después </span>{format(after)}</strong>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="operation-hint">Según lo registrado; no es el saldo real de tu exchange.</p>
+            </section>
+
+            {error && <Alert className="jjx-notice jjx-notice-loss"><AlertDescription>{error}</AlertDescription></Alert>}
+            {success && <Alert role="status" aria-live="polite" className="jjx-notice jjx-notice-gain"><AlertDescription>{success}</AlertDescription></Alert>}
+
+            <Button type="submit" disabled={loading} className="w-full jjx-btn-primary">
+              {loading ? <><span className="jjx-spinner" aria-hidden="true" /> Guardando…</> : <><PlusCircleIcon aria-hidden="true" /> Guardar operación</>}
+            </Button>
+          </aside>
+        </form>
       </div>
     </div>
   );

@@ -223,6 +223,7 @@ const MainApp = () => {
   const [showAuth, setShowAuth] = useState(null);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [selectedSessionId, setSelectedSessionId] = useState("");
+  const [arbitrageToOpen, setArbitrageToOpen] = useState("");
   const [profileSection, setProfileSection] = useState("account");
   const [scrolled, setScrolled] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(() => {
@@ -278,6 +279,11 @@ const MainApp = () => {
   const openProfile = (section = "account") => {
     setProfileSection(section);
     handleTabChange("profile");
+  };
+
+  const openArbitrages = (sessionId = "") => {
+    setArbitrageToOpen(sessionId);
+    handleTabChange("sessions");
   };
 
   const openAuth = (mode) => setShowAuth(mode);
@@ -548,7 +554,7 @@ const MainApp = () => {
       <div className="app-backdrop" aria-hidden="true" />
       <NavigationBar
         activeTab={activeTab}
-        onTabChange={(tab) => tab === "profile" ? openProfile() : handleTabChange(tab)}
+        onTabChange={(tab) => tab === "profile" ? openProfile() : tab === "sessions" ? openArbitrages() : handleTabChange(tab)}
         theme={theme}
         onToggleTheme={toggleTheme}
         collapsed={navCollapsed}
@@ -565,15 +571,15 @@ const MainApp = () => {
                 onOpenProfile={openProfile}
                 onOpenOperations={() => handleTabChange("operations")}
                 onOpenHistory={() => handleTabChange("history")}
-                onOpenArbitrages={() => handleTabChange("sessions")}
+                onOpenArbitrages={openArbitrages}
               />
             )}
             {activeTab === "simulator" && <UnifiedSimulator />}
-            {activeTab === "sessions" && <ArbitrageSessions onOpenOperations={(sessionId) => {
+            {activeTab === "sessions" && <ArbitrageSessions initialSelectedId={arbitrageToOpen} onOpenOperations={(sessionId) => {
               setSelectedSessionId(sessionId);
               handleTabChange("operations");
             }} />}
-            {activeTab === "operations" && <Operations initialSessionId={selectedSessionId} onOpenArbitrages={() => handleTabChange("sessions")} />}
+            {activeTab === "operations" && <Operations initialSessionId={selectedSessionId} onOpenArbitrages={() => openArbitrages()} />}
             {activeTab === "history" && <History />}
             {activeTab === "profile" && <Profile initialSection={profileSection} />}
           </div>

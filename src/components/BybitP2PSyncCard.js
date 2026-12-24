@@ -134,8 +134,7 @@ export default function BybitP2PSyncCard() {
       <header className="p2p-sync-card-header">
         <span className="p2p-sync-provider-mark p2p-sync-provider-mark-bybit" aria-hidden="true">BY</span>
         <div className="p2p-sync-card-heading">
-          <span className="p2p-sync-card-eyebrow">Integración P2P{status?.previewMode ? " · PREVIEW" : ""}</span>
-          <h2 id="bybit-p2p-sync-heading" className="p2p-sync-card-title">Bybit <span>P2P</span></h2>
+          <h2 id="bybit-p2p-sync-heading" className="p2p-sync-card-title">Bybit <span>P2P{status?.previewMode ? " · Preview" : ""}</span></h2>
           <p>Importa automáticamente tus compras y ventas P2P completadas a JJXCAPITAL.</p>
           <p className="p2p-sync-card-description">
             {status?.previewMode
@@ -148,23 +147,15 @@ export default function BybitP2PSyncCard() {
         </span>
       </header>
 
-      <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-        <div className="flex items-start gap-3">
-          <ShieldCheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
-          <div className="space-y-1">
-            <p className="font-semibold">Acceso de solo lectura</p>
-            <p className="text-sm text-slate-500">
+      <p className="p2p-sync-requirement">Bybit exige ser anunciante general o superior, con una cuenta de Bybit Global.</p>
+
+      <details className="jjx-more">
+        <summary>Qué puede hacer la clave</summary>
+        <p>
               El conector solo consulta el historial P2P. No puede crear órdenes, marcar pagos, liberar activos ni retirar fondos.
               Utiliza una API Key generada por Bybit con permiso P2P de solo lectura; nunca habilites permisos de trading o retirada.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-slate-200/10 bg-slate-500/5 p-4 text-sm text-slate-400">
-        <p className="font-semibold text-slate-200">Requisitos de la cuenta</p>
-        <p className="mt-1">Bybit exige ser anunciante general o superior. Esta primera versión utiliza el endpoint P2P de Bybit Global; la disponibilidad en cuentas de Bybit EU se comprobará por separado.</p>
-      </div>
+        </p>
+      </details>
 
       {status?.previewMode && (
         <div role="status" className="profile-alert profile-alert-warning">

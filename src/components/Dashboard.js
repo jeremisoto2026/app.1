@@ -3,7 +3,9 @@ import { collection, doc, getDoc, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
 import { AnimatedFigure } from "./ui/motion";
 import { useAuth } from "../contexts/AuthContext";
-import { calculateDashboardSummaryMetrics, getOperationDate } from "../utils/financialCalculations";
+import ProfitChart from "./ProfitChart";
+import { countUndatedSales, groupRealizedSales } from "../utils/profitSeries";
+import { calculateArbitrageSessionResult, calculateDashboardSummaryMetrics, getOperationDate } from "../utils/financialCalculations";
 import { isProSubscriptionActive } from "../utils/planLimits";
 import { formatCurrencyAmount } from "../utils/numberFormatting";
 import { loadBybitPreviewOperations } from "../utils/bybitP2POperations";
@@ -24,6 +26,7 @@ const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
 let figuresPlayed = false;
 const wholeNumber = (value) => String(Math.round(value));
 const RECENT_LIMIT = 8;
+const ARBITRAGE_LIMIT = 4;
 const recentDate = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 const precise = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 8 });
 const formatPrecise = (value) => {
@@ -49,7 +52,7 @@ const emptyMetrics = {
 const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbitrages, theme, onToggleTheme }) => {
   const { user } = useAuth();
   const [metrics, setMetrics] = useState(emptyMetrics);
-  const [activeArbitrages, setActiveArbitrages] = useState(0);
+  const [activeArbitrages, setActiveArbitrages] = useState([]);
   const [recentOperations, setRecentOperations] = useState([]);
   const [playFigures] = useState(() => !figuresPlayed);
   const [loading, setLoading] = useState(true);
@@ -139,7 +142,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
       if (!user) {
         setMetrics(emptyMetrics);
         setRecentOperations([]);
-        setActiveArbitrages(0);
+        setActiveArbitrages([]);
         setError("");
         setSessionsWarning("");
         setLoading(false);
@@ -156,7 +159,6 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
           ...operationDoc.data(),
         }));
         operations.push(...await loadBybitPreviewOperations(user));
-        let activeCount = 0;
         let sessions = [];
         try {
           const sessionsSnapshot = await getDocs(collection(db, "users", user.uid, "sessions"));
@@ -164,7 +166,6 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
             id: sessionDoc.id,
             ...sessionDoc.data(),
           }));
-          activeCount = sessions.filter((session) => session.status === "active").length;
         } catch (sessionsError) {
           // Keep operation-level figures available if session access is denied.
           console.warn("No se pudieron cargar los arbitrajes del resumen:", sessionsError);
@@ -174,7 +175,10 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
         if (!cancelled) {
           setMetrics(calculated);
           setRecentOperations(pickRecentOperations(operations));
-          setActiveArbitrages(activeCount);
+          setActiveArbitrages(sessions
+            .filter((session) => session.status === "active")
+            .sort((a, b) => (getOperationDate(b.createdAt)?.getTime() || 0) - (getOperationDate(a.createdAt)?.getTime() || 0))
+            .map((session) => ({ ...session, result: calculateArbitrageSessionResult(session, operations) })));
         }
       } catch (loadError) {
         console.error("Error al cargar el resumen:", loadError);
@@ -201,6 +205,9 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
     [metrics.monthlyProfitByCurrency]
   );
 
+  const salesByCurrency = useMemo(() => groupRealizedSales(metrics.realizedProfitByOperation), [metrics.realizedProfitByOperation]);
+  const undatedSales = useMemo(() => countUndatedSales(metrics.realizedProfitByOperation), [metrics.realizedProfitByOperation]);
+
   const formatAmount = (amount, currency) => `${formatCurrencyAmount(amount, currency)} ${currency}`;
 
   if (loading) {
@@ -211,7 +218,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
           <p className="sr-only" role="status">Preparando tu resumen</p>
           <div className="dashboard-loading" aria-hidden="true">
             <div className="jjx-panel dashboard-kpis">
-              {[0, 1, 2, 3, 4, 5].map((cell) => <div key={cell}><div className="jjx-skeleton" /><div className="jjx-skeleton" /></div>)}
+              {[0, 1, 2, 3, 4].map((cell) => <div key={cell}><div className="jjx-skeleton" /><div className="jjx-skeleton" /></div>)}
             </div>
             <div className="dashboard-main">
               <div className="jjx-panel dashboard-recent">{[0, 1, 2, 3, 4, 5, 6].map((row) => <div key={row} className="jjx-skeleton" />)}</div>
@@ -293,7 +300,6 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
             <button type="button" className="jjx-btn jjx-btn-primary" onClick={onOpenOperations}>
               <DocumentPlusIcon aria-hidden="true" /> Registrar operación
             </button>
-            <button type="button" className="jjx-btn jjx-btn-secondary" onClick={onOpenArbitrages}>Ver arbitrajes</button>
           </div>
         </header>
 
@@ -310,7 +316,6 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
             <div><dt>Operaciones</dt><dd><AnimatedFigure value={metrics.totalOperations} play={playFigures} format={wholeNumber} /></dd></div>
             <div><dt>Cerradas</dt><dd><AnimatedFigure value={metrics.closedSales} play={playFigures} format={wholeNumber} /></dd></div>
             <div><dt>Tasa de éxito</dt><dd>{metrics.closedSales ? <AnimatedFigure value={metrics.successRate} play={playFigures} format={(shown) => shown.toFixed(1).replace(".", ",") + " %"} /> : "—"}</dd></div>
-            <div><dt>Arbitrajes en curso</dt><dd>{activeArbitrages}</dd></div>
           </dl>
           <details className="jjx-more">
             <summary>Cómo se calculan estas cifras</summary>
@@ -323,6 +328,8 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
         </section>
 
         <div className="dashboard-main">
+          <div className="dashboard-lead">
+          {Object.keys(salesByCurrency).length > 0 && <ProfitChart salesByCurrency={salesByCurrency} undated={undatedSales} />}
           {metrics.totalOperations > 0 ? (
             <section className="jjx-panel dashboard-recent" aria-labelledby="dashboard-recent-heading">
               <header className="dashboard-block-head">
@@ -365,7 +372,36 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
             </section>
           )}
 
+          </div>
+
           <div className="dashboard-aside">
+            <section className="jjx-panel dashboard-arbitrages" aria-labelledby="dashboard-arbitrages-heading">
+              <header className="dashboard-block-head">
+                <h2 id="dashboard-arbitrages-heading">Arbitrajes en curso{activeArbitrages.length > 0 && <small>{activeArbitrages.length}</small>}</h2>
+                {activeArbitrages.length > 0 && <button type="button" className="jjx-link" onClick={() => onOpenArbitrages()}>Ver todos</button>}
+              </header>
+              {activeArbitrages.length > 0 ? (
+                <ul>
+                  {activeArbitrages.slice(0, ARBITRAGE_LIMIT).map((session) => (
+                    <li key={session.id}>
+                      <button type="button" onClick={() => onOpenArbitrages(session.id)}>
+                        <span><strong>{session.name}</strong><small>{session.fiat || "EUR"} / {session.crypto || "USDT"}</small></span>
+                        <span>
+                          <strong className={session.result.profit > 0 ? "jjx-gain" : session.result.profit < 0 ? "jjx-loss" : ""}>{formatAmount(session.result.profit, session.result.baseCurrency)}</strong>
+                          {Number.isFinite(session.result.roi) && Number(session.initialCapital) > 0 && <small>ROI {session.result.roi.toFixed(2).replace(".", ",")} %</small>}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="dashboard-arbitrages-empty">
+                  <p>Agrupa las compras y ventas de un mismo par y verás aquí su resultado.</p>
+                  <button type="button" className="jjx-btn jjx-btn-secondary" onClick={() => onOpenArbitrages()}>Crear arbitraje</button>
+                </div>
+              )}
+            </section>
+
             <section className="jjx-panel dashboard-side" aria-labelledby="dashboard-exchanges-promo-heading">
               <h2 id="dashboard-exchanges-promo-heading">
                 {bothExchangesConnected

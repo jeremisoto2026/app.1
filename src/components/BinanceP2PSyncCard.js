@@ -133,8 +133,7 @@ export default function BinanceP2PSyncCard() {
       <header className="p2p-sync-card-header">
         <span className="p2p-sync-provider-mark p2p-sync-provider-mark-binance" aria-hidden="true">BN</span>
         <div className="p2p-sync-card-heading">
-          <span className="p2p-sync-card-eyebrow">Integración P2P{status?.previewMode ? " · PREVIEW" : ""}</span>
-          <h2 id="binance-p2p-sync-heading" className="p2p-sync-card-title">Binance <span>P2P</span></h2>
+          <h2 id="binance-p2p-sync-heading" className="p2p-sync-card-title">Binance <span>P2P{status?.previewMode ? " · Preview" : ""}</span></h2>
           <p>Importa automáticamente tus compras y ventas P2P completadas a JJXCAPITAL.</p>
           <p className="p2p-sync-card-description">
             {status?.previewMode
@@ -147,18 +146,13 @@ export default function BinanceP2PSyncCard() {
         </span>
       </header>
 
-      <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-        <div className="flex items-start gap-3">
-          <ShieldCheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
-          <div className="space-y-1">
-            <p className="font-semibold">Acceso de solo lectura</p>
-            <p className="text-sm text-slate-500">
+      <details className="jjx-more">
+        <summary>Qué puede hacer la clave</summary>
+        <p>
               JJXCAPITAL solo consultará el historial. La API key no debe tener permisos de trading ni de retirada.
               La Secret Key se cifra en el servidor y no vuelve a mostrarse.
-            </p>
-          </div>
-        </div>
-      </div>
+        </p>
+      </details>
 
       {status?.previewMode && (
         <div role="status" className="profile-alert profile-alert-warning">
