@@ -86,20 +86,24 @@ export const GoldWave = ({ paused = false, theme }) => {
   return <canvas ref={ref} className="gold-wave" aria-hidden="true" />;
 };
 
-// Rising candles behind the closing call. Decorative: they carry no price.
+// Rising candles behind the closing call. Decorative: they carry no price. They are
+// plain boxes, not SVG: animated SVG is repainted every frame and stalled Chrome.
 const CANDLES = Array.from({ length: 34 }, (_, i) => {
-  const swing = Math.sin(i * 1.7) * 9 + Math.sin(i * 0.6) * 12;
+  const left = i * 30 + 8;
   const body = 16 + Math.abs(Math.sin(i * 2.3)) * 34;
-  return { i, x: i * 30 + 8, y: 176 - i * 3.4 - swing, body, down: Math.sin(i * 2.9) > 0.45 };
-// The middle fades out behind the text, so nothing is drawn there.
-}).filter(({ x }) => x < 330 || x > 690);
+  const bottom = 84 + i * 3.4 + Math.sin(i * 1.7) * 9 + Math.sin(i * 0.6) * 12 - body;
+  const fade = 1 - Math.min(left, 1008 - left) / 330;
+  return { i, left, body, bottom, fade, down: Math.sin(i * 2.9) > 0.45 };
+  // The middle fades out behind the text, so nothing is drawn there.
+}).filter(({ fade }) => fade > 0);
 export const Candles = () => (
-  <svg className="gold-candles" viewBox="0 0 1020 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-    {CANDLES.map(({ i, x, y, body, down }) => (
-      <g key={x} className={down ? "is-down" : undefined} style={{ "--i": i }}>
-        <path d={`M${x + 7} ${y - 13}V${y + body + 13}`} />
-        <rect x={x} y={y} width="14" height={body} rx="2" />
-      </g>
+  <span className="gold-candles" aria-hidden="true">
+    {CANDLES.map(({ i, left, body, bottom, fade, down }) => (
+      <i
+        key={i}
+        className={down ? "is-down" : undefined}
+        style={{ "--i": i, left: (left / 10.2).toFixed(2) + "%", bottom: Math.round(bottom * 1.3), height: Math.round(body * 1.6), opacity: (fade * 0.24).toFixed(3) }}
+      />
     ))}
-  </svg>
+  </span>
 );
