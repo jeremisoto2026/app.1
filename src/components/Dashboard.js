@@ -267,7 +267,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
         <header className="dashboard-topbar">
           <span className="dashboard-brand" aria-hidden="true">
             <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" />
-            <strong>JJXCAPITAL</strong>
+            <span>JJX<span className="jjx-brand-dim">CAPITAL</span></span>
           </span>
           <div className="dashboard-topbar-actions">
             <button

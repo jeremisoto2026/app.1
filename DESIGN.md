@@ -16,7 +16,13 @@ Principles:
 
 ## Logo
 
-`public/jjxcapital-mark.svg` (also `favicon.svg`) is a 64×64 tile holding the X of JJX; `public/jjxcapital-logo.svg` is the full lockup. The mark keeps its own tile and is the only place where violet and cyan appear. Never recolor it. Minimum size 16px.
+A violet tile (`#6046F5`) with a white X whose rising leg is a J: the two letters of the name, and a line that goes up. Flat, no gradient.
+
+- `public/jjxcapital-mark.svg`: the mark, used in the app at 28px and up.
+- `public/favicon.svg`: heavier cut of the same mark for 16–32px. `public/apple-touch-icon.png` is square; iOS rounds it.
+- `public/jjxcapital-logo.svg` (light backgrounds) and `jjxcapital-logo-dark.svg` (dark backgrounds): mark plus name, letters outlined.
+
+The name is set as **JJX** in weight 800 and CAPITAL in 500, dimmer, with 0.01em tracking. The tile is the only violet surface in the app; never recolor it, add effects or separate the X from the tile. Minimum size 16px.
 
 ## Tokens
 
