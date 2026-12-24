@@ -199,9 +199,9 @@ svg [opacity="0.2"] { fill: rgb(var(--gold)); opacity: 0.42; }
 .fv-node.is-binance { left: 13.5%; top: 26.7%; background: rgb(240 185 11); }
 .fv-node.is-bybit { left: 13.5%; top: 73.3%; background: rgb(247 166 0); }
 .fv-node.is-brand { left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; }
-.fv-node.is-brand::before { content: ""; position: absolute; inset: 6px; border-radius: 14px; background: rgb(var(--gold)); animation: fv-halo 2.6s var(--ease-out) infinite; animation-play-state: var(--loop, running); }
+.fv-node.is-brand::before { content: ""; position: absolute; inset: -7px; border-radius: 22px; background: rgb(var(--gold)); animation: fv-halo 2.6s linear infinite; animation-play-state: var(--loop, running); }
 .fv-node.is-brand svg { position: relative; width: 68px; height: 68px; }
-@keyframes fv-halo { from { opacity: 0.45; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+@keyframes fv-halo { 0%, 100% { opacity: 0.04; } 50% { opacity: 0.3; } }
 .fv-node.is-end { left: 86.5%; top: 50%; width: 84px; margin-left: -42px; height: 76px; margin-top: -38px; border: 1px solid rgb(var(--rule-strong)); background: rgb(var(--panel)); }
 .fv-rows { display: grid; gap: 9px; width: 56px; }
 .fv-rows i { height: 7px; border-radius: 4px; background: rgb(var(--gold)); transform-origin: left; animation: fv-row 2.6s var(--ease-out) infinite; animation-play-state: var(--loop, running); }
