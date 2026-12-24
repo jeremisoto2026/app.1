@@ -1,0 +1,247 @@
+/* JJXCAPITAL · gold, depth and the larger motion pieces. Loaded last.
+   Loops read --loop, like live.css. */
+
+/* ───────── Buttons: brushed gold ───────── */
+.jjx-btn-primary:not(:disabled),
+.jjx-button-primary:not(:disabled) {
+  background: var(--metal);
+  border-color: rgb(var(--gold-deep) / 0.7);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 8px 22px -10px rgb(var(--gold-deep) / 0.75) !important;
+}
+.jjx-btn-primary:hover:not(:disabled),
+.jjx-button-primary:hover:not(:disabled) {
+  background: var(--metal);
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65), 0 12px 30px -10px rgb(var(--gold-deep) / 0.95) !important;
+  transform: translateY(-1px);
+}
+.jjx-btn-primary:active:not(:disabled),
+.jjx-button-primary:active:not(:disabled) { transform: scale(0.97); }
+.jjx-btn-primary::after,
+.jjx-button-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.75) 50%, transparent 65%);
+  transform: translateX(-101%);
+  pointer-events: none;
+}
+.jjx-btn-primary.is-glinting::after { animation: gold-glint 5s var(--ease-in-out) 1.4s infinite; }
+.is-still .jjx-btn-primary.is-glinting::after { animation-play-state: paused; }
+@keyframes gold-glint { 0% { transform: translateX(-101%); } 22%, 100% { transform: translateX(101%); } }
+@media (hover: hover) {
+  .jjx-btn-primary:not(.is-glinting):hover:not(:disabled)::after,
+  .jjx-button-primary:hover:not(:disabled)::after { transform: translateX(101%); transition: transform 620ms var(--ease-out); }
+  .jjx-btn-secondary:hover:not(:disabled),
+  .jjx-button-secondary:hover:not(:disabled) { border-color: rgb(var(--gold) / 0.55); }
+}
+.jjx-link { color: rgb(var(--stamp)); }
+.jjx-input:focus, .jjx-select:focus-visible { border-color: rgb(var(--gold)); box-shadow: 0 0 0 3px rgb(var(--gold) / 0.2); }
+.jjx-spinner { border-top-color: rgb(var(--gold)); }
+
+/* ───────── Icons and surfaces ───────── */
+.jjx-nav-status svg [opacity="0.2"] { fill: currentColor; opacity: 0.25; }
+.jjx-tile {
+  background: linear-gradient(160deg, rgb(var(--gold) / 0.26), rgb(var(--gold) / 0.08));
+  box-shadow: inset 0 0 0 1px rgb(var(--gold) / 0.32);
+  color: rgb(var(--stamp));
+}
+.jjx-page-head h1 > svg,
+.dashboard-block-head h2 > svg,
+.dashboard-side h2 > svg,
+.operation-form legend > svg,
+.landing-stat-icon,
+.landing-ticker svg,
+.landing-step-icon,
+.landing-plan h3 svg { color: rgb(var(--stamp)); }
+.jjx-panel, .jjx-receipt, .landing-card, .landing-plan:not(.is-pro), .landing-feature, .hero-window {
+  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--panel)) 94%, rgb(var(--surface-highlight))), rgb(var(--panel)) 140px);
+  box-shadow: inset 0 1px 0 rgb(var(--surface-highlight) / var(--surface-highlight-a)), 0 18px 40px -30px rgb(var(--shadow-color) / var(--shadow-strength));
+}
+.jjx-panel, .jjx-receipt { border-radius: 10px; }
+
+/* ───────── Words that rise ───────── */
+.jjx-word { display: inline-block; overflow: clip; overflow-clip-margin: 0.05em; padding-bottom: 0.14em; margin-bottom: -0.14em; vertical-align: top; }
+.landing-hero h1 .jjx-word { display: inline-block; margin-top: 0; font-size: inherit; line-height: inherit; color: inherit; }
+.landing-hero h1 .jjx-word > span { display: inline-block; margin: 0; font-size: inherit; line-height: inherit; color: inherit; animation: gold-word 760ms var(--ease-out) calc(var(--w) * 90ms + 120ms) both; }
+.jjx-word > span { display: inline-block; }
+@keyframes gold-word { from { transform: translateY(115%) rotate(4deg); } }
+.jjx-reveal-ready [data-reveal] h2 .jjx-word > span { transform: translateY(115%); }
+.jjx-reveal-ready [data-reveal].is-revealed h2 .jjx-word > span { transform: none; transition: transform 700ms var(--ease-out) calc(var(--w) * 45ms + 60ms); }
+
+.landing-hero h1 .landing-gold {
+  width: fit-content;
+  padding-bottom: 0.12em;
+  color: rgb(var(--stamp));
+  background: var(--metal-text) 0 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: jjx-rise 700ms var(--ease-out) 380ms both, gold-shine 7s var(--ease-in-out) 1.2s infinite alternate;
+}
+.is-still .landing-hero h1 .landing-gold { animation-play-state: running, paused; }
+@keyframes gold-shine { from { background-position: 0 0; } to { background-position: 100% 0; } }
+
+/* ───────── Landing: sky, wave, progress ───────── */
+.landing-sky { height: 960px; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.landing-sky i { background: radial-gradient(closest-side, rgb(var(--gold-deep) / 0.26), transparent); }
+.landing-sky i:first-child { right: -120px; top: -200px; }
+.gold-wave { position: absolute; left: 0; bottom: 0; width: 100%; height: 520px; -webkit-mask-image: linear-gradient(transparent, #000 45%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 45%, #000 78%, transparent); }
+html[data-jjx-theme="light"] .landing-sky i { opacity: 0.55; }
+@supports (animation-timeline: scroll()) {
+  .landing-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: linear-gradient(90deg, rgb(var(--gold-deep)), rgb(var(--gold)));
+    transform-origin: left;
+    animation: gold-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes gold-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .landing-header::after { display: none; } }
+}
+.landing-pill { border: 1px solid rgb(var(--gold) / 0.38); border-radius: 999px; padding: 7px 14px; background: rgb(var(--gold) / 0.1); color: rgb(var(--stamp-soft)); }
+
+/* ───────── Coins ───────── */
+.jjx-coin3d { --size: 64px; position: absolute; display: block; width: var(--size); height: var(--size); perspective: 520px; pointer-events: none; filter: drop-shadow(0 14px 18px rgb(var(--shadow-color) / 0.42)); }
+.jjx-coin3d > span { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-10deg) rotateY(-24deg); animation: gold-coin 9s linear infinite; animation-play-state: var(--loop, running); }
+@keyframes gold-coin { from { transform: rotateX(-10deg) rotateY(-24deg); } to { transform: rotateX(-10deg) rotateY(336deg); } }
+.jjx-coin3d i, .jjx-coin3d b { position: absolute; inset: 0; border-radius: 50%; }
+.jjx-coin3d i { background: #a86c08; transform: translateZ(calc(var(--z) * var(--size) / 72)); }
+.jjx-coin3d b {
+  display: grid;
+  place-items: center;
+  color: #6b4200;
+  font: 800 calc(var(--size) * 0.46) / 1 var(--font-sans);
+  background: radial-gradient(circle at 32% 26%, #fff3c4, #fbd062 34%, #eaa81f 72%, #c98408);
+  box-shadow: inset 0 0 0 calc(var(--size) * 0.045) #ffdf8a, inset 0 0 0 calc(var(--size) * 0.085) #c98a14, inset 0 0 0 calc(var(--size) * 0.1) #f5c552;
+  transform: translateZ(calc(3.2 * var(--size) / 72));
+  backface-visibility: hidden;
+}
+.jjx-coin3d b::before { content: attr(data-symbol); text-shadow: 0 1px 0 #ffe7a8; }
+.jjx-coin3d b.is-back { transform: rotateY(180deg) translateZ(calc(3.2 * var(--size) / 72)); }
+
+/* ───────── Hero in perspective ───────── */
+.landing-hero-visual { perspective: 1500px; }
+.hero-scene { transform-style: preserve-3d; rotate: var(--ax, 1) var(--ay, 0) 0 var(--tilt, 0deg); transition: rotate 380ms var(--ease-out); }
+.hero-window { border-color: rgb(var(--gold) / 0.34); border-radius: 14px; transform: rotateY(-11deg) rotateX(5deg); box-shadow: 0 1px 0 rgb(var(--surface-highlight) / 0.12) inset, 0 50px 90px -40px rgb(var(--shadow-color) / 0.8), 0 30px 110px -40px rgb(var(--gold-deep) / 0.55); }
+.hero-chip { translate: 0 0 60px; border-color: rgb(var(--gold) / 0.36); }
+.hero-coin { translate: 0 0 90px; animation: gold-bob 4.6s ease-in-out infinite alternate; animation-play-state: var(--loop, running); }
+.hero-coin.is-one { --size: 92px; left: -46px; top: 2px; }
+.hero-coin.is-two { --size: 66px; right: -52px; bottom: -4px; animation-duration: 5.8s; animation-delay: -2s; }
+.hero-coin.is-two > span { animation-duration: 11s; animation-delay: -4s; }
+.hero-coin.is-three { --size: 42px; left: 46%; top: -6px; animation-duration: 3.8s; animation-delay: -1s; }
+.hero-coin.is-three > span { animation-duration: 7s; animation-delay: -2s; }
+@keyframes gold-bob { from { transform: translateY(-8px); } to { transform: translateY(10px); } }
+
+/* Cards lean towards the pointer */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .landing-feature-grid, .landing-plan-grid, .landing-split { perspective: 1400px; }
+  .landing-feature.jjx-tilt, .landing-card.jjx-tilt, .landing-plan.jjx-tilt { rotate: var(--ax, 1) var(--ay, 0) 0 calc(var(--tilt, 0deg) * 0.8); }
+  .jjx-reveal-ready [data-reveal].jjx-tilt { transition: opacity 500ms var(--ease-out) calc(var(--d, 0) * 80ms), transform 800ms var(--ease-out) calc(var(--d, 0) * 80ms), rotate 320ms var(--ease-out), border-color var(--dur); }
+  .landing-feature:hover { border-color: rgb(var(--gold) / 0.4); }
+}
+.jjx-reveal-ready [data-reveal] { transform: translateY(26px); }
+
+/* ───────── Landing sections ───────── */
+.landing-ticker { max-width: none; padding: 6px 0; border-block: 1px solid rgb(var(--gold) / 0.2); background: color-mix(in srgb, rgb(var(--gold)) 5%, rgb(var(--canvas))); }
+.landing-stats { border: 0; }
+.landing-stats strong { color: rgb(var(--stamp)); font-weight: 750; }
+.landing-permission-card { overflow: hidden; }
+.landing-permission-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 120px; background: linear-gradient(transparent, rgb(var(--gold) / 0.16) 92%, rgb(var(--gold) / 0.9)); opacity: 0; pointer-events: none; }
+.jjx-reveal-ready .landing-permission-card.is-revealed::before { animation: gold-scan 1.7s var(--ease-in-out) 300ms; }
+@keyframes gold-scan { from { opacity: 1; transform: translateY(-120px); } 85% { opacity: 1; } to { opacity: 0; transform: translateY(460px); } }
+.landing-plan.is-pro { box-shadow: 0 30px 90px -45px rgb(var(--gold-deep) / 0.8); }
+.landing-plan.is-pro .landing-plan-price strong { color: rgb(var(--stamp)); }
+.landing-plan-badge { background: rgb(var(--gold) / 0.16); color: rgb(var(--stamp-soft)); }
+.landing-cta { border-color: rgb(var(--gold) / 0.34); }
+.cta-coin { --size: 84px; animation: gold-bob 4.8s ease-in-out infinite alternate; animation-play-state: var(--loop, running); }
+.cta-coin.is-left { left: 11%; top: 74px; }
+.cta-coin.is-right { --size: 64px; right: 12%; top: 128px; animation-delay: -2.4s; }
+.cta-coin.is-right > span { animation-delay: -3s; }
+.gold-candles { position: absolute; inset: auto 0 0; width: 100%; height: 72%; opacity: 0.22; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, #000, transparent 32%, transparent 68%, #000); mask-image: linear-gradient(90deg, #000, transparent 32%, transparent 68%, #000); }
+.gold-candles g { fill: rgb(var(--gold)); stroke: rgb(var(--gold)); transform-box: fill-box; transform-origin: bottom; animation: gold-candle 3.4s ease-in-out calc(var(--i) * -0.31s) infinite alternate; animation-play-state: var(--loop, running); }
+.gold-candles g.is-down { fill: rgb(var(--ink-4)); stroke: rgb(var(--ink-4)); }
+.gold-candles path { stroke-width: 1.5; }
+@keyframes gold-candle { from { transform: scaleY(0.72); } to { transform: scaleY(1.12); } }
+
+/* ───────── App ───────── */
+.app-backdrop { overflow: hidden; background: rgb(var(--canvas)); }
+.app-backdrop::before { content: ""; position: absolute; width: 1100px; height: 620px; right: -240px; top: -330px; background: radial-gradient(closest-side, rgb(var(--gold-deep) / 0.2), transparent); animation: jjx-drift 14s ease-in-out 4 alternate both; }
+.app-backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(rgb(var(--gold) / 0.2) 1px, transparent 1.4px) 0 0 / 26px 26px; -webkit-mask-image: radial-gradient(760px 380px at 88% 0, #000, transparent); mask-image: radial-gradient(760px 380px at 88% 0, #000, transparent); }
+html[data-jjx-theme="light"] .app-backdrop::before { opacity: 0.55; }
+@keyframes jjx-block-in { from { opacity: 0; transform: translateY(16px) scale(0.992); } }
+
+.jjx-nav-indicator, .jjx-nav.is-collapsed .jjx-nav-indicator { background: linear-gradient(90deg, rgb(var(--gold) / 0.24), rgb(var(--gold) / 0.05)); }
+.jjx-nav-indicator::before { content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 3px; border-radius: 0 3px 3px 0; background: rgb(var(--gold)); box-shadow: 0 0 14px 1px rgb(var(--gold) / 0.75); }
+.jjx-nav-tab.is-active .jjx-nav-icon { color: rgb(var(--stamp)); }
+@media (max-width: 767px) {
+  .jjx-nav-indicator { background: linear-gradient(rgb(var(--gold) / 0.2), transparent); }
+  .jjx-nav-indicator::before { left: 28%; right: 28%; top: -5px; bottom: auto; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
+  .jjx-nav-tab.is-active { color: rgb(var(--stamp)); }
+}
+.jjx-tabs button[aria-pressed="true"], .jjx-tabs button[aria-selected="true"] { color: rgb(var(--stamp)); }
+.jjx-tab-indicator:not([data-side="Compra"], [data-side="Venta"]) { background: rgb(var(--gold) / 0.16); }
+
+.jjx-tabs.history-views .jjx-tab-indicator.jjx-tab-indicator { background: transparent; box-shadow: inset 0 -2px rgb(var(--gold)); }
+
+.dashboard-kpis { border-color: rgb(var(--gold) / 0.26); background: radial-gradient(420px 200px at 0 0, rgb(var(--gold) / 0.15), transparent 80%), rgb(var(--panel)); }
+.dashboard-kpis::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, rgb(var(--gold)), rgb(var(--gold) / 0)); transform-origin: left; animation: jjx-grow-x 1.1s var(--ease-out) 200ms both; }
+@keyframes jjx-grow-x { from { transform: scaleX(0); } }
+.dashboard-kpis dt .jjx-tile, .dashboard-kpis dt .jjx-ring { animation: jjx-pop 460ms var(--ease-spring) both; }
+.dashboard-kpis > div:nth-child(2) dt > :first-child { animation-delay: 60ms; }
+.dashboard-kpis > div:nth-child(3) dt > :first-child { animation-delay: 110ms; }
+.dashboard-kpis > div:nth-child(4) dt > :first-child { animation-delay: 150ms; }
+.dashboard-kpis > div:nth-child(5) dt > :first-child { animation-delay: 180ms; }
+.profit-chart-plot .is-line { filter: drop-shadow(0 4px 10px rgb(var(--gold) / 0.45)); animation-duration: 1100ms; }
+.dashboard-recent tbody tr { animation: gold-row 360ms var(--ease-out) both; }
+.dashboard-recent tbody tr:nth-child(2) { animation-delay: 30ms; }
+.dashboard-recent tbody tr:nth-child(3) { animation-delay: 55ms; }
+.dashboard-recent tbody tr:nth-child(4) { animation-delay: 75ms; }
+.dashboard-recent tbody tr:nth-child(n + 5) { animation-delay: 90ms; }
+@keyframes gold-row { from { opacity: 0; transform: translateX(-10px); } }
+@media (hover: hover) {
+  .dashboard-recent td:first-child { box-shadow: inset 0 0 0 rgb(var(--gold)); transition: box-shadow var(--dur) var(--ease-out); }
+  .dashboard-recent tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 rgb(var(--gold)); }
+}
+.dashboard-pro {
+  border-color: transparent;
+  background:
+    radial-gradient(280px 180px at 100% 0, rgb(var(--gold) / 0.24), transparent 75%) padding-box,
+    linear-gradient(rgb(var(--panel)), rgb(var(--panel))) padding-box,
+    conic-gradient(from var(--turn), rgb(var(--gold) / 0.3), rgb(var(--gold)) 12%, rgb(var(--gold) / 0.3) 30%, rgb(var(--gold) / 0.3)) border-box;
+  animation: jjx-turn 7s linear 4;
+}
+.dashboard-pro .jjx-coin3d { --size: 58px; top: 16px; right: 18px; }
+.dashboard-pro .jjx-coin3d > span { animation-iteration-count: 4; }
+.dashboard-pro h2, .dashboard-pro h2 + p { padding-right: 76px; }
+.dashboard-pro-price strong { color: rgb(var(--stamp)); }
+.profile-progress-track span { background: linear-gradient(90deg, rgb(var(--gold-deep)), rgb(var(--gold))); }
+.profile-plan-card-pro { border-color: rgb(var(--gold) / 0.55) !important; background: radial-gradient(320px 200px at 100% 0, rgb(var(--gold) / 0.16), transparent 75%), rgb(var(--panel)) !important; }
+.jjx-skeleton { background: linear-gradient(100deg, rgb(var(--panel-3)) 35%, rgb(var(--gold) / 0.28) 50%, rgb(var(--panel-3)) 65%) 0 0 / 300% 100%; animation: gold-skeleton 1.4s linear infinite; }
+@keyframes gold-skeleton { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Saving: the tick lands with a burst of light */
+.jjx-drawn-check { overflow: visible; }
+.jjx-drawn-check .is-ray { stroke: rgb(var(--gold)); stroke-dasharray: 1; animation: gold-ray 620ms var(--ease-out) 420ms both; }
+@keyframes gold-ray { from { stroke-dashoffset: 1; opacity: 1; } 60% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
+
+/* Sign in */
+.jjx-auth-modal { border-color: rgb(var(--gold) / 0.36); background-image: radial-gradient(420px 220px at 50% -40px, rgb(var(--gold) / 0.2), transparent); }
+.jjx-auth-mark svg { width: 44px; height: 44px; animation: jjx-pop 560ms 140ms var(--ease-spring) both; }
+
+@media (max-width: 1239px) { .hero-coin.is-one { left: -8px; } .hero-coin.is-two { right: 0; bottom: -10px; } }
+@media (max-width: 767px) {
+  .hero-window { transform: rotateY(-5deg) rotateX(3deg); }
+  .hero-coin.is-one { --size: 66px; left: -4px; top: 0; }
+  .hero-coin.is-two { --size: 50px; right: 2px; bottom: -6px; }
+  .hero-coin.is-three { display: none; }
+  .gold-wave { height: 420px; }
+  .cta-coin { --size: 54px; }
+  .cta-coin.is-left { left: 8%; top: 40px; }
+  .cta-coin.is-right { --size: 44px; right: 9%; top: 84px; }
+}

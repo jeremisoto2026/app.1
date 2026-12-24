@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { prefersReducedMotion } from "../ui/motion";
-import { ExchangeName, LiveDot, Spark } from "../ui/marks";
+import { Coin3D, ExchangeName, LiveDot, Spark } from "../ui/marks";
 import {
   ArrowPathIcon,
   ArrowsRightLeftIcon,
@@ -99,7 +99,10 @@ export const HeroPreview = ({ paused = false }) => {
   const [exchange, type, amount] = orderAt(last);
 
   return (
-    <div className="hero-scene" ref={rootRef} data-loop>
+    <div className="hero-scene jjx-tilt" ref={rootRef} data-loop>
+      <Coin3D symbol="₮" className="hero-coin is-one" />
+      <Coin3D symbol="€" className="hero-coin is-two" />
+      <Coin3D symbol="$" className="hero-coin is-three" />
       <div className="hero-window">
         <div className="hero-window-bar"><span><BrandMark /> Resumen</span><small><LiveDot /> Importación automática</small></div>
         <div className="hero-kpis">
@@ -110,8 +113,8 @@ export const HeroPreview = ({ paused = false }) => {
           <svg viewBox="0 0 400 96" preserveAspectRatio="none">
             <defs>
               <linearGradient id="hero-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="rgb(var(--stamp))" stopOpacity="0.34" />
-                <stop offset="1" stopColor="rgb(var(--stamp))" stopOpacity="0" />
+                <stop offset="0" stopColor="rgb(var(--gold))" stopOpacity="0.34" />
+                <stop offset="1" stopColor="rgb(var(--gold))" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path className="is-area" d={area} style={{ d: `path("${area}")` }} fill="url(#hero-area)" />

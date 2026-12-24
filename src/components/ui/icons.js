@@ -1,5 +1,5 @@
 // One icon family for the whole app: Phosphor, two-tone for things and bold for
-// controls. The soft layer takes the brand colour in App.css. Import icons from
+// controls. The soft layer takes the brand colour in live.css. Import icons from
 // here, never from an icon package, so the family stays consistent.
 export {
   PiArrowRightBold as ArrowRightIcon,

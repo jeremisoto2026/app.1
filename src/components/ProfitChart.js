@@ -127,8 +127,8 @@ const ProfitChart = ({ salesByCurrency, undated = {} }) => {
         <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden="true">
           <defs>
             <linearGradient id="profit-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="rgb(var(--stamp))" stopOpacity="0.3" />
-              <stop offset="1" stopColor="rgb(var(--stamp))" stopOpacity="0.02" />
+              <stop offset="0" stopColor="rgb(var(--gold))" stopOpacity="0.3" />
+              <stop offset="1" stopColor="rgb(var(--gold))" stopOpacity="0.02" />
             </linearGradient>
           </defs>
           {ticks.map((tick) => (

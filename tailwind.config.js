@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 
-// JJXCAPITAL · Graphite. Every Tailwind colour resolves to a design token
+// JJXCAPITAL · Gold. Every Tailwind colour resolves to a design token
 // (see src/index.css), so legacy utility classes follow the light/dark themes.
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
@@ -116,7 +116,7 @@ module.exports = {
         secondary: { DEFAULT: token("panel-3"), foreground: token("ink") },
         muted: { DEFAULT: token("panel-3"), foreground: token("ink-3") },
         accent: { DEFAULT: token("panel-3"), foreground: token("ink") },
-        destructive: { DEFAULT: token("loss-strong"), foreground: token("on-stamp") },
+        destructive: { DEFAULT: token("loss-strong"), foreground: "#fff" },
         border: token("rule"),
         input: token("rule-strong"),
         ring: token("ink-3"),

@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">JJXCAPITAL</title>
-  <style>.t{fill:#131418}.x{fill:#FFFFFF}.j{fill:#8F7BFF}@media (prefers-color-scheme:dark){.t{fill:#F4F5F6}.x{fill:#111214}.j{fill:#6046F5}}</style>
-  <rect class="t" width="64" height="64" rx="14"/>
-  <path class="x" d="M13.7 12.24L26.7 12.24L32.19 19.83L25.69 28.81ZM43.31 35.19L55.3 51.76L42.3 51.76L36.81 44.17Z"/>
-  <path class="j" d="M42.3 12.24H55.3L30.51 46.48A12.75 12.75 0 0 1 7.43 39.01H17.96A2.22 2.22 0 0 0 21.98 40.31Z"/>
+  <rect width="64" height="64" rx="14" fill="#161A21"/>
+  <path fill="#FFFFFF" d="M13.7 12.24L26.7 12.24L32.19 19.83L25.69 28.81ZM43.31 35.19L55.3 51.76L42.3 51.76L36.81 44.17Z"/>
+  <path fill="#F7C446" d="M42.3 12.24H55.3L30.51 46.48A12.75 12.75 0 0 1 7.43 39.01H17.96A2.22 2.22 0 0 0 21.98 40.31Z"/>
 </svg>

@@ -1,4 +1,4 @@
-/* JJXCAPITAL · Graphite
+/* JJXCAPITAL · Gold
    Shell, shared primitives, motion, landing and the Resumen screen.
    Tokens live in index.css; Profile screens extend this in Profile.css. */
 
@@ -13,7 +13,7 @@
 
 .jjx-gain { color: rgb(var(--gain)) !important; }
 .jjx-loss { color: rgb(var(--loss)) !important; }
-.jjx-on-fill { color: rgb(var(--on-stamp)) !important; }
+.jjx-on-fill { color: #fff !important; }
 
 /* Buttons */
 .jjx-btn,
@@ -1143,12 +1143,10 @@
 .landing-brand { display: inline-flex; align-items: center; gap: 11px; color: rgb(var(--ink)); text-decoration: none; font-weight: 800; font-size: 17px; letter-spacing: 0.01em; }
 .landing-brand-mark { display: block; width: 38px; height: 38px; border-radius: 6px; }
 .landing-brand svg { display: block; width: 38px; height: 38px; }
-.jjx-mark-tile { fill: #131418; }
+.jjx-mark-tile { fill: #161a21; }
+.jjx-mark-ring { fill: none; stroke: #f7c446; stroke-width: 1.5; stroke-opacity: 0.6; }
 .jjx-mark-x { fill: #fff; }
-.jjx-mark-j { fill: #8f7bff; }
-html:not([data-jjx-theme="light"]) .jjx-mark-tile { fill: #f4f5f6; }
-html:not([data-jjx-theme="light"]) .jjx-mark-x { fill: #111214; }
-html:not([data-jjx-theme="light"]) .jjx-mark-j { fill: #6046f5; }
+.jjx-mark-j { fill: #f7c446; }
 .jjx-brand-dim { font-weight: 500; color: rgb(var(--ink-3)); }
 
 .landing-main { position: relative; z-index: 1; display: block; }
