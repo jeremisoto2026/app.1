@@ -8,6 +8,7 @@ import {
   XCircleIcon,
 } from "./ui/icons";
 import { useAuth } from "../contexts/AuthContext";
+import ExchangeKeyGuide from "./ExchangeKeyGuide";
 
 const callApi = async (user, path, method = "GET", body) => {
   if (!user?.getIdToken) throw new Error("Vuelve a iniciar sesión para continuar.");
@@ -156,6 +157,8 @@ export default function BybitP2PSyncCard() {
               Utiliza una API Key generada por Bybit con permiso P2P de solo lectura; nunca habilites permisos de trading o retirada.
         </p>
       </details>
+
+      {status && !status.connected && <ExchangeKeyGuide exchange="bybit" />}
 
       {status?.previewMode && (
         <div role="status" className="profile-alert profile-alert-warning">

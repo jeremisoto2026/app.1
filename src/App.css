@@ -525,7 +525,7 @@
 /* Mobile: floating pill bar with a sliding highlight. */
 .jjx-nav {
   position: fixed;
-  z-index: 100;
+  z-index: 40; /* below dialogs and their menus, which use 50 */
   left: 0;
   right: 0;
   bottom: 0;
@@ -775,7 +775,7 @@
 .jjx-auth-foot svg { width: 16px; height: 16px; flex: none; color: rgb(var(--gain)); margin-top: 1px; }
 
 /* Radix dialogs used inside app screens */
-.jjx-edit-dialog { border-radius: 18px !important; }
+.jjx-edit-dialog { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; border-radius: 18px !important; }
 .history-pagination-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
 .history-pagination-controls > div { display: flex; align-items: center; gap: 8px; }
 .history-pagination-controls button { min-height: 44px; }
@@ -1077,6 +1077,10 @@
 .jjx-more summary:hover { color: rgb(var(--ink)); }
 .jjx-more p, .jjx-more li { max-width: 90ch; }
 .jjx-more ul { display: grid; gap: 4px; margin: 0; padding: 0 0 10px 18px; list-style: disc; }
+.key-guide ol { display: grid; gap: 8px; max-width: 78ch; margin: 0; padding: 10px 0 10px 22px; list-style: decimal; }
+.key-guide ol li::marker { font-weight: 600; color: rgb(var(--ink)); }
+.key-guide p + p { padding-top: 6px; }
+.key-guide a { color: rgb(var(--ink)); text-decoration: underline; text-underline-offset: 3px; }
 .jjx-more strong { font-weight: 600; color: rgb(var(--ink-2)); }
 
 .jjx-select {

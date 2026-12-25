@@ -13,6 +13,7 @@ import { db } from "../firebase";
 import { loadAccountCollection } from "../services/accountData";
 import { calculateArbitrageSessionResult, calculateDashboardSummaryMetrics, calculateEditedAmounts, getOperationDate } from "../utils/financialCalculations";
 import { filterOperations } from "../utils/operationFilters";
+import { assertSessionStart, parseEditedDate, toLocalInputValue } from "../utils/operationDate";
 import { 
   ClockIcon,
   TrashIcon,
@@ -78,7 +79,7 @@ const History = () => {
   const [editError, setEditError] = useState("");
   const [editData, setEditData] = useState({
     order_id: "", exchange: "", operation_type: "", crypto: "", fiat: "",
-    amount: "", exchange_rate: "", fee: "0", sessionId: "__unassigned__",
+    amount: "", exchange_rate: "", fee: "0", sessionId: "__unassigned__", date: "",
   });
 
   // Calcular cada venta con el historial completo, no solo con el filtro visual,
@@ -183,6 +184,7 @@ const History = () => {
     operation?.source === "binance_p2p" || operation?.source === "bybit_p2p";
 
   const openEditDialog = (operation) => {
+    const operationDate = getOperationDate(operation.timestamp);
     setOperationToEdit(operation);
     setEditData({
       order_id: operation.order_id || "",
@@ -196,6 +198,7 @@ const History = () => {
       exchange_rate: operation.exchange_rate ?? "",
       fee: operation.fee ?? "0",
       sessionId: operation.sessionId || "__unassigned__",
+      date: operationDate ? toLocalInputValue(operationDate) : "",
     });
     setEditError("");
     setIsEditDialogOpen(true);
@@ -250,7 +253,18 @@ const History = () => {
         crypto: editData.crypto,
         fiat: editData.fiat,
       });
+      const newDate = isImportedOperation(operationToEdit)
+        ? null
+        : parseEditedDate(editData.date, getOperationDate(operationToEdit.timestamp));
+      if (newDate && targetSession) {
+        assertSessionStart(targetSession, operations
+          .filter((operation) => operation.sessionId === targetSession.id || operation.id === operationToEdit.id)
+          .map((operation) => operation.id === operationToEdit.id
+            ? { id: operation.id, operation_type: editData.operation_type, date: newDate }
+            : { id: operation.id, operation_type: operation.operation_type, date: getOperationDate(operation.timestamp) }));
+      }
       const updates = {
+        ...(newDate ? { timestamp: newDate } : {}),
         ...(isImportedOperation(operationToEdit) ? {} : { order_id: editData.order_id.trim() }),
         exchange: editData.exchange,
         operation_type: editData.operation_type,
@@ -271,7 +285,7 @@ const History = () => {
       showExportDialog(
         "info",
         "Operación actualizada",
-        "Los importes y la comisión se han guardado. El beneficio se vuelve a calcular usando el historial completo y la fecha original de la operación."
+        "Los importes y la comisión se han guardado. El beneficio se vuelve a calcular usando el historial completo y la fecha de cada operación."
       );
     } catch (error) {
       setEditError(error.message || "No se pudo actualizar la operación. Inténtalo de nuevo.");
@@ -891,7 +905,7 @@ const History = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Edición de una operación. La fecha original se conserva para no alterar el orden FIFO. */}
+      {/* Edición de una operación. Las importadas conservan la fecha del exchange. */}
       <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
         setIsEditDialogOpen(open);
         if (!open) setEditError("");
@@ -900,7 +914,7 @@ const History = () => {
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-white">Editar operación</DialogTitle>
             <DialogDescription className="text-gray-400">
-              Cambiar importes o monedas puede modificar el beneficio FIFO. Se conservará la fecha original.
+              Cambiar la fecha, los importes o las monedas puede modificar el beneficio.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSaveEdit} className="space-y-4">
@@ -934,6 +948,22 @@ const History = () => {
                 />
                 {isImportedOperation(operationToEdit) && (
                   <p id="edit-order-id-locked" className="text-xs text-gray-500">Las órdenes importadas conservan el número del exchange para no duplicarse en la próxima sincronización.</p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-date">Fecha y hora</Label>
+                <Input
+                  id="edit-date"
+                  type="datetime-local"
+                  min="2009-01-01T00:00"
+                  max={toLocalInputValue()}
+                  value={editData.date}
+                  onChange={(event) => handleEditFieldChange("date", event.target.value)}
+                  disabled={isImportedOperation(operationToEdit)}
+                  aria-describedby={isImportedOperation(operationToEdit) ? "edit-date-locked" : undefined}
+                />
+                {isImportedOperation(operationToEdit) && (
+                  <p id="edit-date-locked" className="text-xs text-gray-500">La fecha viene del exchange y no se puede cambiar.</p>
                 )}
               </div>
               <div className="space-y-2">
@@ -986,7 +1016,7 @@ const History = () => {
                 <Input id="edit-fee" type="number" min="0" step="any" value={editData.fee} onChange={(event) => handleEditFieldChange("fee", event.target.value)} />
               </div>
             </div>
-            <p className="text-xs text-gray-500">La comisión se introduce en la unidad indicada, no como porcentaje. La fecha histórica no se modifica.</p>
+            <p className="text-xs text-gray-500">La comisión se introduce en la unidad indicada, no como porcentaje.</p>
             <DialogFooter className="flex gap-3">
               <Button type="button" variant="outline" disabled={isSavingEdit} onClick={() => setIsEditDialogOpen(false)} className="flex-1">Cancelar</Button>
               <Button type="submit" disabled={isSavingEdit} className="flex-1 jjx-btn-primary text-white">
