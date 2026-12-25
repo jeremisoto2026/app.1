@@ -7,7 +7,6 @@ import { BoltIcon, ArrowDownTrayIcon, PlusIcon, CheckCircleIcon, PlayIcon, Trash
 import { TabIndicator } from "./ui/motion";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { calculateArbitrageSessionResult, calculateDashboardMetrics, calculateDashboardSummaryMetrics, getAccountingCryptoAmount, getOperationDate } from "../utils/financialCalculations";
-import { buildProfessionalExcelXml, downloadExcelXml } from "../utils/spreadsheet";
 import { formatCurrencyAmount } from "../utils/numberFormatting";
 import { loadBybitPreviewOperations } from "../utils/bybitP2POperations";
 
@@ -289,6 +288,10 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
     setSaving(true);
     setError("");
     try {
+      // Loaded first, so a failed load never uses up an export of the plan.
+      const { buildArbitrageCards, buildExcelReport, downloadExcel } = await import("../utils/excelReport").catch(() => {
+        throw new Error("No se pudo preparar el Excel. Recarga la página e inténtalo de nuevo.");
+      });
       const token = await user.getIdToken();
       const response = await fetch("/api/usage/record-export", {
         method: "POST",
@@ -305,109 +308,36 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
       const hasInitialCapital = Number.isFinite(initialCapital) && initialCapital > 0;
       const capitalCurrency = selectedSession.initialCapitalCurrency || (isCryptoStart ? cryptoCurrency : fiatCurrency);
       const baseCurrency = stats.baseCurrency || capitalCurrency || fiatCurrency;
-      const roiLabel = Number.isFinite(stats.percentage) ? stats.percentage.toFixed(2) + "%" : "Pendiente";
-      const profitLabel = "Beneficio / pérdida en moneda base";
       const fiatBalanceLabel = hasInitialCapital ? "Saldo fiat estimado" : "Flujo neto fiat";
       const cryptoBalanceLabel = isCryptoStart && hasInitialCapital ? "Cripto neta" : "Variación neta cripto";
-
-      const summaryHeaders = ["Indicador", "Valor", "Moneda", "Detalle"];
-      const summaryRows = [
-        ["Arbitraje", selectedSession.name || "", "", ""],
-        ["Estado", selectedSession.status === "active" ? "En curso" : "Terminado", "", ""],
-        ["Tipo de arbitraje", selectedSession.strategy || "Comercio P2P", "", ""],
-        ["Par de monedas", fiatCurrency + " / " + cryptoCurrency, "", ""],
-        ["Inicio por", isCryptoStart ? "Criptomoneda" : "Fiat", "", ""],
-        ["Capital inicial", hasInitialCapital ? initialCapital : "No registrado", hasInitialCapital ? capitalCurrency : "", ""],
-        [profitLabel, stats.profit, baseCurrency, isCryptoStart ? "FIFO · recompras emparejadas" : "FIFO · ventas emparejadas"],
-        ["Beneficio equivalente en cripto", stats.profitCrypto, cryptoCurrency, "Equivalencia estimada"],
-        [fiatBalanceLabel, stats.fiatBalance, fiatCurrency, "Flujo calculado con los movimientos registrados"],
-        [cryptoBalanceLabel, stats.cryptoBalance, cryptoCurrency, "No representa el saldo real del exchange"],
-        ["ROI sobre capital inicial", Number.isFinite(stats.percentage) ? stats.percentage : "Pendiente", Number.isFinite(stats.percentage) ? "%" : "", hasInitialCapital ? "Calculado sobre el capital inicial registrado" : "Registra el capital inicial para calcular el ROI"],
-        ["Movimientos", stats.count, "", ""],
-        ["Compras", buyOperations.length, "", "Total fiat: " + money(stats.buyFiat, fiatCurrency) + " · Total cripto: " + money(stats.buyCrypto, cryptoCurrency)],
-        ["Ventas", sellOperations.length, "", "Total fiat: " + money(stats.sellFiat, fiatCurrency) + " · Total cripto: " + money(stats.sellCrypto, cryptoCurrency)],
-      ];
 
       const accountingOperations = sessionOperations.filter(item =>
         (!selectedSession.crypto || String(item.crypto || "").toUpperCase() === String(selectedSession.crypto).toUpperCase()) &&
         (!selectedSession.fiat || String(item.fiat || "").toUpperCase() === String(selectedSession.fiat).toUpperCase())
       );
       const fifoMetrics = calculateDashboardSummaryMetrics(accountingOperations, [selectedSession]);
-      const closingType = isCryptoStart ? "Compra" : "Venta";
-      const sortedOperations = [...accountingOperations].sort((a, b) => {
-        const dateA = getOperationDate(a.timestamp)?.getTime() ?? Number.POSITIVE_INFINITY;
-        const dateB = getOperationDate(b.timestamp)?.getTime() ?? Number.POSITIVE_INFINITY;
-        return dateA - dateB;
-      });
-      const operationHeaders = [
-        "Movimiento", "Plataforma", "Cantidad cripto", "Activo cripto", "Precio de cambio",
-        "Moneda fiat", "Importe fiat", "Comisión", "Moneda de comisión", "Cantidad emparejada",
-        "Ingreso emparejado", "Coste emparejado", "Beneficio realizado", "Moneda de beneficio",
-        "Cobertura FIFO", "Fecha y hora"
-      ];
-      const operationRows = sortedOperations.map(item => {
-        const realization = item.operation_type === closingType ? fifoMetrics.realizedProfitByOperation?.[item.id] : null;
-        const knownProfit = realization && realization.matchedQuantity > 0;
-        const costCoverage = item.operation_type !== closingType
-          ? (isCryptoStart ? "No aplica (venta)" : "No aplica (compra)")
-          : !realization
-            ? "No calculable"
-            : realization.fullyMatched
-              ? "Completo"
-              : knownProfit
-                ? "Parcial"
-                : "Sin coste conocido";
-        return [
-          item.operation_type || "",
-          item.exchange || "",
-          item.crypto_amount ?? "",
-          item.crypto || cryptoCurrency,
-          item.exchange_rate ?? "",
-          item.fiat || fiatCurrency,
-          item.fiat_amount ?? "",
-          item.fee ?? "",
-          item.fee_currency || (item.operation_type === "Venta" ? item.fiat : item.crypto) || "",
-          knownProfit ? realization.matchedQuantity : "",
-          knownProfit ? realization.matchedProceeds : "",
-          knownProfit ? realization.matchedCost : "",
-          knownProfit ? realization.profit : "",
-          knownProfit ? realization.currency : "",
-          costCoverage,
-          getOperationDate(item.timestamp) || "",
-        ];
-      });
-
-      const generatedAt = new Date().toLocaleString("es-ES");
-      const excelXml = buildProfessionalExcelXml({
-        headers: summaryHeaders,
-        rows: summaryRows,
-        title: "JJXCAPITAL · RESUMEN DE ARBITRAJE",
-        subtitle: (selectedSession.name || "Arbitraje") + " · " + fiatCurrency + " / " + cryptoCurrency + " · Exportado el " + generatedAt,
-        summary: [
-          { label: "CAPITAL INICIAL", value: hasInitialCapital ? money(initialCapital, capitalCurrency) : "No registrado" },
-          { label: "BENEFICIO / PÉRDIDA", value: money(stats.profit, baseCurrency) },
-          { label: "ROI", value: roiLabel },
-          { label: "MOVIMIENTOS", value: stats.count },
+      const report = buildExcelReport({
+        title: selectedSession.name || "Arbitraje",
+        subtitle: fiatCurrency + " / " + cryptoCurrency,
+        operations: accountingOperations,
+        results: fifoMetrics.realizedProfitByOperation,
+        cryptoSessionIds: new Set(isCryptoStart ? [selectedSession.id] : []),
+        cards: buildArbitrageCards({
+          profit: stats.profit, baseCurrency, percentage: stats.percentage,
+          initialCapital: hasInitialCapital ? initialCapital : null, capitalCurrency,
+          fiatBalance: stats.fiatBalance, fiatBalanceLabel, fiatCurrency, count: stats.count,
+        }),
+        details: [
+          { label: "Estado", value: selectedSession.status === "active" ? "En curso" : "Terminado" },
+          { label: "Tipo de arbitraje", value: selectedSession.strategy || "Comercio P2P" },
+          { label: "Empieza con", value: isCryptoStart ? "Cripto" : "Fiat" },
+          { label: "Total comprado", value: stats.buyFiat, currency: fiatCurrency, note: "Recibiste " + money(stats.buyCrypto, cryptoCurrency) },
+          { label: "Total vendido", value: stats.sellFiat, currency: fiatCurrency, note: "Entregaste " + money(stats.sellCrypto, cryptoCurrency) },
+          { label: cryptoBalanceLabel, value: stats.cryptoBalance, currency: cryptoCurrency, note: "Según lo registrado; no es el saldo real del exchange" },
+          { label: "Equivalente en cripto", value: stats.profitCrypto, currency: cryptoCurrency, note: "Beneficio convertido a cripto; es una estimación" },
         ],
-        note: "El resumen refleja únicamente los movimientos registrados en este arbitraje. Los saldos son estimaciones del registro y no representan el saldo real del exchange.",
-        sheetName: "Resumen",
-        numericColumns: [1],
-        additionalSheets: [{
-          name: "Movimientos y FIFO",
-          title: "JJXCAPITAL · Movimientos del arbitraje",
-          subtitle: "Detalle cronológico de compras y ventas · " + operationRows.length + " registros",
-          note: (isCryptoStart
-            ? "El beneficio se calcula al recomprar: la cantidad emparejada es el fiat gastado, y el coste, la cripto que vendiste para obtenerlo (FIFO)."
-            : "El beneficio realizado y el coste emparejado se calculan con FIFO usando las compras registradas en esta sesión.") + " Las operaciones sin coste conocido se identifican expresamente.",
-          headers: operationHeaders,
-          rows: operationRows,
-          numericColumns: [2, 4, 6, 7, 9, 10, 11, 12],
-          dateColumns: [15],
-          typeColumn: 0,
-          coverageColumn: 14,
-        }],
       });
-      downloadExcelXml("JJXCAPITAL-arbitraje-" + (selectedSession.name || "sesion").replace(/[^a-z0-9_-]/gi, "-") + ".xls", excelXml);
+      downloadExcel("JJXCAPITAL-arbitraje-" + (selectedSession.name || "sesion").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_-]+/gi, "-").replace(/^-+|-+$/g, "") + ".xlsx", report);
     } catch (exportError) {
       setError(exportError?.message || "No se pudo exportar el arbitraje.");
     } finally {

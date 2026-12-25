@@ -11,7 +11,6 @@ import {
 } from "./ui/select";
 import { db } from "../firebase";
 import { calculateArbitrageSessionResult, calculateDashboardSummaryMetrics, calculateEditedAmounts, getOperationDate } from "../utils/financialCalculations";
-import { buildProfessionalExcelXml, downloadExcelXml } from "../utils/spreadsheet";
 import { filterOperations } from "../utils/operationFilters";
 import { 
   ClockIcon,
@@ -303,163 +302,15 @@ const History = () => {
     }
   };
 
-  const exportToExcel = (data) => {
-    if (!Array.isArray(data) || data.length === 0) {
-      return false;
-    }
-
+  const exportToExcel = ({ buildExcelReport, downloadExcel }, data) => {
     try {
-      const detailHeaders = [
-        "ID de registro", "N.º de orden", "Tipo", "Plataforma", "Activo cripto", "Cantidad cripto",
-        "Moneda fiat", "Importe fiat", "Precio de cambio", "Comisión", "Moneda de comisión",
-        "Cantidad emparejada", "Ingreso emparejado", "Coste emparejado",
-        "Beneficio realizado", "Moneda de beneficio", "Cobertura FIFO", "Fecha y hora", "Estado de origen", "Fuente"
-      ];
-      const headers = ["Fecha", "Orden", "Tipo", "Activo / fiat", "Precio", "Cantidad", "Total fiat", "Estado", "Fuente"];
-
-      // Exportar por orden cronológico ascendente para que el registro permita
-      // reconstruir el coste de adquisición y revisar el cálculo FIFO.
-      const sortedData = [...data].sort((a, b) => {
-        const dateA = getOperationDate(a.timestamp)?.getTime() ?? Number.POSITIVE_INFINITY;
-        const dateB = getOperationDate(b.timestamp)?.getTime() ?? Number.POSITIVE_INFINITY;
-        return dateA - dateB;
+      const report = buildExcelReport({
+        title: "Historial de operaciones",
+        operations: data,
+        results: realizedProfitByOperation,
+        cryptoSessionIds,
       });
-
-      const detailRows = sortedData.map(op => {
-        const hasCryptoAmount = op.crypto_amount !== null && op.crypto_amount !== undefined && op.crypto_amount !== "";
-        const cryptoAmount = Number(op.crypto_amount);
-        const formattedCryptoAmount = hasCryptoAmount && Number.isFinite(cryptoAmount) ? cryptoAmount : "";
-        const realization = closesProfit(op) ? realizedProfitByOperation[op.id] : null;
-        const knownProfit = realization && realization.matchedQuantity > 0;
-        const costCoverage = !closesProfit(op)
-          ? `No aplica (${op.operation_type === "Venta" ? "venta" : "compra"})`
-          : !realization
-            ? "No calculable"
-            : realization.fullyMatched
-              ? "Completo"
-              : knownProfit
-                ? "Parcial"
-                : "Sin coste conocido";
-
-        return [
-          op.id || "",
-          op.order_id || "",
-          op.operation_type || "",
-          op.exchange || "",
-          op.crypto || "",
-          formattedCryptoAmount,
-          op.fiat || "",
-          op.fiat_amount === null || op.fiat_amount === undefined || op.fiat_amount === ""
-            ? ""
-            : Number.isFinite(Number(op.fiat_amount)) ? Number(op.fiat_amount) : "",
-          op.exchange_rate === null || op.exchange_rate === undefined || op.exchange_rate === ""
-            ? ""
-            : Number.isFinite(Number(op.exchange_rate)) ? Number(op.exchange_rate) : "",
-          op.fee === null || op.fee === undefined || op.fee === ""
-            ? ""
-            : Number.isFinite(Number(op.fee)) ? Number(op.fee) : "",
-          op.fee === null || op.fee === undefined || op.fee === ""
-            ? ""
-            : op.fee_currency || (op.operation_type === "Venta" ? op.fiat : op.crypto) || "",
-          knownProfit ? realization.matchedQuantity : "",
-          knownProfit ? realization.matchedProceeds : "",
-          knownProfit ? realization.matchedCost : "",
-          knownProfit ? realization.profit : "",
-          knownProfit ? realization.currency : "",
-          costCoverage,
-          getOperationDate(op.timestamp) || "",
-          op.sourceStatus || "",
-          op.source === "binance_p2p" ? "Binance C2C/P2P" : op.exchange || "Registro manual",
-        ];
-      });
-
-      const displayData = [...sortedData].sort((a, b) => {
-        const dateA = getOperationDate(a.timestamp)?.getTime() ?? Number.NEGATIVE_INFINITY;
-        const dateB = getOperationDate(b.timestamp)?.getTime() ?? Number.NEGATIVE_INFINITY;
-        return dateB - dateA;
-      });
-      const getOrderStatus = (operation) => {
-        const rawStatus = String(operation.sourceStatus || "").trim().toUpperCase();
-        if (["COMPLETED", "COMPLETE", "4", "50"].includes(rawStatus)) return "Completada";
-        if (["CANCELED", "CANCELLED", "5"].includes(rawStatus)) return "Cancelada";
-        return operation.source === "binance_p2p" ? "Completada" : "Registrada";
-      };
-      const orderRows = displayData.map((op) => {
-        const cryptoAmount = Number(op.crypto_amount);
-        const fiatAmount = Number(op.fiat_amount);
-        const exchangeRate = Number(op.exchange_rate);
-        return [
-          getOperationDate(op.timestamp) || "",
-          op.order_id || "—",
-          op.operation_type || "—",
-          `${op.crypto || "—"} / ${op.fiat || "—"}`,
-          Number.isFinite(exchangeRate) && op.exchange_rate !== "" ? exchangeRate : "",
-          Number.isFinite(cryptoAmount) && op.crypto_amount !== "" ? cryptoAmount : "",
-          Number.isFinite(fiatAmount) && op.fiat_amount !== "" ? fiatAmount : "",
-          getOrderStatus(op),
-          op.source === "binance_p2p" ? "Binance C2C/P2P" : op.exchange || "Registro manual",
-        ];
-      });
-
-      const operationDates = sortedData
-        .map((op) => getOperationDate(op.timestamp))
-        .filter((date) => date instanceof Date && Number.isFinite(date.getTime()))
-        .sort((a, b) => a.getTime() - b.getTime());
-      const period = operationDates.length
-        ? `${format(operationDates[0], "dd/MM/yyyy")} — ${format(operationDates[operationDates.length - 1], "dd/MM/yyyy")}`
-        : "Fechas no disponibles";
-      const purchases = sortedData.filter((op) => op.operation_type === "Compra").length;
-      const sales = sortedData.filter((op) => op.operation_type === "Venta").length;
-      const generatedAt = format(new Date(), "dd/MM/yyyy HH:mm");
-      const volumeByFiat = sortedData.reduce((totals, operation) => {
-        const amount = Number(operation.fiat_amount);
-        if (operation.fiat && Number.isFinite(amount)) {
-          totals.set(operation.fiat, (totals.get(operation.fiat) || 0) + amount);
-        }
-        return totals;
-      }, new Map());
-      const volumeLabel = volumeByFiat.size
-        ? [...volumeByFiat.entries()].map(([currency, amount]) =>
-          `${currency} ${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(amount)}`
-        ).join(" · ")
-        : "Sin datos";
-      const sourceLabel = sortedData.some((op) => op.source === "binance_p2p")
-        ? "Binance P2P · solo lectura"
-        : "Registro de operaciones";
-
-      // El primer libro reproduce el resumen compacto del diseño Canva; la
-      // segunda hoja conserva trazabilidad completa y cálculo FIFO.
-      const excelXml = buildProfessionalExcelXml({
-        headers,
-        rows: orderRows,
-        title: "JJXCAPITAL  /  HISTORIAL",
-        subtitle: `Órdenes P2P  ·  ${sourceLabel}  ·  Exportado el ${generatedAt}`,
-        summary: [
-          { label: "ÓRDENES ENCONTRADAS", value: orderRows.length },
-          { label: "COMPRAS", value: purchases },
-          { label: "VENTAS", value: sales },
-          { label: "VOLUMEN TOTAL POR FIAT", value: volumeLabel },
-        ],
-        note: `Período: ${period}. Vista de consulta; no ejecuta órdenes ni retira fondos. Los detalles de costes y FIFO están en la hoja «Detalle y FIFO».`,
-        sheetName: "Órdenes P2P",
-        numericColumns: [4, 5, 6],
-        dateColumns: [0],
-        typeColumn: 2,
-        statusColumn: 7,
-        additionalSheets: [{
-          name: "Detalle y FIFO",
-          title: "JJXCAPITAL · Detalle de operaciones",
-          subtitle: `Orden cronológico ascendente para revisión y reconstrucción FIFO · ${orderRows.length} registros`,
-          note: "Los valores se conservan en su moneda de origen. El beneficio se calcula solo sobre ventas con coste emparejado.",
-          headers: detailHeaders,
-          rows: detailRows,
-          numericColumns: [5, 7, 8, 9, 11, 12, 13, 14],
-          dateColumns: [17],
-          typeColumn: 2,
-          coverageColumn: 16,
-        }],
-      });
-      downloadExcelXml(`historial-operaciones-${format(new Date(), 'yyyy-MM-dd')}.xls`, excelXml);
+      downloadExcel(`historial-operaciones-${format(new Date(), "yyyy-MM-dd")}.xlsx`, report);
       return true;
     } catch (err) {
       console.error("Error al generar el Excel:", err);
@@ -517,6 +368,16 @@ const History = () => {
       return;
     }
 
+    // The generator is loaded first, so a failed load never uses up an export of the plan.
+    let excel;
+    try {
+      excel = await import("../utils/excelReport");
+    } catch (error) {
+      console.error("Error al cargar el generador de Excel:", error);
+      showExportDialog("error", "No se pudo preparar el Excel", "Recarga la página e inténtalo de nuevo.");
+      return;
+    }
+
     // El servidor comprueba el plan y registra el uso antes de permitir la descarga.
     try {
       const token = await user.getIdToken();
@@ -536,7 +397,7 @@ const History = () => {
       return;
     }
 
-    const exported = exportToExcel(dataToExport);
+    const exported = exportToExcel(excel, dataToExport);
     if (exported) setShowExport(false);
   };
   
