@@ -15,8 +15,8 @@ const axisLabel = new Intl.NumberFormat("es-ES", { notation: "compact", maximumS
 const tone = (value) => (value > 0 ? "jjx-gain" : value < 0 ? "jjx-loss" : "");
 
 // Realized profit over time, one currency at a time. The line moves in steps
-// because profit only changes when a sale closes.
-const ProfitChart = ({ salesByCurrency, undated = {} }) => {
+// because profit only changes when a sale or a repurchase closes.
+const ProfitChart = ({ salesByCurrency }) => {
   const currencies = useMemo(
     () => Object.keys(salesByCurrency).sort((a, b) => salesByCurrency[b].length - salesByCurrency[a].length || a.localeCompare(b)),
     [salesByCurrency]
@@ -90,7 +90,7 @@ const ProfitChart = ({ salesByCurrency, undated = {} }) => {
       <header className="profit-chart-head">
         <div>
           <h2 id="profit-chart-heading">Evolución del beneficio</h2>
-          <p><strong className={tone(total)}>{signed(total)}</strong> <span>{series.length === 1 ? "1 venta" : series.length + " ventas"}</span></p>
+          <p><strong className={tone(total)}>{signed(total)}</strong> <span>{series.length === 1 ? "1 operación cerrada" : series.length + " operaciones cerradas"}</span></p>
         </div>
         <div className="profit-chart-controls">
           {currencies.length > 1 && (
@@ -112,12 +112,12 @@ const ProfitChart = ({ salesByCurrency, undated = {} }) => {
         className="profit-chart-plot"
         role="slider"
         tabIndex={series.length ? 0 : -1}
-        aria-label={`Ventas del gráfico en ${currency}`}
+        aria-label={`Operaciones del gráfico en ${currency}`}
         aria-disabled={!series.length}
         aria-valuemin={series.length ? 1 : 0}
         aria-valuemax={series.length}
         aria-valuenow={active === null ? series.length : active + 1}
-        aria-valuetext={series.length ? `${longDayLabel.format((point || series[series.length - 1]).time)}: acumulado ${signed((point || series[series.length - 1]).total)}` : "Sin ventas en este periodo"}
+        aria-valuetext={series.length ? `${longDayLabel.format((point || series[series.length - 1]).time)}: acumulado ${signed((point || series[series.length - 1]).total)}` : "Sin operaciones cerradas en este periodo"}
         onPointerMove={pick}
         onPointerDown={pick}
         onPointerLeave={(event) => { if (event.pointerType === "mouse") setActive(null); }}
@@ -150,7 +150,7 @@ const ProfitChart = ({ salesByCurrency, undated = {} }) => {
             </g>
           )}
         </svg>
-        {!series.length && <p className="profit-chart-empty">Sin ventas con beneficio conocido en este periodo.</p>}
+        {!series.length && <p className="profit-chart-empty">Sin operaciones cerradas en este periodo.</p>}
         {point && (
           <div
             className="profit-chart-tip"
@@ -159,18 +159,14 @@ const ProfitChart = ({ salesByCurrency, undated = {} }) => {
           >
             <span>{longDayLabel.format(point.time)}</span>
             <strong>{signed(point.total)}</strong>
-            <small>Esta venta: <b className={tone(point.profit)}>{signed(point.profit)}</b></small>
+            <small>Esta operación: <b className={tone(point.profit)}>{signed(point.profit)}</b></small>
           </div>
         )}
       </div>
 
-      {period === "all" && undated[currency] > 0 && (
-        <p className="profit-chart-note">{undated[currency] === 1 ? "Falta 1 venta sin fecha." : `Faltan ${undated[currency]} ventas sin fecha.`} Sí cuenta en el beneficio realizado.</p>
-      )}
-
       <table className="sr-only">
-        <caption>Últimas ventas del gráfico en {currency}</caption>
-        <thead><tr><th scope="col">Fecha</th><th scope="col">Beneficio de la venta</th><th scope="col">Acumulado</th></tr></thead>
+        <caption>Últimas operaciones cerradas en {currency}</caption>
+        <thead><tr><th scope="col">Fecha</th><th scope="col">Beneficio</th><th scope="col">Acumulado</th></tr></thead>
         <tbody>
           {series.slice(-TABLE_LIMIT).map((sale, index) => (
             <tr key={sale.time + "-" + index}><td>{longDayLabel.format(sale.time)}</td><td>{signed(sale.profit)}</td><td>{signed(sale.total)}</td></tr>

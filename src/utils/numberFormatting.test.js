@@ -35,6 +35,8 @@ describe("currency amount formatting", () => {
 
   test("uses compact adaptive formatting for supported crypto currencies", () => {
     expect(formatCurrencyAmount(0.00042, "USDT")).toBe("0,00042");
-    expect(formatCurrencyAmount(116.27906976744187, "BTC")).toBe("116,279");
+    expect(formatCurrencyAmount(116.27906976744187, "USDT")).toBe("116,279");
+    expect(formatCurrencyAmount(0.03456, "BTC")).toBe("0,03456");
+    expect(formatCurrencyAmount(1.23456789, "ETH")).toBe("1,234568");
   });
 });

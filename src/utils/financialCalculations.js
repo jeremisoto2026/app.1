@@ -125,6 +125,38 @@ export const getAccountingCryptoAmount = (operation = {}) => {
   return quantity;
 };
 
+// Amounts to store when a saved operation is edited. Untouched figures stay as they
+// were, and a Binance import keeps its gross amounts with the fee apart in crypto,
+// because getAccountingCryptoAmount applies that fee later.
+export const calculateEditedAmounts = (operation = {}, edit = {}) => {
+  const isBinanceImport = operation.source === "binance_p2p";
+  const isSale = edit.operation_type === "Venta";
+  const quantity = toFiniteNumber(operation.crypto_amount);
+  const fiatAmount = toFiniteNumber(operation.fiat_amount);
+  const rate = toFiniteNumber(operation.exchange_rate);
+  const savedFee = toFiniteNumber(operation.fee) || 0;
+  const crypto = normalizeCurrency(edit.crypto);
+  const unchanged = operation.operation_type === edit.operation_type &&
+    normalizeCurrency(operation.crypto) === crypto &&
+    normalizeCurrency(operation.fiat) === normalizeCurrency(edit.fiat) &&
+    toFiniteNumber(edit.amount) === (isSale ? quantity : fiatAmount) &&
+    toFiniteNumber(edit.exchange_rate) === rate &&
+    (toFiniteNumber(edit.fee) || 0) === savedFee;
+  // Earlier versions saved edited imports with the fee already deducted; saving again repairs them.
+  const feeAlreadyDeducted = isBinanceImport && savedFee > 0 && (
+    normalizeCurrency(operation.fee_currency) !== normalizeCurrency(operation.crypto) ||
+    (!isSale && Math.abs(quantity + savedFee - fiatAmount / rate) < Math.abs(quantity - fiatAmount / rate))
+  );
+  if (unchanged && !feeAlreadyDeducted) return {};
+  if (!isBinanceImport) return calculateOperationAmounts(edit);
+
+  const gross = calculateOperationAmounts({ ...edit, fee: 0 });
+  const fee = edit.fee === "" || edit.fee === null || edit.fee === undefined ? 0 : toFiniteNumber(edit.fee);
+  if (!Number.isFinite(fee) || fee < 0) throw new Error("La comisión debe ser un número válido y no puede ser negativa.");
+  if (fee >= gross.crypto_amount) throw new Error("La comisión debe ser inferior a la cantidad de cripto de la orden.");
+  return { ...gross, fee, fee_currency: crypto };
+};
+
 const addToCurrencyTotal = (totals, currency, amount) => {
   const key = normalizeCurrency(currency);
   if (!key || !Number.isFinite(amount)) return;
@@ -266,6 +298,33 @@ export const calculateDashboardMetrics = (operations = [], now = new Date()) => 
 };
 
 
+// A crypto-start session sells crypto first and buys it back with the money received.
+// Swapping both sides of every movement lets the same FIFO rules measure it: each
+// repurchase is matched with the crypto handed over for the fiat it spends, so a sale
+// that has not been bought back yet is neither a profit nor a loss.
+const calculateCryptoStartMetrics = (session, operations, now) => {
+  const cryptoCode = normalizeCurrency(session.crypto);
+  const fiatCode = normalizeCurrency(session.fiat);
+  return calculateDashboardMetrics(
+    operations
+      .filter((operation) =>
+        (!session.id || operation.sessionId === session.id) &&
+        (!cryptoCode || normalizeCurrency(operation.crypto) === cryptoCode) &&
+        (!fiatCode || normalizeCurrency(operation.fiat) === fiatCode))
+      .map((operation) => ({
+        id: operation.id,
+        sessionId: operation.sessionId,
+        timestamp: operation.timestamp,
+        operation_type: { Compra: "Venta", Venta: "Compra" }[operation.operation_type],
+        crypto: operation.fiat,
+        fiat: operation.crypto,
+        crypto_amount: operation.fiat_amount,
+        fiat_amount: getAccountingCryptoAmount(operation),
+      })),
+    now
+  );
+};
+
 // Shared session-level accounting keeps the detail screen and history ROI consistent.
 // Operations with a different asset pair are excluded so unlike currencies are never
 // mixed into a session result, even if an old/editable record contains inconsistent data.
@@ -332,18 +391,10 @@ export const calculateArbitrageSessionResult = (session = {}, operations = []) =
       (!fiatCode || operationFiat === fiatCode);
   });
 
-  let profit = 0;
-  if (isCryptoBase) {
-    profit = matchingOperations.reduce((total, operation) => {
-      const quantity = getAccountingCryptoAmount(operation);
-      if (!Number.isFinite(quantity) || quantity <= 0) return total;
-      if (operation.operation_type === "Compra") return total + quantity;
-      if (operation.operation_type === "Venta") return total - quantity;
-      return total;
-    }, 0);
-  } else {
-    profit = calculateDashboardMetrics(matchingOperations).profitByCurrency?.[fiatCode] || 0;
-  }
+  const metrics = isCryptoBase
+    ? calculateCryptoStartMetrics(session, matchingOperations)
+    : calculateDashboardMetrics(matchingOperations);
+  const profit = metrics.profitByCurrency[isCryptoBase ? cryptoCode : fiatCode] || 0;
 
   return {
     profit,
@@ -360,14 +411,13 @@ export const calculateArbitrageSessionResult = (session = {}, operations = []) =
 
 // Dashboard accounting combines two clearly distinct units:
 // - fiat-start / legacy operations use realized FIFO profit in quote currency;
-// - crypto-start sessions contribute their net result in the initial crypto asset.
+// - crypto-start sessions contribute the FIFO profit of their repurchases, in crypto.
 // Crypto-start operations are excluded from FIFO totals to avoid a misleading
 // quote-currency result without a fiat cost basis for the initial crypto capital.
 export const calculateDashboardSummaryMetrics = (operations = [], sessions = [], now = new Date()) => {
   const allOperations = Array.isArray(operations) ? operations : [];
   const allSessions = Array.isArray(sessions) ? sessions : [];
   const referenceDate = getOperationDate(now) || new Date();
-  const startOfWindow = new Date(referenceDate.getTime() - 30 * 24 * 60 * 60 * 1000);
   const cryptoSessions = allSessions.filter((session) =>
     session && session.id && session.initialCapitalType === "crypto"
   );
@@ -376,94 +426,23 @@ export const calculateDashboardSummaryMetrics = (operations = [], sessions = [],
     (operation) => !cryptoSessionIds.has(operation.sessionId)
   );
 
-  const metrics = calculateDashboardMetrics(fiatAccountingOperations, referenceDate);
-  const profitByCurrency = { ...(metrics.profitByCurrency || {}) };
-  const monthlyProfitByCurrency = { ...(metrics.monthlyProfitByCurrency || {}) };
-  let completedCryptoCycles = 0;
-  let winningCryptoCycles = 0;
-
+  const summary = calculateDashboardMetrics(fiatAccountingOperations, referenceDate);
   cryptoSessions.forEach((session) => {
-    const result = calculateArbitrageSessionResult(session, allOperations);
-    if (!result.operationCount || !result.baseCurrency || !Number.isFinite(result.profit)) return;
-
-    profitByCurrency[result.baseCurrency] =
-      (profitByCurrency[result.baseCurrency] || 0) + result.profit;
-
-    // Attribute only the net crypto result generated by operations inside the
-    // same 30-day window used for fiat metrics, keeping each asset separate.
-    const recentSessionOperations = allOperations.filter((operation) => {
-      if (operation.sessionId !== session.id) return false;
-      const operationDate = getOperationDate(operation.timestamp);
-      return operationDate &&
-        operationDate >= startOfWindow &&
-        operationDate <= referenceDate;
+    const result = calculateCryptoStartMetrics(session, allOperations, referenceDate);
+    ["profitByCurrency", "monthlyProfitByCurrency"].forEach((field) => {
+      Object.entries(result[field]).forEach(([currency, amount]) => addToCurrencyTotal(summary[field], currency, amount));
     });
-    const recentResult = calculateArbitrageSessionResult(session, recentSessionOperations);
-
-    if (recentResult.operationCount && recentResult.baseCurrency && Number.isFinite(recentResult.profit)) {
-      monthlyProfitByCurrency[recentResult.baseCurrency] =
-        (monthlyProfitByCurrency[recentResult.baseCurrency] || 0) + recentResult.profit;
-    }
-
-    // In crypto-start sessions, a cycle is completed when one or more valid
-    // sales are followed by one or more valid crypto purchases. The session can
-    // remain active; an unfinished sale without a subsequent buy is not counted.
-    const validSessionOperations = allOperations
-      .map((operation, index) => ({
-        operation,
-        index,
-        date: getOperationDate(operation.timestamp),
-        // Same net quantities as the session result, so a fee-driven loss is never a win.
-        cryptoAmount: getAccountingCryptoAmount(operation),
-        fiatAmount: toFiniteNumber(operation.fiat_amount),
-      }))
-      .filter(({ operation, date, cryptoAmount, fiatAmount }) =>
-        operation.sessionId === session.id &&
-        normalizeCurrency(operation.crypto) === normalizeCurrency(session.crypto) &&
-        normalizeCurrency(operation.fiat) === normalizeCurrency(session.fiat) &&
-        date &&
-        ["Compra", "Venta"].includes(operation.operation_type) &&
-        Number.isFinite(cryptoAmount) && cryptoAmount > 0 &&
-        Number.isFinite(fiatAmount) && fiatAmount > 0
-      )
-      .sort((a, b) => a.date.getTime() - b.date.getTime() || a.index - b.index);
-
-    let cycleSellCrypto = 0;
-    let cycleBuyCrypto = 0;
-    const finishCycle = () => {
-      if (cycleSellCrypto > 0 && cycleBuyCrypto > 0) {
-        completedCryptoCycles += 1;
-        if (cycleBuyCrypto - cycleSellCrypto > 1e-10) winningCryptoCycles += 1;
-      }
-      cycleSellCrypto = 0;
-      cycleBuyCrypto = 0;
-    };
-
-    validSessionOperations.forEach(({ operation, cryptoAmount }) => {
-      if (operation.operation_type === "Venta") {
-        // A new sale starts the next cycle; finalize a previous sale/rebuy pair.
-        if (cycleSellCrypto > 0 && cycleBuyCrypto > 0) finishCycle();
-        cycleSellCrypto += cryptoAmount;
-      } else if (operation.operation_type === "Compra" && cycleSellCrypto > 0) {
-        cycleBuyCrypto += cryptoAmount;
-      }
-    });
-    // Also count the latest cycle if its repurchase has already been recorded.
-    finishCycle();
+    summary.closedSales += result.closedSales;
+    summary.winningSales += result.winningSales;
+    Object.assign(summary.realizedProfitByOperation, result.realizedProfitByOperation);
   });
 
-  const closedSales = (metrics.closedSales || 0) + completedCryptoCycles;
-  const winningSales = (metrics.winningSales || 0) + winningCryptoCycles;
-  const successRate = closedSales ? (winningSales / closedSales) * 100 : 0;
-
+  // Best and worst are left out: no screen shows them and they only cover fiat results.
+  const { bestOperationByCurrency, worstOperationByCurrency, ...metrics } = summary;
   return {
     ...metrics,
     totalOperations: allOperations.length,
-    closedSales,
-    winningSales,
-    successRate,
-    profitByCurrency,
-    monthlyProfitByCurrency,
+    successRate: summary.closedSales ? (summary.winningSales / summary.closedSales) * 100 : 0,
   };
 };
 

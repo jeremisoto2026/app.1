@@ -7,8 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 
 import { formatCurrencyAmount } from "../utils/numberFormatting";
 
-const CRYPTOS = ["USDT", "USDC", "BTC", "ETH", "BNB", "SOL", "XRP", "LTC"];
-const FIATS = ["EUR", "USD", "VES", "MXN", "COP", "ARS", "BRL", "CLP"];
+const CRYPTOS = ["USDT", "USDC", "BTC", "ETH", "BNB", "SOL", "XRP", "LTC", "DAI"];
+const FIATS = ["EUR", "USD", "VES", "MXN", "COP", "ARS", "BRL", "PEN", "CLP", "GBP"];
 const EXCHANGES = ["Binance", "Bybit", "Bitget", "OKX", "KuCoin", "Otro"];
 const preciseRate = new Intl.NumberFormat("es-ES", { maximumSignificantDigits: 7 });
 const money = (value, currency) => formatCurrencyAmount(value, currency) + " " + currency;

@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { db } from "../firebase";
-import { calculateArbitrageSessionResult, calculateDashboardMetrics, calculateOperationAmounts, getOperationDate } from "../utils/financialCalculations";
+import { calculateArbitrageSessionResult, calculateDashboardSummaryMetrics, calculateEditedAmounts, getOperationDate } from "../utils/financialCalculations";
 import { buildProfessionalExcelXml, downloadExcelXml } from "../utils/spreadsheet";
 import { filterOperations } from "../utils/operationFilters";
 import { 
@@ -84,10 +84,17 @@ const History = () => {
   // Calcular cada venta con el historial completo, no solo con el filtro visual,
   // porque una compra anterior puede ser el coste de adquisición de una venta.
   const financialMetrics = useMemo(
-    () => calculateDashboardMetrics(operations),
-    [operations]
+    () => calculateDashboardSummaryMetrics(operations, sessions),
+    [operations, sessions]
   );
   const realizedProfitByOperation = financialMetrics.realizedProfitByOperation || {};
+  // Profit closes on the sale, except in arbitrages that start with crypto: there it closes on the repurchase.
+  const cryptoSessionIds = useMemo(
+    () => new Set(sessions.filter(({ initialCapitalType }) => initialCapitalType === "crypto").map(({ id }) => id)),
+    [sessions]
+  );
+  const closesProfit = (operation) =>
+    operation.operation_type === (cryptoSessionIds.has(operation.sessionId) ? "Compra" : "Venta");
   const sessionResults = useMemo(() => sessions.map(session => {
     const sessionOperations = operations.filter(operation => operation.sessionId === session.id);
     return {
@@ -239,7 +246,7 @@ const History = () => {
           throw new Error("El par de monedas no coincide con el arbitraje seleccionado. Elige una sesión compatible o deja la operación sin asignar.");
         }
       }
-      const calculatedAmounts = calculateOperationAmounts({
+      const calculatedAmounts = calculateEditedAmounts(operationToEdit, {
         operation_type: editData.operation_type,
         amount: editData.amount,
         exchange_rate: editData.exchange_rate,
@@ -322,10 +329,10 @@ const History = () => {
         const hasCryptoAmount = op.crypto_amount !== null && op.crypto_amount !== undefined && op.crypto_amount !== "";
         const cryptoAmount = Number(op.crypto_amount);
         const formattedCryptoAmount = hasCryptoAmount && Number.isFinite(cryptoAmount) ? cryptoAmount : "";
-        const realization = op.operation_type === "Venta" ? realizedProfitByOperation[op.id] : null;
+        const realization = closesProfit(op) ? realizedProfitByOperation[op.id] : null;
         const knownProfit = realization && realization.matchedQuantity > 0;
-        const costCoverage = op.operation_type !== "Venta"
-          ? "No aplica (compra)"
+        const costCoverage = !closesProfit(op)
+          ? `No aplica (${op.operation_type === "Venta" ? "venta" : "compra"})`
           : !realization
             ? "No calculable"
             : realization.fullyMatched
@@ -373,7 +380,7 @@ const History = () => {
       });
       const getOrderStatus = (operation) => {
         const rawStatus = String(operation.sourceStatus || "").trim().toUpperCase();
-        if (["COMPLETED", "COMPLETE", "4"].includes(rawStatus)) return "Completada";
+        if (["COMPLETED", "COMPLETE", "4", "50"].includes(rawStatus)) return "Completada";
         if (["CANCELED", "CANCELLED", "5"].includes(rawStatus)) return "Cancelada";
         return operation.source === "binance_p2p" ? "Completada" : "Registrada";
       };
@@ -676,7 +683,7 @@ const History = () => {
     const totalPages = Math.max(1, Math.ceil(ops.length / PAGE_SIZE));
     const startIndex = (currentPage - 1) * PAGE_SIZE;
     const visibleOperations = ops.slice(startIndex, startIndex + PAGE_SIZE);
-    const showProfit = kind !== "buy";
+    const showProfit = kind !== "buy" || ops.some(closesProfit);
 
     return <>
       <div className={"jjx-panel history-list" + (showProfit ? " has-profit" : "")}>
@@ -691,6 +698,7 @@ const History = () => {
         <ul>
           {visibleOperations.map((operation, index) => {
             const isSales = operation.operation_type === "Venta";
+            const closes = closesProfit(operation);
             const when = formatRowDate(operation.timestamp);
             const realization = realizedProfitByOperation[operation.id];
             const hasProfit = Boolean(realization && realization.matchedQuantity > 0);
@@ -698,7 +706,7 @@ const History = () => {
             const rate = formatPrecise(operation.exchange_rate, 2);
             const orderName = operation.order_id || "sin número";
             return (
-              <li key={operation.id || index} className={"history-row" + (isSales ? " is-sales" : "")}>
+              <li key={operation.id || index} className={"history-row" + (closes ? " is-sales" : "")}>
                 <div className="history-cell history-cell-when">
                   <strong title={formatDate(operation.timestamp)}>{when.day}</strong>
                   <small>{[when.time, operation.exchange || "Sin plataforma"].filter(Boolean).join(" · ")}</small>
@@ -726,8 +734,8 @@ const History = () => {
                 {showProfit && (
                   <div className="history-cell history-cell-profit">
                     <span className="history-cell-label">Beneficio</span>
-                    {!isSales ? (
-                      <span className="history-no-profit" aria-label="No aplica a compras">—</span>
+                    {!closes ? (
+                      <span className="history-no-profit" aria-label={isSales ? "Se calcula al recomprar" : "No aplica a compras"} title={isSales ? "Se calcula al recomprar" : undefined}>—</span>
                     ) : hasProfit ? (
                       <>
                         <strong className={realization.profit > 0 ? "text-gain" : realization.profit < 0 ? "text-loss" : ""}>
@@ -738,9 +746,9 @@ const History = () => {
                     ) : <small className="history-warning">No calculable</small>}
                   </div>
                 )}
-                {(isSales || !operation._previewOnly) && (
+                {(closes || !operation._previewOnly) && (
                   <div className="history-row-actions">
-                    {isSales && (
+                    {closes && (
                       <button type="button" aria-expanded={expandedId === operation.id} onClick={() => setExpandedId((id) => id === operation.id ? "" : operation.id)} aria-label={"Cálculo del beneficio de la operación " + orderName} title="Cómo se calcula el beneficio">
                         <ChevronDownIcon aria-hidden="true" />
                       </button>
@@ -755,17 +763,19 @@ const History = () => {
                     </>}
                   </div>
                 )}
-                {isSales && expandedId === operation.id && (hasProfit ? (
+                {closes && expandedId === operation.id && (hasProfit ? (
                   <div className="history-row-detail">
                     <p>
-                      Ingreso emparejado: {formatCurrency(realization.matchedProceeds, realization.currency)} · Coste emparejado: {formatCurrency(realization.matchedCost, realization.currency)} · Cantidad emparejada: {formatPrecise(realization.matchedQuantity)} de {formatPrecise(realization.soldQuantity)} {operation.crypto || "cripto"}.
+                      Ingreso emparejado: {formatCurrency(realization.matchedProceeds, realization.currency)} · Coste emparejado: {formatCurrency(realization.matchedCost, realization.currency)} · Cantidad emparejada: {formatPrecise(realization.matchedQuantity)} de {formatPrecise(realization.soldQuantity)} {(isSales ? operation.crypto : operation.fiat) || "cripto"}.
                     </p>
-                    {!realization.fullyMatched && <p className="history-warning">El beneficio es parcial: falta coste de compra conocido para parte de la venta.</p>}
+                    {!realization.fullyMatched && <p className="history-warning">El beneficio es parcial: {isSales ? "falta coste de compra conocido para parte de la venta." : "parte del dinero gastado no viene de una venta registrada."}</p>}
                   </div>
                 ) : (
                   <p className="history-row-detail history-warning">
                     {realization
-                      ? "Beneficio no calculable: no hay una compra registrada que permita conocer el coste de esta venta."
+                      ? (isSales
+                        ? "Beneficio no calculable: no hay una compra registrada que permita conocer el coste de esta venta."
+                        : "Beneficio no calculable: no hay una venta anterior registrada que haya pagado esta recompra.")
                       : "Beneficio no calculable: faltan una fecha fiable o importes válidos para aplicar el cálculo FIFO."}
                   </p>
                 ))}
@@ -1092,7 +1102,7 @@ const History = () => {
                 <Select value={editData.crypto} onValueChange={(value) => handleEditFieldChange("crypto", value)}>
                   <SelectTrigger id="edit-crypto" aria-labelledby="edit-crypto-label"><SelectValue placeholder="Seleccionar cripto" /></SelectTrigger>
                   <SelectContent>
-                    {[...new Set(["USDT", "BTC", "ETH", "BNB", "USDC", editData.crypto].filter(Boolean))].map((crypto) => <SelectItem key={crypto} value={crypto}>{crypto}</SelectItem>)}
+                    {[...new Set(["USDT", "BTC", "ETH", "BNB", "USDC", "DAI", editData.crypto].filter(Boolean))].map((crypto) => <SelectItem key={crypto} value={crypto}>{crypto}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -1101,7 +1111,7 @@ const History = () => {
                 <Select value={editData.fiat} onValueChange={(value) => handleEditFieldChange("fiat", value)}>
                   <SelectTrigger id="edit-fiat" aria-labelledby="edit-fiat-label"><SelectValue placeholder="Seleccionar moneda" /></SelectTrigger>
                   <SelectContent>
-                    {[...new Set(["EUR", "USD", "USDT", "USDC", "VES", "MXN", "COP", "ARS", "BRL", editData.fiat].filter(Boolean))].map((currency) => <SelectItem key={currency} value={currency}>{currency}</SelectItem>)}
+                    {[...new Set(["EUR", "USD", "USDT", "USDC", "VES", "MXN", "COP", "ARS", "BRL", "PEN", "CLP", "GBP", editData.fiat].filter(Boolean))].map((currency) => <SelectItem key={currency} value={currency}>{currency}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -1114,7 +1124,7 @@ const History = () => {
                 <Input id="edit-rate" type="number" min="0" step="any" value={editData.exchange_rate} onChange={(event) => handleEditFieldChange("exchange_rate", event.target.value)} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit-fee">Comisión ({editData.operation_type === "Venta" ? editData.fiat || "moneda de cotización" : editData.crypto || "cripto"})</Label>
+                <Label htmlFor="edit-fee">Comisión ({editData.operation_type === "Venta" && operationToEdit?.source !== "binance_p2p" ? editData.fiat || "moneda de cotización" : editData.crypto || "cripto"})</Label>
                 <Input id="edit-fee" type="number" min="0" step="any" value={editData.fee} onChange={(event) => handleEditFieldChange("fee", event.target.value)} />
               </div>
             </div>

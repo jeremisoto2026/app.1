@@ -1,4 +1,6 @@
 import {
+  calculateEditedAmounts,
+  getAccountingCryptoAmount,
   calculateCryptoArbitrage,
   calculateArbitrageSessionResult,
   calculateArbitrageSessionBalances,
@@ -237,8 +239,9 @@ describe("calculateArbitrageSessionResult", () => {
     ];
 
     const result = calculateArbitrageSessionResult(session, operations);
-    expect(result.profit).toBeCloseTo(0.1, 8);
-    expect(result.roi).toBeCloseTo(10, 8);
+    // 99 EUR of the 100 received were spent: they cost 0.99 BTC and brought back 1.1.
+    expect(result.profit).toBeCloseTo(0.11, 8);
+    expect(result.roi).toBeCloseTo(11, 8);
     expect(result).toMatchObject({
       initialCapital: 1, baseCurrency: "BTC", isCryptoBase: true, operationCount: 2,
     });
@@ -264,14 +267,16 @@ describe("calculateArbitrageSessionResult", () => {
     });
   });
 
-  test("tracks a crypto-start session without initial capital as net coin movement, not ROI", () => {
+  test("tracks a crypto-start session without initial capital without an ROI", () => {
     const session = { id: "no-capital-crypto", fiat: "GBP", crypto: "USDC", initialCapitalType: "crypto" };
     const operations = [
       { id: "sell", sessionId: session.id, crypto: "USDC", fiat: "GBP", operation_type: "Venta", crypto_amount: 10, fiat_amount: 100, timestamp: date },
       { id: "buy", sessionId: session.id, crypto: "USDC", fiat: "GBP", operation_type: "Compra", crypto_amount: 10.5, fiat_amount: 99, timestamp: new Date("2026-10-02T12:00:00.000Z") },
     ];
-    expect(calculateArbitrageSessionResult(session, operations)).toMatchObject({
-      profit: 0.5, roi: null, baseCurrency: "USDC", operationCount: 2,
+    const result = calculateArbitrageSessionResult(session, operations);
+    expect(result.profit).toBeCloseTo(0.6, 8);
+    expect(result).toMatchObject({
+      roi: null, baseCurrency: "USDC", operationCount: 2,
     });
   });
 });
@@ -348,9 +353,9 @@ describe("calculateDashboardSummaryMetrics", () => {
 
     const result = calculateDashboardSummaryMetrics(operations, sessions, new Date("2026-10-22T12:00:00.000Z"));
 
-    expect(result.profitByCurrency.BTC).toBeCloseTo(0.1, 8);
+    expect(result.profitByCurrency.BTC).toBeCloseTo(0.11, 8);
     expect(result.profitByCurrency.EUR).toBeCloseTo(10, 8);
-    expect(result.monthlyProfitByCurrency.BTC).toBeCloseTo(0.1, 8);
+    expect(result.monthlyProfitByCurrency.BTC).toBeCloseTo(0.11, 8);
     expect(result.monthlyProfitByCurrency.EUR).toBeCloseTo(10, 8);
     expect(result.totalOperations).toBe(4);
     expect(result.closedSales).toBe(2);
@@ -392,7 +397,7 @@ describe("calculateDashboardSummaryMetrics", () => {
 
     const result = calculateDashboardSummaryMetrics(operations, sessions, new Date("2026-10-22T12:00:00.000Z"));
 
-    expect(result.profitByCurrency.BTC).toBeCloseTo(0.1, 8);
+    expect(result.profitByCurrency.BTC).toBeCloseTo(0.11, 8);
     expect(result.monthlyProfitByCurrency).toEqual({});
   });
 });
@@ -458,5 +463,81 @@ describe("calculateDashboardSummaryMetrics with Binance P2P crypto fees", () => 
     expect(result.profitByCurrency.USDT).toBeCloseTo(-0.15, 10);
     expect(result.closedSales).toBe(1);
     expect(result.winningSales).toBe(0);
+  });
+});
+
+describe("arbitrages that start with crypto", () => {
+  const now = new Date("2026-06-30T12:00:00Z");
+  const session = { id: "S", initialCapitalType: "crypto", initialCapital: 5000, crypto: "USDT", fiat: "EUR" };
+  const move = (id, operation_type, crypto_amount, fiat_amount, daysAgo) => ({
+    id, sessionId: "S", operation_type, crypto: "USDT", fiat: "EUR", crypto_amount, fiat_amount,
+    timestamp: new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000),
+  });
+
+  test("a sale that has not been bought back is neither a profit nor a loss", () => {
+    const operations = [move("s", "Venta", 1000, 1000, 2)];
+    expect(calculateArbitrageSessionResult(session, operations)).toMatchObject({ profit: 0, roi: 0 });
+    expect(calculateDashboardSummaryMetrics(operations, [session], now)).toMatchObject({
+      profitByCurrency: {}, monthlyProfitByCurrency: {}, closedSales: 0,
+    });
+  });
+
+  test("a partial repurchase only counts the money it spends", () => {
+    const operations = [move("s", "Venta", 1000, 1000, 3), move("b", "Compra", 510, 500, 2)];
+    expect(calculateArbitrageSessionResult(session, operations).profit).toBeCloseTo(10, 8);
+    expect(calculateDashboardSummaryMetrics(operations, [session], now)).toMatchObject({ closedSales: 1, winningSales: 1 });
+  });
+
+  test("the 30-day figure is right when the sale is older than the window", () => {
+    const operations = [move("s", "Venta", 1000, 1000, 31), move("b", "Compra", 1020, 1000, 29)];
+    const result = calculateDashboardSummaryMetrics(operations, [session], now);
+    expect(result.monthlyProfitByCurrency.USDT).toBeCloseTo(20, 8);
+    expect(result.profitByCurrency.USDT).toBeCloseTo(20, 8);
+  });
+
+  test("assigns the profit to the repurchase, so history and chart add up to the summary", () => {
+    const operations = [move("s", "Venta", 1000, 1000, 5), move("b", "Compra", 1020, 1000, 4), move("s2", "Venta", 1020, 1020, 3)];
+    const { realizedProfitByOperation } = calculateDashboardSummaryMetrics(operations, [session], now);
+    expect(Object.keys(realizedProfitByOperation)).toEqual(["b"]);
+    expect(realizedProfitByOperation.b).toMatchObject({ currency: "USDT", fullyMatched: true });
+    expect(realizedProfitByOperation.b.profit).toBeCloseTo(20, 8);
+  });
+});
+
+describe("calculateEditedAmounts", () => {
+  const order = (operation_type, extra = {}) => ({
+    source: "binance_p2p", operation_type, crypto: "USDT", fiat: "VES",
+    crypto_amount: 200, fiat_amount: 100000, exchange_rate: 500, fee: 0.5, fee_currency: "USDT", ...extra,
+  });
+  const form = (operation, changes = {}) => ({
+    operation_type: operation.operation_type, crypto: "USDT", fiat: "VES", exchange_rate: "500", fee: "0.5",
+    amount: String(operation.operation_type === "Venta" ? operation.crypto_amount : operation.fiat_amount), ...changes,
+  });
+
+  test.each(["Compra", "Venta"])("assigning an imported %s to an arbitrage leaves its figures alone", (type) => {
+    expect(calculateEditedAmounts(order(type), form(order(type)))).toEqual({});
+  });
+
+  test("a corrected import still has its crypto fee applied exactly once", () => {
+    const purchase = { ...order("Compra"), ...calculateEditedAmounts(order("Compra"), form(order("Compra"), { amount: "50000" })) };
+    expect(purchase).toMatchObject({ crypto_amount: 100, fiat_amount: 50000, fee: 0.5, fee_currency: "USDT" });
+    expect(getAccountingCryptoAmount(purchase)).toBeCloseTo(99.5, 8);
+    const sale = { ...order("Venta"), ...calculateEditedAmounts(order("Venta"), form(order("Venta"), { amount: "100" })) };
+    expect(sale).toMatchObject({ crypto_amount: 100, fiat_amount: 50000, fee_currency: "USDT" });
+    expect(getAccountingCryptoAmount(sale)).toBeCloseTo(100.5, 8);
+  });
+
+  test("saving again repairs imports edited with the old fee handling", () => {
+    const purchase = order("Compra", { crypto_amount: 199.5 });
+    expect(calculateEditedAmounts(purchase, form(purchase))).toMatchObject({ crypto_amount: 200, fiat_amount: 100000 });
+    const sale = order("Venta", { fiat_amount: 99999.5, fee_currency: "VES" });
+    expect(calculateEditedAmounts(sale, form(sale))).toMatchObject({ crypto_amount: 200, fiat_amount: 100000, fee_currency: "USDT" });
+  });
+
+  test("manual operations keep the usual fee rules and bad fees are rejected", () => {
+    const manual = order("Compra", { source: undefined, crypto_amount: 199.5 });
+    expect(calculateEditedAmounts(manual, form(manual, { fee: "1" }))).toMatchObject({ crypto_amount: 199, fee_currency: "USDT" });
+    expect(() => calculateEditedAmounts(order("Venta"), form(order("Venta"), { fee: "-1" }))).toThrow("comisión");
+    expect(() => calculateEditedAmounts(order("Compra"), form(order("Compra"), { fee: "300" }))).toThrow("comisión");
   });
 });

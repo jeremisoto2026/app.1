@@ -375,13 +375,13 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
               <p className={"operation-total" + (balancesAfter ? "" : " is-empty")}>
                 {isSale
                   ? formatFiatAmount(previewAmountFiat ?? 0)
-                  : formatCryptoAmount(previewAmountCrypto ?? 0)} <span>{isSale ? fiat : crypto}</span>
+                  : formatCryptoAmount(previewAmountCrypto ?? 0, crypto)} <span>{isSale ? fiat : crypto}</span>
               </p>
               <dl className="jjx-leaders">
                 <div><dt>{isSale ? 'Vendes' : 'Pagas'}</dt><dd>{isSale
-                  ? (Number.isFinite(previewAmountCrypto) ? formatCryptoAmount(previewAmountCrypto) + ' ' + crypto : '—')
+                  ? (Number.isFinite(previewAmountCrypto) ? formatCryptoAmount(previewAmountCrypto, crypto) + ' ' + crypto : '—')
                   : (Number.isFinite(previewAmountFiat) ? formatFiatAmount(previewAmountFiat) + ' ' + fiat : '—')}</dd></div>
-                <div><dt>Comisión</dt><dd>{isSale ? formatFiatAmount(previewFee) : formatCryptoAmount(previewFee)} {previewFeeCurrency || 'unidad'}</dd></div>
+                <div><dt>Comisión</dt><dd>{isSale ? formatFiatAmount(previewFee) : formatCryptoAmount(previewFee, crypto)} {previewFeeCurrency || 'unidad'}</dd></div>
               </dl>
             </section>
 
@@ -392,8 +392,8 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
                   <div key={currency}>
                     <dt>{currency}</dt>
                     <dd>
-                      <span className={after === undefined ? '' : 'is-before'}>{after !== undefined && <span className="sr-only">Ahora </span>}{format(before)}</span>
-                      {after !== undefined && <strong><span aria-hidden="true">→ </span><span className="sr-only">Después </span>{format(after)}</strong>}
+                      <span className={after === undefined ? '' : 'is-before'}>{after !== undefined && <span className="sr-only">Ahora </span>}{format(before, currency)}</span>
+                      {after !== undefined && <strong><span aria-hidden="true">→ </span><span className="sr-only">Después </span>{format(after, currency)}</strong>}
                     </dd>
                   </div>
                 ))}

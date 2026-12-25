@@ -1,5 +1,5 @@
 import { calculateDashboardMetrics } from "./financialCalculations";
-import { buildProfitSeries, countUndatedSales, groupRealizedSales, niceTicks } from "./profitSeries";
+import { buildProfitSeries, groupRealizedSales, niceTicks } from "./profitSeries";
 
 const now = new Date("2026-12-24T12:00:00Z");
 const operation = (id, type, day, crypto, fiatAmount, fiat = "EUR") => ({
@@ -27,8 +27,6 @@ test("ends on the same totals as the summary figures, one currency at a time", (
 test("orders sales by date and leaves out unusable records", () => {
   expect(buildProfitSeries(sales.EUR).map(({ total }) => Math.round(total))).toEqual([5, 0]);
   expect(groupRealizedSales({ a: { profit: 1, currency: "EUR", matchedQuantity: 1, timestamp: null }, b: undefined })).toEqual({});
-  expect(countUndatedSales({ a: { profit: 1, currency: "EUR", matchedQuantity: 1, timestamp: null }, b: undefined })).toEqual({ EUR: 1 });
-  expect(countUndatedSales(metrics.realizedProfitByOperation)).toEqual({});
   expect(groupRealizedSales()).toEqual({});
   expect(buildProfitSeries()).toEqual([]);
 });
