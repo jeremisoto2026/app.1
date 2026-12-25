@@ -13,7 +13,9 @@ module.exports = function sessionsEndpoint(req, res) {
   if (action === "delete-account") {
     return require("../../lib/account-delete-endpoint")(req, res);
   }
-  const handler = sessionActions[action];
+  // Own names only: "toString" or "constructor" would run an inherited
+  // function that never answers and keeps the request open until it times out.
+  const handler = Object.hasOwn(sessionActions, action) ? sessionActions[action] : null;
   if (!handler) return sendJson(res, 404, { error: "La acción de sesión no existe." });
   return handler(req, res);
 };
