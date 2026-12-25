@@ -197,7 +197,11 @@ export default function BybitP2PSyncCard() {
           )}
           {status.lastSyncStatus === "error" && (
             <div role="status" className="profile-alert profile-alert-warning">
-              La última sincronización no terminó correctamente. Pulsa «Sincronizar ahora» para reintentar. Código interno: {status.lastSyncErrorCode || "no disponible"}.
+              {{
+                credentials: "Bybit ha rechazado tu API key. Puede haber caducado o estar borrada: crea otra de solo lectura y vuelve a conectarla. Hemos pausado la sincronización automática unas horas.",
+                rate_limit: "Bybit ha pedido que esperemos antes de volver a consultar. La sincronización se reanudará sola en unos minutos.",
+                region: "Bybit no permite consultar desde la ubicación de nuestro servidor. Volveremos a intentarlo más tarde.",
+              }[status.syncPauseReason] || "La última sincronización no terminó correctamente. Pulsa «Sincronizar ahora» para reintentar. Código interno: " + (status.lastSyncErrorCode || "no disponible") + "."}
             </div>
           )}
           <div className="jjx-inset">

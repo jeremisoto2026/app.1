@@ -12,6 +12,7 @@ import {
   updateProfile
 } from "firebase/auth";
 import { auth, db } from "../firebase";
+import { clearAccountData } from "../services/accountData";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 
 const AuthContext = createContext();
@@ -61,6 +62,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (!firebaseUser) clearAccountData();
       setUser(firebaseUser);
       setEmailVerified(Boolean(firebaseUser?.emailVerified));
       setLoading(false);

@@ -120,18 +120,34 @@ describe("Binance P2P background scheduler endpoint", () => {
     }, response);
 
     expect(oidc.verifyGitHubActionsOidcToken).toHaveBeenCalledWith("github-oidc-token");
-    expect(sync.syncUser).toHaveBeenCalledTimes(1);
-    expect(sync.syncUser).toHaveBeenCalledWith("user-a");
+    expect(sync.syncUser).toHaveBeenCalledTimes(2);
+    expect(sync.syncUser).toHaveBeenNthCalledWith(1, "user-a");
+    expect(sync.syncUser).toHaveBeenNthCalledWith(2, "user-b");
     expect(response.statusCode).toBe(200);
     expect(response.body).toMatchObject({
       success: true,
-      processed: 1,
-      succeeded: 1,
-      imported: 1,
-      hasMore: true,
+      processed: 2,
+      succeeded: 2,
+      imported: 2,
+      hasMore: false,
     });
-    expect(storedState.lastDocumentName).toContain("/users/user-a/");
+    expect(storedState.lastDocumentName).toBeNull();
     expect(storedState.schedulerLockId).toBeNull();
+  });
+
+  test("splits many accounts over several requests", async () => {
+    const accounts = ["a", "b", "c", "d"].map((id) => ({
+      name: "projects/p/databases/(default)/documents/users/user-" + id + "/privateIntegrations/binanceP2P",
+      uid: "user-" + id,
+      data: { connectionStatus: "connected", encryptedCredentials: { ciphertext: id } },
+    }));
+    payments.listConnectedBinanceP2PIntegrations.mockResolvedValue(accounts);
+    const response = makeResponse();
+    await cron({ method: "POST", headers: { authorization: "Bearer github-oidc-token" } }, response);
+
+    expect(sync.syncUser).toHaveBeenCalledTimes(3);
+    expect(response.body).toMatchObject({ processed: 3, hasMore: true });
+    expect(storedState.lastDocumentName).toContain("/users/user-c/");
   });
 
   test("skips accounts that were synced recently without calling the sync", async () => {

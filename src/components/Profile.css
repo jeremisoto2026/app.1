@@ -77,7 +77,7 @@
 .profile-rows > div > div { flex: 1; min-width: 0; }
 .profile-rows h2 { font-size: 15px; font-weight: 650; color: rgb(var(--ink)); }
 .profile-rows p { margin-top: 2px; font-size: 13.5px; line-height: 1.5; color: rgb(var(--ink-3)); }
-.profile-rows a { flex: none; }
+.profile-rows a, .profile-rows button { flex: none; }
 
 /* Usage */
 .profile-section { display: flex; flex-direction: column; gap: 16px; }
@@ -233,7 +233,7 @@
   .profile-details { padding: 18px 18px 6px; }
   .profile-details dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 11px 0; }
   .profile-rows > div { flex-wrap: wrap; align-items: flex-start; padding: 16px 18px; }
-  .profile-rows a { width: 100%; justify-content: center; }
+  .profile-rows a, .profile-rows button { width: 100%; justify-content: center; }
   .profile-usage { padding: 0 18px; }
   .profile-usage li { grid-template-columns: minmax(0, 1fr) auto; }
   .profile-usage .profile-progress-track { grid-row: 2; grid-column: 1 / -1; }

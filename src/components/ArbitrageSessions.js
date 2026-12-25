@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../firebase";
+import { loadAccountCollection, trackServerChange } from "../services/accountData";
 import { useAuth } from "../contexts/AuthContext";
 import { CoinPair, ExchangeName, LiveDot } from "./ui/marks";
 import { BoltIcon, ArrowDownTrayIcon, PlusIcon, CheckCircleIcon, PlayIcon, TrashIcon, DocumentPlusIcon, PencilSquareIcon } from "./ui/icons";
@@ -52,13 +51,11 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
     setLoadFailed(false);
     setError("");
     try {
-      const [sessionSnapshot, operationSnapshot] = await Promise.all([
-        getDocs(collection(db, "users", user.uid, "sessions")),
-        getDocs(collection(db, "users", user.uid, "operations")),
+      const [records, savedOperations] = await Promise.all([
+        loadAccountCollection(user.uid, "sessions"),
+        loadAccountCollection(user.uid, "operations"),
       ]);
-      const records = sessionSnapshot.docs.map(item => ({ id: item.id, ...item.data() }));
       records.sort((a, b) => (getOperationDate(b.createdAt)?.getTime() || 0) - (getOperationDate(a.createdAt)?.getTime() || 0));
-      const savedOperations = operationSnapshot.docs.map(item => ({ id: item.id, ...item.data() }));
       savedOperations.push(...await loadBybitPreviewOperations(user));
       savedOperations.sort((a, b) => (getOperationDate(b.timestamp)?.getTime() || 0) - (getOperationDate(a.timestamp)?.getTime() || 0));
       setSessions(records);
@@ -167,6 +164,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
     setError("");
     try {
       const token = await user.getIdToken();
+      const sessionsChanged = trackServerChange("sessions");
       const response = await fetch("/api/sessions/create", {
         method: "POST",
         headers: {
@@ -186,6 +184,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
       if (!response.ok || !payload.session?.id) {
         throw new Error(payload.error || "No se pudo crear el arbitraje.");
       }
+      sessionsChanged();
       const created = payload.session;
       setDraft({ name: "", strategy: "Comercio P2P", initialCapitalType: "fiat", fiat: "EUR", crypto: "USDT", initialCapital: "" });
       setShowCreate(false);
@@ -212,6 +211,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
     setError("");
     try {
       const token = await user.getIdToken();
+      const sessionsChanged = trackServerChange("sessions");
       const response = await fetch("/api/sessions/capital", {
         method: "POST",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
@@ -219,6 +219,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "No se pudo guardar el capital inicial.");
+      sessionsChanged();
       setShowCapitalEditor(false);
       setCapitalDraft("");
       await loadData();
@@ -237,6 +238,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
     setError("");
     try {
       const token = await user.getIdToken();
+      const sessionsChanged = trackServerChange("sessions");
       const response = await fetch("/api/sessions/status", {
         method: "POST",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
@@ -244,6 +246,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "No se pudo actualizar el estado del arbitraje.");
+      sessionsChanged();
       await loadData();
       setSelected(selectedSession.id);
     } catch (statusError) {
@@ -266,6 +269,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
     setError("");
     try {
       const token = await user.getIdToken();
+      const sessionsChanged = trackServerChange("sessions");
       const response = await fetch("/api/sessions/delete", {
         method: "POST",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
@@ -273,6 +277,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "No se pudo eliminar el arbitraje.");
+      sessionsChanged();
       setSelected("");
       await loadData();
     } catch (deleteError) {
