@@ -7,6 +7,7 @@ import {
   XCircleIcon,
 } from "./ui/icons";
 import { useAuth } from "../contexts/AuthContext";
+import ExchangeKeyGuide from "./ExchangeKeyGuide";
 
 const callApi = async (user, path, method = "GET", body) => {
   if (!user?.getIdToken) throw new Error("Vuelve a iniciar sesión para continuar.");
@@ -153,6 +154,8 @@ export default function BinanceP2PSyncCard() {
               La Secret Key se cifra en el servidor y no vuelve a mostrarse.
         </p>
       </details>
+
+      {status && !status.connected && <ExchangeKeyGuide exchange="binance" />}
 
       {status?.previewMode && (
         <div role="status" className="profile-alert profile-alert-warning">
