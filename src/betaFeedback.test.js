@@ -70,6 +70,24 @@ describe("beta feedback and error reports", () => {
     expect(JSON.stringify(error)).not.toContain("user-a");
   });
 
+  test("only invited people reach the inbox once the beta is invite-only", async () => {
+    documents["systemConfig/betaAccess"] = { enabled: true, emails: ["otro@mail.com"] };
+    expect((await call(sendFeedback, { body: { message: "uno dos" } })).statusCode).toBe(403);
+    expect((await call(reportError, { body: { message: "Fallo", section: "history" } })).statusCode).toBe(403);
+    expect(saved("feedback/")).toHaveLength(0);
+    expect(saved("clientErrors/")).toHaveLength(0);
+    resetBetaAccessCache();
+    documents["systemConfig/betaAccess"].emails.push("ana@mail.com");
+    expect((await call(sendFeedback, { body: { message: "uno dos" } })).statusCode).toBe(200);
+  });
+
+  test.each(["toString", "constructor", "valueOf", "hasOwnProperty", "__proto__", "nope"])(
+    "answers 404 to the unknown action %s", async (action) => {
+      const res = await call(require("../api/sessions/[action]"), { method: "POST", query: { action } });
+      expect(res.statusCode).toBe(404);
+    }
+  );
+
   test("redacts query strings", () => {
     expect(redact("GET https://a.com/x?token=abc fin", 100)).toBe("GET https://a.com/x fin");
   });
