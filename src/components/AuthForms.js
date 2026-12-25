@@ -233,9 +233,9 @@ const AuthForms = ({ mode, onClose, onSwitchMode }) => {
               </>
             )}
           </button>
-          {mode === 'register' && (
+          {mode !== 'forgot' && (
             <p className="jjx-auth-legal">
-              Al crear tu cuenta aceptas los{' '}
+              {mode === 'register' ? 'Al crear tu cuenta aceptas los' : 'Si entras con Google por primera vez, se crea tu cuenta y aceptas los'}{' '}
               <a href={`${process.env.PUBLIC_URL}/terminos.html`} target="_blank" rel="noopener noreferrer">Términos de uso</a>
               {' '}y la{' '}
               <a href={`${process.env.PUBLIC_URL}/privacidad.html`} target="_blank" rel="noopener noreferrer">Política de privacidad</a>.
