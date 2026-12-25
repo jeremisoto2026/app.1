@@ -1,4 +1,5 @@
 import React from "react";
+import { reportError } from "../services/errorReporting";
 
 /**
  * Prevents a rendering error inside a workspace section from blanking the whole app.
@@ -13,6 +14,7 @@ export default class SectionErrorBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     console.error("Error al mostrar la sección:", error, info?.componentStack || "");
+    void reportError(error, this.props.section);
   }
 
   render() {

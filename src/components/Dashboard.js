@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { collection, doc, getDoc, getDocs } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
+import { loadAccountCollection } from "../services/accountData";
 import { AnimatedFigure } from "./ui/motion";
 import { useAuth } from "../contexts/AuthContext";
 import ProfitChart from "./ProfitChart";
@@ -12,6 +13,7 @@ import { loadBybitPreviewOperations } from "../utils/bybitP2POperations";
 import {
   ArrowRightIcon,
   CalculatorIcon,
+  ChatIcon,
   CheckCircleIcon,
   ClockIcon,
   CoinsIcon,
@@ -63,7 +65,7 @@ const emptyMetrics = {
   winningSales: 0,
 };
 
-const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbitrages, theme, onToggleTheme }) => {
+const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbitrages, theme, onToggleTheme, onOpenFeedback }) => {
   const { user } = useAuth();
   const [metrics, setMetrics] = useState(emptyMetrics);
   const [activeArbitrages, setActiveArbitrages] = useState([]);
@@ -167,19 +169,11 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
       setError("");
       setSessionsWarning("");
       try {
-        const snapshot = await getDocs(collection(db, "users", user.uid, "operations"));
-        const operations = snapshot.docs.map((operationDoc) => ({
-          id: operationDoc.id,
-          ...operationDoc.data(),
-        }));
+        const operations = await loadAccountCollection(user.uid, "operations");
         operations.push(...await loadBybitPreviewOperations(user));
         let sessions = [];
         try {
-          const sessionsSnapshot = await getDocs(collection(db, "users", user.uid, "sessions"));
-          sessions = sessionsSnapshot.docs.map((sessionDoc) => ({
-            id: sessionDoc.id,
-            ...sessionDoc.data(),
-          }));
+          sessions = await loadAccountCollection(user.uid, "sessions");
         } catch (sessionsError) {
           // Keep operation-level figures available if session access is denied.
           console.warn("No se pudieron cargar los arbitrajes del resumen:", sessionsError);
@@ -283,6 +277,12 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
             <span>JJX<span className="jjx-brand-dim">CAPITAL</span></span>
           </span>
           <div className="dashboard-topbar-actions">
+            {onOpenFeedback && (
+              <button type="button" className="jjx-theme-toggle dashboard-feedback" onClick={onOpenFeedback} aria-label="Enviar opinión" title="Enviar opinión">
+                <ChatIcon aria-hidden="true" />
+                <span>Enviar opinión</span>
+              </button>
+            )}
             <button
               type="button"
               className="jjx-theme-toggle"

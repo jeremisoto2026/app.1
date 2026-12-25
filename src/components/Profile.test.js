@@ -15,6 +15,8 @@ jest.mock("../contexts/AuthContext", () => {
 
 jest.mock("../firebase", () => ({ db: {} }));
 
+jest.mock("../services/accountData", () => ({ loadAccountCollection: jest.fn(async () => []) }));
+
 jest.mock("firebase/firestore", () => ({
   doc: jest.fn(() => ({})),
   collection: jest.fn(() => ({})),
@@ -29,7 +31,6 @@ jest.mock("firebase/firestore", () => ({
       createdAt: { toDate: () => new Date("2024-01-01T00:00:00.000Z") },
     }),
   })),
-  getDocs: jest.fn(async () => ({ size: 2 })),
   onSnapshot: jest.fn((_ref, onNext) => {
     onNext({ exists: () => true, data: () => ({ exportsUsed: 0 }) });
     return () => {};
@@ -37,6 +38,7 @@ jest.mock("firebase/firestore", () => ({
 }));
 
 const firestoreMocks = jest.requireMock("firebase/firestore");
+const accountData = jest.requireMock("../services/accountData");
 
 describe("Profile", () => {
   let Profile;
@@ -88,8 +90,8 @@ describe("Profile", () => {
         createdAt: { toDate: () => new Date("2024-01-01T00:00:00.000Z") },
       }),
     });
-    firestoreMocks.getDocs.mockReset();
-    firestoreMocks.getDocs.mockResolvedValue({ size: 2 });
+    accountData.loadAccountCollection.mockReset();
+    accountData.loadAccountCollection.mockResolvedValue([{ id: "1" }, { id: "2" }]);
     firestoreMocks.onSnapshot.mockReset();
     firestoreMocks.onSnapshot.mockImplementation((_ref, onNext) => {
       onNext({ exists: () => true, data: () => ({ exportsUsed: 0 }) });
@@ -173,7 +175,7 @@ describe("Profile", () => {
   });
 
   test("keeps the profile visible when the operation counter cannot load", async () => {
-    firestoreMocks.getDocs.mockRejectedValueOnce(new Error("Permission denied"));
+    accountData.loadAccountCollection.mockRejectedValueOnce(new Error("Permission denied"));
 
     await act(async () => {
       root.render(<Profile />);

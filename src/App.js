@@ -14,6 +14,8 @@ import Profile from "./components/Profile";
 import { prefersReducedMotion } from "./components/ui/motion";
 import SectionErrorBoundary from "./components/SectionErrorBoundary";
 import BinanceP2PAutoSync from "./components/BinanceP2PAutoSync";
+import BetaAccessGate from "./components/BetaAccessGate";
+import FeedbackDialog from "./components/FeedbackDialog";
 import {
   ArrowRightIcon,
   ArrowPathIcon,
@@ -217,7 +219,8 @@ const useSpotlight = () => {
 const paymentsPaused = process.env.REACT_APP_PAYMENTS_ENABLED !== "true";
 
 const MainApp = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [showAuth, setShowAuth] = useState(null);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [selectedSessionId, setSelectedSessionId] = useState("");
@@ -566,6 +569,7 @@ const MainApp = () => {
   }
 
   return (
+    <BetaAccessGate key={user.uid} user={user} onSignOut={() => signOut().catch(() => {})}>
     <div className={"app-shell" + (navCollapsed ? " is-nav-collapsed" : "")}>
       <div className="app-backdrop" aria-hidden="true" />
       <NavigationBar
@@ -573,18 +577,20 @@ const MainApp = () => {
         onTabChange={(tab) => tab === "profile" ? openProfile() : tab === "sessions" ? openArbitrages() : handleTabChange(tab)}
         theme={theme}
         onToggleTheme={toggleTheme}
+        onOpenFeedback={() => setFeedbackOpen(true)}
         collapsed={navCollapsed}
         onToggleCollapsed={() => setNavCollapsed((current) => !current)}
       />
       <main className="app-content">
         <EmailVerificationNotice />
-        <SectionErrorBoundary key={activeTab} onReturn={() => handleTabChange("dashboard")}>
+        <SectionErrorBoundary key={activeTab} section={activeTab} onReturn={() => handleTabChange("dashboard")}>
           <div className="app-view">
             {activeTab === "dashboard" && (
               <Dashboard
                 theme={theme}
                 onToggleTheme={toggleTheme}
                 onOpenProfile={openProfile}
+                onOpenFeedback={() => setFeedbackOpen(true)}
                 onOpenOperations={() => handleTabChange("operations")}
                 onOpenHistory={() => handleTabChange("history")}
                 onOpenArbitrages={openArbitrages}
@@ -597,11 +603,12 @@ const MainApp = () => {
             }} />}
             {activeTab === "operations" && <Operations initialSessionId={selectedSessionId} onOpenArbitrages={() => openArbitrages()} />}
             {activeTab === "history" && <History />}
-            {activeTab === "profile" && <Profile initialSection={profileSection} />}
+            {activeTab === "profile" && <Profile initialSection={profileSection} onOpenFeedback={() => setFeedbackOpen(true)} />}
           </div>
         </SectionErrorBoundary>
       </main>
       <BinanceP2PAutoSync />
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} section={activeTab} />
       {showAuth && (
         <AuthForms
           mode={showAuth}
@@ -610,6 +617,7 @@ const MainApp = () => {
         />
       )}
     </div>
+    </BetaAccessGate>
   );
 };
 

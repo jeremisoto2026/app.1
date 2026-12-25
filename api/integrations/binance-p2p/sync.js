@@ -9,6 +9,7 @@ const { createBinanceP2PScheduler } = require("../../../lib/binance-p2p-schedule
 const { normalizeOrder } = require("../../../lib/binance-p2p-normalizer");
 const { FREE_PLAN_LIMITS, getStoredPlanUsage, isProSubscriptionActive } = require("../../../lib/plans");
 const { getRemainingCooldownMs } = require("../../../lib/integration-rate-limit");
+const { NO_PAUSE, getSyncPauseFields, isRateLimited } = require("../../../lib/sync-pause");
 
 const integrationPathFor = (uid) => "users/" + uid + "/privateIntegrations/binanceP2P";
 const operationsPathFor = (uid) => "users/" + uid + "/operations";
@@ -149,6 +150,20 @@ async function releaseLock(path, fields, lockId) {
   }
 }
 
+// The exchange can refuse the key before the sync takes its lock.
+async function savePause(path, errorCode, pauseFields) {
+  try {
+    await commitWrites([createWrite(path, {
+      lastSyncStatus: "error",
+      lastSyncError: errorCode,
+      lastSyncAttemptAt: new Date(),
+      ...pauseFields,
+    }, { exists: true })]);
+  } catch (error) {
+    console.error("Binance P2P sync pause could not be saved:", error?.message || "unknown_error");
+  }
+}
+
 async function syncBinanceP2P(req, res) {
   // Bybit is routed through this existing function to respect Vercel Hobby's 12-function cap.
   // Requests without provider=bybit keep the original Binance code path untouched.
@@ -169,6 +184,7 @@ async function syncBinanceP2P(req, res) {
   let lockId = "";
   let ownsLock = false;
   let errorFields = {};
+  let usingExchange = false;
 
   try {
     // Internal calls are only created by the verified background scheduler module.
@@ -210,6 +226,10 @@ async function syncBinanceP2P(req, res) {
       throw new HttpError(429, "Has solicitado una sincronización hace muy poco. Espera unos segundos antes de volver a intentarlo.");
     }
 
+    if (isRateLimited(state, requestNow)) {
+      throw new HttpError(429, "Binance ha pedido que esperemos antes de volver a consultar. La sincronización se reanudará sola en unos minutos.");
+    }
+
     const userPath = "users/" + claims.sub;
     const userProfile = await getDocument(userPath);
     if (!userProfile) throw new HttpError(409, "No se encontró el perfil de tu cuenta.");
@@ -236,6 +256,7 @@ async function syncBinanceP2P(req, res) {
     }
 
     const credentials = decryptCredentials(state.encryptedCredentials);
+    usingExchange = true;
     const readOnlyFields = await enforceReadOnlyConnection({
       state,
       integration,
@@ -368,6 +389,7 @@ async function syncBinanceP2P(req, res) {
       connectedAt: state.connectedAt || new Date(connectionFloor),
       lastSyncStatus: quotaBlocked ? "quota" : "success",
       lastSyncError: null,
+      ...NO_PAUSE,
       lastSyncAttemptAt: new Date(),
       lastImportedCount: freshToImport.length,
       lastSkippedCount: Math.max(0, candidates.length - freshToImport.length),
@@ -446,12 +468,17 @@ async function syncBinanceP2P(req, res) {
             (relinkedExisting ? " Se han vinculado " + relinkedExisting + " operaciones importadas previamente a su sesión." : ""),
     });
   } catch (error) {
+    const pauseFields = getSyncPauseFields(error instanceof HttpError ? error.statusCode : null);
+    if (!ownsLock && usingExchange && pauseFields.syncPausedUntil) {
+      await savePause(integrationPath, String(error.statusCode), pauseFields);
+    }
     if (ownsLock && integrationPath && lockId) {
       await releaseLock(integrationPath, {
         ...errorFields,
         lastSyncStatus: "error",
         lastSyncError: error instanceof HttpError ? String(error.statusCode) : "internal_error",
         lastSyncAttemptAt: new Date(),
+        ...pauseFields,
       }, lockId);
     }
     if (error instanceof HttpError) return errorResponse(res, error);

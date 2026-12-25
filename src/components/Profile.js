@@ -4,13 +4,18 @@ import BinanceP2PSyncCard from "./BinanceP2PSyncCard";
 import BybitP2PSyncCard from "./BybitP2PSyncCard";
 import { loadBybitPreviewOperations } from "../utils/bybitP2POperations";
 import { TabIndicator } from "./ui/motion";
+import BetaInbox from "./BetaInbox";
+import { loadAccountCollection } from "../services/accountData";
 import { useAuth } from "../contexts/AuthContext";
+import { useBetaAccess } from "../contexts/BetaAccessContext";
 import { db } from "../firebase";
-import { collection, doc, getDoc, getDocs, onSnapshot } from "firebase/firestore";
+import { doc, getDoc, onSnapshot } from "firebase/firestore";
 import { FREE_PLAN_LIMITS, getProfileExportCount, getLimitProgress, isProSubscriptionActive } from "../utils/planLimits";
 import { getEffectivePaymentStatus, getVisiblePaymentHistory } from "../utils/paymentStatus";
 import {
   ArrowLeftOnRectangleIcon,
+  ChatIcon,
+  EnvelopeIcon,
   UserCircleIcon,
   ShieldCheckIcon,
   LifebuoyIcon,
@@ -54,8 +59,11 @@ const PROFILE_SECTIONS = [
   { id: "connections", label: "Conexiones", Icon: PlugsIcon },
   { id: "plan", label: "Plan y pagos", Icon: CreditCardIcon },
 ];
+const OWNER_SECTIONS = [...PROFILE_SECTIONS, { id: "inbox", label: "Buzón", Icon: EnvelopeIcon }];
 
-export default function Profile({ initialSection = "account" }) {
+export default function Profile({ initialSection = "account", onOpenFeedback }) {
+  const { owner } = useBetaAccess();
+  const sections = owner ? OWNER_SECTIONS : PROFILE_SECTIONS;
   const [section, setSection] = useState(initialSection);
   useEffect(() => { setSection(initialSection); }, [initialSection]);
 
@@ -63,8 +71,8 @@ export default function Profile({ initialSection = "account" }) {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    const index = PROFILE_SECTIONS.findIndex(({ id }) => id === section);
-    const next = PROFILE_SECTIONS[(index + step + PROFILE_SECTIONS.length) % PROFILE_SECTIONS.length].id;
+    const index = sections.findIndex(({ id }) => id === section);
+    const next = sections[(index + step + sections.length) % sections.length].id;
     setSection(next);
     document.getElementById("profile-tab-" + next)?.focus();
   };
@@ -292,17 +300,17 @@ export default function Profile({ initialSection = "account" }) {
       }
 
       try {
-        const operationsSnapshot = await getDocs(collection(db, "users", user.uid, "operations"));
+        const operations = await loadAccountCollection(user.uid, "operations");
         const previewBybitOperations = await loadBybitPreviewOperations(user);
-        if (!cancelled) setOperationCount(operationsSnapshot.size + previewBybitOperations.length);
+        if (!cancelled) setOperationCount(operations.length + previewBybitOperations.length);
       } catch (error) {
         console.error("No se pudo contar el historial:", error);
         if (!cancelled) setProfileError("El perfil está disponible, pero no se pudo consultar el contador de órdenes.");
       }
 
       try {
-        const sessionsSnapshot = await getDocs(collection(db, "users", user.uid, "sessions"));
-        if (!cancelled) setOrderCount(sessionsSnapshot.size);
+        const sessions = await loadAccountCollection(user.uid, "sessions");
+        if (!cancelled) setOrderCount(sessions.length);
       } catch (error) {
         console.error("No se pudo contar las órdenes/arbitrajes:", error);
         if (!cancelled) setOrderCount(null);
@@ -479,7 +487,7 @@ export default function Profile({ initialSection = "account" }) {
           </div>
           <div className="jjx-tabs profile-tabs" role="tablist" aria-label="Secciones del perfil">
             <TabIndicator />
-            {PROFILE_SECTIONS.map(({ id, label, Icon }) => (
+            {sections.map(({ id, label, Icon }) => (
               <button
                 key={id}
                 id={"profile-tab-" + id}
@@ -519,6 +527,13 @@ export default function Profile({ initialSection = "account" }) {
             <span className="jjx-tile"><ShieldCheckIcon aria-hidden="true" /></span>
             <div><h2>Privacidad y acceso</h2><p>Tu historial está separado del de otras cuentas. Cierra la sesión si usas un equipo compartido.</p></div>
           </div>
+          {onOpenFeedback && (
+            <div>
+              <span className="jjx-tile"><ChatIcon aria-hidden="true" /></span>
+              <div><h2>Tu opinión</h2><p>Dinos qué falla, qué te falta o qué te gusta. Nos ayuda a mejorar la beta.</p></div>
+              <button type="button" className="jjx-button-secondary" onClick={onOpenFeedback}>Enviar opinión</button>
+            </div>
+          )}
           <div>
             <span className="jjx-tile"><LifebuoyIcon aria-hidden="true" /></span>
             <div><h2>¿Necesitas ayuda?</h2><p>Escríbenos si tienes problemas con tu cuenta o al registrar una operación. Se abrirá un borrador en Gmail.</p></div>
@@ -538,6 +553,8 @@ export default function Profile({ initialSection = "account" }) {
           <BinanceP2PSyncCard />
           <BybitP2PSyncCard />
         </div>
+
+        {owner && <div {...panelProps("inbox")}>{section === "inbox" && <BetaInbox />}</div>}
 
         <div {...panelProps("plan")}>
 

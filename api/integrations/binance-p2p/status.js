@@ -5,6 +5,8 @@ const {
   errorResponse,
 } = require("../../../lib/payments");
 
+const { isAutoSyncPaused } = require("../../../lib/sync-pause");
+
 const INTEGRATION_PATH = (uid) => "users/" + uid + "/privateIntegrations/binanceP2P";
 
 module.exports = async function binanceP2PStatus(req, res) {
@@ -41,6 +43,8 @@ module.exports = async function binanceP2PStatus(req, res) {
       lastImportedCount: Number(data.lastImportedCount) || 0,
       lastSyncStatus: data.lastSyncStatus || null,
       lastSyncErrorCode: data.lastSyncError || null,
+      autoSyncPaused: isAutoSyncPaused(data),
+      syncPauseReason: isAutoSyncPaused(data) ? data.syncPauseReason || null : null,
       orderQuotaBlocked: data.orderQuotaBlocked === true,
       hasMoreHistory: data.initialBackfillComplete !== true ||
         Boolean(data.pendingWindowStart && (data.pendingNextBuyPage || data.pendingNextSellPage)),

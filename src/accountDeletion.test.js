@@ -49,6 +49,7 @@ describe("Account deletion data cleanup", () => {
       data: { uid: "user-a", email: "private@example.com", plan: "pro" },
     }) : null);
     payments.listRootDocumentsMatchingField.mockImplementation(async (collection) => {
+      if (collection === "feedback") return [{ id: "opinion-1", updateTime: "v", data: { uid: "user-a" } }];
       if (collection === "paymentTransactions") {
         return [{
           id: "bep20_" + "a".repeat(64),
@@ -110,6 +111,7 @@ describe("Account deletion data cleanup", () => {
       deletedPaymentOrderIndexes: 1,
       deletedBlockchainAmountIndexes: 1,
       deletedBlockchainSenderIndexes: 1,
+      deletedFeedback: 1,
       deletedUserDocuments: 4,
     });
 
@@ -190,8 +192,8 @@ describe("Account deletion data cleanup", () => {
     );
 
     await expect(deletion.deleteUserAccountData("user-a")).rejects.toMatchObject({ statusCode: 503 });
-    // Payment transactions, order index, amount index and sender index batches.
-    expect(payments.commitWrites).toHaveBeenCalledTimes(4);
+    // Payment transactions, order, amount and sender indexes, and feedback batches.
+    expect(payments.commitWrites).toHaveBeenCalledTimes(5);
     // Global payment references/indexes may be sanitized, but no user document is deleted.
     const writes = payments.commitWrites.mock.calls.flatMap(([batch]) => batch);
     expect(writes.some((write) => write.delete?.startsWith("doc:users/"))).toBe(false);

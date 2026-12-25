@@ -19,6 +19,7 @@ export {
   PiCalculatorDuotone as CalculatorIcon,
   PiChartBarDuotone as ChartBarIcon,
   PiChartLineUpDuotone as ChartBarSquareIcon,
+  PiChatCircleTextDuotone as ChatIcon,
   PiCheckCircleDuotone as CheckCircleIcon,
   PiClockCounterClockwiseDuotone as ClockIcon,
   PiCoinsDuotone as CoinsIcon,

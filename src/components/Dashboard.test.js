@@ -15,10 +15,11 @@ jest.mock("../contexts/AuthContext", () => ({
 
 jest.mock("../firebase", () => ({ db: {} }));
 
+jest.mock("../services/accountData", () => ({ loadAccountCollection: jest.fn(async () => []) }));
+
 jest.mock("firebase/firestore", () => ({
   collection: jest.fn((...parts) => ({ path: parts.join("/") })),
   doc: jest.fn((...parts) => ({ path: parts.join("/") })),
-  getDocs: jest.fn(async () => ({ docs: [] })),
   getDoc: jest.fn(async () => ({
     exists: () => true,
     data: () => ({ plan: "free" }),
@@ -38,6 +39,7 @@ jest.mock("../utils/financialCalculations", () => ({
 }));
 
 const firestoreMocks = jest.requireMock("firebase/firestore");
+const accountData = jest.requireMock("../services/accountData");
 const financialMocks = jest.requireMock("../utils/financialCalculations");
 
 const emptySummaryMetrics = {
@@ -73,8 +75,8 @@ describe("Dashboard Pro promotion", () => {
     }));
     financialMocks.calculateDashboardSummaryMetrics.mockReset();
     financialMocks.calculateDashboardSummaryMetrics.mockReturnValue(emptySummaryMetrics);
-    firestoreMocks.getDocs.mockReset();
-    firestoreMocks.getDocs.mockResolvedValue({ docs: [] });
+    accountData.loadAccountCollection.mockReset();
+    accountData.loadAccountCollection.mockResolvedValue([]);
     firestoreMocks.getDoc.mockReset();
     firestoreMocks.getDoc.mockResolvedValue({
       exists: () => true,
@@ -184,15 +186,13 @@ describe("Dashboard Pro promotion", () => {
   test("lists the latest operations first and skips the starter guide", async () => {
     financialMocks.calculateDashboardSummaryMetrics.mockReturnValue({ ...emptySummaryMetrics, totalOperations: 3 });
     const operation = (id, day, exchange, extra) => ({
-      id,
-      data: () => ({ exchange, operation_type: "Compra", crypto: "USDT", crypto_amount: 100, fiat: "EUR", fiat_amount: 92.35, exchange_rate: 0.9235, timestamp: day && new Date(day), ...extra }),
+      id, exchange, operation_type: "Compra", crypto: "USDT", crypto_amount: 100, fiat: "EUR", fiat_amount: 92.35, exchange_rate: 0.9235, timestamp: day && new Date(day), ...extra,
     });
-    firestoreMocks.collection.mockImplementation((...parts) => ({ path: parts.join("/") }));
-    firestoreMocks.getDocs.mockImplementation(async ({ path }) => ({
-      docs: path.endsWith("operations")
+    accountData.loadAccountCollection.mockImplementation(async (uid, name) => (
+      name === "operations"
         ? [operation("old", "2026-12-01T10:00:00Z", "OKX"), operation("undated", null, "KuCoin"), operation("new", "2026-12-20T10:00:00Z", "Bybit", { operation_type: "Venta" })]
-        : [],
-    }));
+        : []
+    ));
 
     await renderDashboard();
 

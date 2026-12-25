@@ -13,6 +13,7 @@ const {
   toFields,
   errorResponse,
 } = require("../../lib/payments");
+const { assertBetaAccess } = require("../../lib/beta-access");
 const { assertPlanAllows, getStoredPlanUsage, FREE_PLAN_LIMITS } = require("../../lib/plans");
 
 const EXCHANGES = ["Binance", "Bybit", "OKX", "KuCoin"];
@@ -24,6 +25,7 @@ module.exports = async function createOperation(req, res) {
   if (!requirePost(req, res)) return;
   try {
     const claims = await requireFirebaseUser(req);
+    await assertBetaAccess(claims);
     const userPath = "users/" + claims.sub;
     const profile = await getDocument(userPath);
     if (!profile) throw new HttpError(409, "No se encontró el perfil de tu cuenta.");

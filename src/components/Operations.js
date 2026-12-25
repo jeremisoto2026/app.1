@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '../firebase';
+import { loadAccountCollection } from '../services/accountData';
 import { saveOperation } from '../services/database';
 import { calculateOperationAmounts, calculateArbitrageSessionBalances } from '../utils/financialCalculations';
 import { formatCryptoAmount, formatFiatAmount } from '../utils/numberFormatting';
@@ -51,12 +50,10 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
       }
       setSessionsLoading(true);
       try {
-        const [snapshot, operationsSnapshot] = await Promise.all([
-          getDocs(collection(db, 'users', user.uid, 'sessions')),
-          getDocs(collection(db, 'users', user.uid, 'operations')),
+        const [records, operationRecords] = await Promise.all([
+          loadAccountCollection(user.uid, 'sessions'),
+          loadAccountCollection(user.uid, 'operations'),
         ]);
-        const records = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-        const operationRecords = operationsSnapshot.docs.map(item => ({ id: item.id, ...item.data() }));
         operationRecords.push(...await loadBybitPreviewOperations(user));
         const active = records.filter(item => item.status === 'active');
         if (!cancelled) {

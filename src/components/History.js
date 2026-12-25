@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { collection, getDocs, deleteDoc, doc, updateDoc } from "firebase/firestore";
+import { deleteDoc, doc, updateDoc } from "firebase/firestore";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import {
@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { db } from "../firebase";
+import { loadAccountCollection } from "../services/accountData";
 import { calculateArbitrageSessionResult, calculateDashboardSummaryMetrics, calculateEditedAmounts, getOperationDate } from "../utils/financialCalculations";
 import { filterOperations } from "../utils/operationFilters";
 import { 
@@ -130,15 +131,11 @@ const History = () => {
 
       try {
         // Incluye operaciones antiguas sin fecha y las ordena de forma fiable en cliente.
-        const querySnapshot = await getDocs(collection(db, "users", user.uid, "operations"));
-        const data = querySnapshot.docs.map((operationDoc) => ({
-          id: operationDoc.id,
-          ...operationDoc.data(),
-        }));
+        const data = await loadAccountCollection(user.uid, "operations");
         data.push(...await loadBybitPreviewOperations(user));
         try {
-          const sessionSnapshot = await getDocs(collection(db, "users", user.uid, "sessions"));
-          if (!cancelled) setSessions(sessionSnapshot.docs.map(sessionDoc => ({ id: sessionDoc.id, ...sessionDoc.data() })));
+          const savedSessions = await loadAccountCollection(user.uid, "sessions");
+          if (!cancelled) setSessions(savedSessions);
         } catch (sessionError) {
           console.warn("No se pudieron cargar los nombres de arbitraje en el historial:", sessionError);
           if (!cancelled) {

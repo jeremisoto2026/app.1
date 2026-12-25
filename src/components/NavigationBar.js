@@ -8,6 +8,7 @@ import {
   UserCircleIcon,
   ChevronDoubleLeftIcon,
   ShieldCheckIcon,
+  ChatIcon,
   SunIcon,
   MoonIcon,
 } from "./ui/icons";
@@ -22,7 +23,7 @@ const tabs = [
   { id: "profile", icon: UserCircleIcon, label: "Perfil", mobileLabel: "Perfil" },
 ];
 
-const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleCollapsed, theme, onToggleTheme }) => {
+const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleCollapsed, theme, onToggleTheme, onOpenFeedback }) => {
   const themeLabel = theme === "dark" ? "Tema claro" : "Tema oscuro";
   const ThemeIcon = theme === "dark" ? SunIcon : MoonIcon;
   const activeIndex = Math.max(0, tabs.findIndex((tab) => tab.id === activeTab));
@@ -73,6 +74,12 @@ const NavigationBar = ({ activeTab, onTabChange, collapsed = false, onToggleColl
               <small>Sin acceso a tus fondos</small>
             </span>
           </span>
+          {onOpenFeedback && (
+            <button type="button" className="jjx-nav-collapse jjx-nav-theme" onClick={onOpenFeedback} aria-label="Enviar opinión" title="Enviar opinión">
+              <ChatIcon aria-hidden="true" />
+              <span>Enviar opinión</span>
+            </button>
+          )}
           {onToggleTheme && (
             <button type="button" className="jjx-nav-collapse jjx-nav-theme" onClick={onToggleTheme} aria-label={themeLabel} title={themeLabel}>
               <ThemeIcon aria-hidden="true" />
