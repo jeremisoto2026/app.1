@@ -46,6 +46,14 @@ module.exports = async function createOperation(req, res) {
         !Number.isFinite(fee) || fee < 0) {
       throw new HttpError(400, "Revisa la plataforma, el tipo de movimiento, las monedas, el importe, la tasa y la comisión.");
     }
+    // Without a date the operation is stamped now. A device clock slightly ahead also counts as now.
+    const now = new Date();
+    const requestedDate = input.timestamp ? new Date(input.timestamp) : now;
+    if (!Number.isFinite(requestedDate.getTime()) || requestedDate.getTime() < Date.UTC(2009, 0, 1) ||
+        requestedDate.getTime() > now.getTime() + 5 * 60 * 1000) {
+      throw new HttpError(400, "La fecha de la operación no es válida o es futura.");
+    }
+    const timestamp = requestedDate > now ? now : requestedDate;
 
     const sessionPath = userPath + "/sessions/" + sessionId;
     const sessionDocument = await getDocument(sessionPath);
@@ -60,20 +68,24 @@ module.exports = async function createOperation(req, res) {
 
     const operationsPath = userPath + "/operations";
     const sessionOperations = await listDocumentsMatchingField(operationsPath, "sessionId", sessionId);
+    const readTime = (value) => {
+      const parsed = value && typeof value === "object" && Number.isFinite(value.seconds)
+        ? new Date(value.seconds * 1000).getTime()
+        : new Date(value || 0).getTime();
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
     const orderedOperations = sessionOperations.slice().sort((a, b) => {
-      const readTime = (value) => {
-        const parsed = value && typeof value === "object" && Number.isFinite(value.seconds)
-          ? new Date(value.seconds * 1000).getTime()
-          : new Date(value || 0).getTime();
-        return Number.isFinite(parsed) ? parsed : 0;
-      };
       const timeDiff = readTime(a.data.timestamp) - readTime(b.data.timestamp);
       return timeDiff || String(a.id).localeCompare(String(b.id));
     });
-    if (orderedOperations.length === 0) {
+    const isEarliest = !orderedOperations.length || timestamp.getTime() < readTime(orderedOperations[0].data.timestamp);
+    const isLatest = !orderedOperations.length || timestamp.getTime() >= readTime(orderedOperations.at(-1).data.timestamp);
+    if (isEarliest) {
       const requiredFirstOperation = session.initialCapitalType === "crypto" ? "Venta" : "Compra";
       if (operationType !== requiredFirstOperation) {
-        throw new HttpError(409, "La primera operación de este arbitraje debe ser " + requiredFirstOperation.toUpperCase() + ".");
+        throw new HttpError(409, orderedOperations.length
+          ? "Con esa fecha sería la primera operación del arbitraje, y debe ser una " + requiredFirstOperation.toLowerCase() + ". Anota antes la " + requiredFirstOperation.toLowerCase() + " anterior o revisa la fecha."
+          : "La primera operación de este arbitraje debe ser " + requiredFirstOperation.toUpperCase() + ".");
       }
     }
 
@@ -127,7 +139,6 @@ module.exports = async function createOperation(req, res) {
     assertPlanAllows(profile.data, "orders", currentOrders);
 
     const id = crypto.randomUUID().replace(/-/g, "");
-    const timestamp = new Date();
     const operation = {
       order_id: String(input.order_id || "").trim().slice(0, 160),
       exchange,
@@ -145,14 +156,12 @@ module.exports = async function createOperation(req, res) {
       timestamp,
     };
 
-    const firstOperationType = orderedOperations[0]?.data.operation_type || operationType;
-    const firstOperationTime = orderedOperations[0]?.data.timestamp
-      ? new Date(orderedOperations[0].data.timestamp)
-      : timestamp;
+    const firstOperationType = isEarliest ? operationType : orderedOperations[0].data.operation_type;
+    const firstOperationTime = isEarliest ? timestamp : new Date(readTime(orderedOperations[0].data.timestamp));
     const sessionUpdate = {
       firstOperationType,
       firstOperationAt: firstOperationTime,
-      lastOperationType: operationType,
+      lastOperationType: isLatest ? operationType : orderedOperations.at(-1).data.operation_type,
       operationCount: sessionOperations.length + 1,
       fiatBalance: nextFiatBalance,
       cryptoBalance: nextCryptoBalance,

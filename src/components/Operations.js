@@ -5,6 +5,7 @@ import { db } from '../firebase';
 import { saveOperation } from '../services/database';
 import { calculateOperationAmounts, calculateArbitrageSessionBalances } from '../utils/financialCalculations';
 import { formatCryptoAmount, formatFiatAmount } from '../utils/numberFormatting';
+import { parseOperationDate, toLocalInputValue } from '../utils/operationDate';
 import { loadBybitPreviewOperations } from '../utils/bybitP2POperations';
 import { TabIndicator } from "./ui/motion";
 import { Button } from './ui/button';
@@ -28,6 +29,8 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
     exchange_rate: '',
     fee: '0'
   });
+  // Empty means "now"; it only holds a value once the user picks another moment.
+  const [operationDate, setOperationDate] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -188,6 +191,14 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
       return;
     }
 
+    let timestamp;
+    try {
+      timestamp = parseOperationDate(operationDate);
+    } catch (dateError) {
+      setError(dateError.message);
+      return;
+    }
+
     try {
       setLoading(true);
       setError('');
@@ -204,17 +215,19 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
         arbitrageType: selectedSession.strategy || 'Comercio P2P',
         ...calculatedAmounts,
         // La ganancia real solo se conoce al emparejar una venta con su coste de compra (FIFO).
-        timestamp: new Date()
+        timestamp
       };
 
       const savedOperation = await saveOperation(user.uid, operationData);
       setSessionOperations(previous => [...previous, {
         ...operationData,
+        timestamp: timestamp || new Date(),
         ...(savedOperation || {}),
         id: savedOperation?.id || ('local-' + Date.now()),
       }]);
       
       setSuccess('La operación se ha guardado correctamente.');
+      setOperationDate('');
       
       setFormData({
         order_id: '',
@@ -357,6 +370,11 @@ const Operations = ({ initialSessionId = '', onOpenArbitrages }) => {
 
             <fieldset disabled={loading}>
               <legend><TagIcon aria-hidden="true" />Detalles <span>opcionales</span></legend>
+              <div className="operation-field is-wide">
+                <Label htmlFor="operation_date">Fecha y hora de la operación</Label>
+                <Input id="operation_date" type="datetime-local" min="2009-01-01T00:00" max={toLocalInputValue()} value={operationDate || toLocalInputValue()} onChange={(e) => { setOperationDate(e.target.value); setError(''); setSuccess(''); }} aria-describedby="operation-date-hint" />
+                <p id="operation-date-hint" className="operation-hint">Cámbiala solo si anotas una operación atrasada.</p>
+              </div>
               <div className="operation-field">
                 <Label htmlFor="fee">Comisión ({isSale ? fiat : crypto})</Label>
                 <Input id="fee" type="number" inputMode="decimal" min="0" step={isSale ? '0.01' : '0.00000001'} placeholder="0.00" value={formData.fee} onChange={(e) => handleInputChange('fee', e.target.value)} aria-describedby="fee-hint" />

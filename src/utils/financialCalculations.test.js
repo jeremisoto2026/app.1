@@ -504,6 +504,13 @@ describe("arbitrages that start with crypto", () => {
   });
 });
 
+test("a purchase and a sale written down for the same minute are matched in any order", () => {
+  const timestamp = new Date("2026-06-01T10:00:00Z");
+  const base = { crypto: "USDT", fiat: "EUR", crypto_amount: 100, timestamp };
+  const operations = [{ ...base, id: "s", operation_type: "Venta", fiat_amount: 110 }, { ...base, id: "b", operation_type: "Compra", fiat_amount: 100 }];
+  expect(calculateDashboardMetrics(operations).profitByCurrency.EUR).toBeCloseTo(10, 8);
+});
+
 describe("calculateEditedAmounts", () => {
   const order = (operation_type, extra = {}) => ({
     source: "binance_p2p", operation_type, crypto: "USDT", fiat: "VES",

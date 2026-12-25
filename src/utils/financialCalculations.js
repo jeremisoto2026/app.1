@@ -199,6 +199,8 @@ export const calculateDashboardMetrics = (operations = [], now = new Date()) => 
     )
     .sort((a, b) =>
       a._calculationDate.getTime() - b._calculationDate.getTime() ||
+      // Within the same instant the cost comes first, so its sale can be matched.
+      a.operation_type.localeCompare(b.operation_type) ||
       a._originalIndex - b._originalIndex
     );
 

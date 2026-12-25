@@ -379,7 +379,7 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
               <h2 id="dashboard-start-heading">Empieza tu registro</h2>
               <ol className="dashboard-steps">
                 <li><span className="jjx-tile"><DocumentTextIcon aria-hidden="true" /></span><strong>Registra primero las compras</strong><p>Guarda la cantidad recibida, el coste y las comisiones.</p></li>
-                <li><span className="jjx-tile"><CalculatorIcon aria-hidden="true" /></span><strong>Introduce ventas con sus datos reales</strong><p>Usa la moneda de cotización correcta y anota cada operación cuando la hagas.</p></li>
+                <li><span className="jjx-tile"><CalculatorIcon aria-hidden="true" /></span><strong>Introduce ventas con sus datos reales</strong><p>Usa la moneda de cotización correcta y la fecha de la operación.</p></li>
                 <li><span className="jjx-tile"><DocumentArrowDownIcon aria-hidden="true" /></span><strong>Revisa y exporta el historial</strong><p>Comprueba los filtros y conserva una copia de tus registros.</p></li>
               </ol>
             </section>
