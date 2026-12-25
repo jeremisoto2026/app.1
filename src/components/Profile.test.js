@@ -117,8 +117,8 @@ describe("Profile", () => {
     expect(container.textContent).toContain("Uso de tu cuenta");
     expect(container.textContent).toContain("Arbitrajes creados");
     expect(container.textContent).toContain("2");
-    expect(container.textContent).toContain("PLANES Y FACTURACIÓN");
-    expect(container.textContent).toContain("TIPO DE PLAN ACTUAL");
+    expect(container.textContent).toContain("Elige cómo quieres trabajar");
+    expect(container.textContent).toContain("Plan actual");
     expect(container.textContent).toContain("Órdenes registradas");
     expect(container.textContent).toContain("Máximo 300");
     expect(container.textContent).toContain("Máximo 150");
@@ -181,7 +181,7 @@ describe("Profile", () => {
 
     expect(container.textContent).toContain("Información del perfil");
     expect(container.textContent).toContain("no se pudo consultar el contador de órdenes");
-    expect(container.textContent).toContain("PLANES Y FACTURACIÓN");
+    expect(container.textContent).toContain("Elige cómo quieres trabajar");
     expect(container.textContent).toContain("Método de pago");
     expect(container.textContent).toContain("Historial de pagos");
   });

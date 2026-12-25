@@ -40,7 +40,7 @@ describe("NavigationBar", () => {
       ["Resumen", "dashboard"],
       ["Simulador", "simulator"],
       ["Arbitrajes", "sessions"],
-      ["Operaciones", "operations"],
+      ["Registrar", "operations"],
       ["Historial", "history"],
       ["Perfil", "profile"],
     ];

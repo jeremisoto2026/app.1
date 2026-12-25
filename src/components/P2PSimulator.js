@@ -8,7 +8,7 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription } from './ui/alert';
-import { CalculatorIcon, ArrowPathIcon, TrashIcon, ChartBarIcon } from '@heroicons/react/24/outline';
+import { CalculatorIcon, ArrowPathIcon, TrashIcon, ChartBarIcon } from "./ui/icons";
 
 const P2PSimulator = () => {
   const [formData, setFormData] = useState({

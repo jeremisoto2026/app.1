@@ -1,5 +1,5 @@
-/* JJXCAPITAL · Midnight design system.
-   Deep navy surfaces, violet-to-cyan accent light, calm motion.
+/* JJXCAPITAL · Night blue.
+   Navy surfaces, one blue for the main action, data, selection and the brand.
    Tokens are RGB triplets so Tailwind can apply alpha (rgb(var(--x) / a)). */
 
 @font-face {
@@ -40,44 +40,48 @@
 @tailwind utilities;
 
 @layer base {
-  /* Midnight: the default. Deep navy ground, violet-to-cyan accent light. */
+  /* Dark: the default. --stamp is the blue that is readable as text; --accent is for lines and fills. */
   :root,
   html[data-jjx-theme="dark"] {
     color-scheme: dark;
-    --canvas: 6 9 19;
-    --canvas-deep: 3 5 12;
-    --panel: 12 17 32;
-    --panel-2: 18 24 43;
-    --panel-3: 27 35 60;
-    --rule: 32 41 68;
-    --rule-strong: 50 62 98;
-    --ink: 240 243 252;
-    --ink-2: 196 204 226;
-    --ink-3: 142 153 184;
-    --ink-4: 104 115 148;
+    --canvas: 9 13 27;
+    --canvas-deep: 6 9 20;
+    --panel: 17 23 43;
+    --panel-2: 24 32 57;
+    --panel-3: 36 46 78;
+    --rule: 33 42 71;
+    --rule-strong: 55 68 108;
+    --ink: 241 244 252;
+    --ink-2: 199 207 228;
+    --ink-3: 154 165 194;
+    --ink-4: 142 153 183;
 
-    --stamp: 139 124 255;
-    --stamp-strong: 112 92 255;
-    --stamp-soft: 199 190 255;
-    --stamp-tint: 31 27 74;
-    --on-stamp: 255 255 255;
-    --accent-2: 56 189 248;
-    --accent-3: 236 72 153;
+    --stamp: 134 170 255;
+    --stamp-strong: 92 141 255;
+    --stamp-soft: 190 209 255;
+    --stamp-tint: 24 38 82;
+    --on-stamp: 8 14 34;
+    --action: 58 104 240;
+    --on-action: 255 255 255;
+    --accent: 92 141 255;
+    --accent-deep: 58 104 240;
+    --on-accent: 255 255 255;
+    --headline: 134 170 255;
 
-    --gain: 52 211 153;
+    --gain: 38 205 145;
     --gain-strong: 16 185 129;
     --gain-soft: 167 243 208;
-    --gain-tint: 8 46 40;
+    --gain-tint: 14 44 48;
 
-    --loss: 251 113 133;
+    --loss: 255 104 126;
     --loss-strong: 225 29 72;
     --loss-soft: 254 205 211;
-    --loss-tint: 60 14 30;
+    --loss-tint: 54 26 46;
 
-    --caution: 251 191 36;
-    --caution-strong: 217 119 6;
-    --caution-soft: 253 230 138;
-    --caution-tint: 56 38 8;
+    --caution: 255 152 84;
+    --caution-strong: 234 88 12;
+    --caution-soft: 255 208 176;
+    --caution-tint: 56 36 34;
 
     --shadow-color: 0 0 0;
     --shadow-strength: 0.5;
@@ -85,30 +89,34 @@
     --surface-highlight-a: 0.05;
   }
 
-  /* Daylight: cool white surfaces, same violet accent. */
+  /* Daylight: cool white surfaces. */
   html[data-jjx-theme="light"] {
     color-scheme: light;
     --canvas: 245 247 252;
-    --canvas-deep: 233 237 246;
+    --canvas-deep: 234 239 249;
     --panel: 255 255 255;
-    --panel-2: 247 248 252;
-    --panel-3: 236 239 247;
-    --rule: 225 229 240;
-    --rule-strong: 200 207 224;
-    --ink: 14 18 34;
-    --ink-2: 52 60 84;
-    --ink-3: 88 98 124;
-    --ink-4: 128 138 164;
+    --panel-2: 246 248 253;
+    --panel-3: 229 235 247;
+    --rule: 222 228 241;
+    --rule-strong: 194 204 225;
+    --ink: 14 21 43;
+    --ink-2: 50 59 88;
+    --ink-3: 84 94 124;
+    --ink-4: 94 104 134;
 
-    --stamp: 92 64 230;
-    --stamp-strong: 96 70 245;
-    --stamp-soft: 72 46 200;
-    --stamp-tint: 238 235 255;
+    --stamp: 36 78 208;
+    --stamp-strong: 46 92 230;
+    --stamp-soft: 28 60 165;
+    --stamp-tint: 228 236 255;
     --on-stamp: 255 255 255;
-    --accent-2: 2 132 199;
-    --accent-3: 219 39 119;
+    --action: 46 92 230;
+    --on-action: 255 255 255;
+    --accent: 46 92 230;
+    --accent-deep: 46 92 230;
+    --on-accent: 255 255 255;
+    --headline: 36 78 208;
 
-    --gain: 4 120 87;
+    --gain: 4 112 81;
     --gain-strong: 5 150 105;
     --gain-soft: 6 95 70;
     --gain-tint: 220 247 236;
@@ -118,12 +126,12 @@
     --loss-soft: 159 18 57;
     --loss-tint: 255 230 236;
 
-    --caution: 146 84 0;
-    --caution-strong: 217 119 6;
-    --caution-soft: 120 70 0;
-    --caution-tint: 254 243 199;
+    --caution: 172 62 8;
+    --caution-strong: 234 88 12;
+    --caution-soft: 140 48 4;
+    --caution-tint: 255 236 222;
 
-    --shadow-color: 30 40 80;
+    --shadow-color: 22 36 84;
     --shadow-strength: 0.12;
     --surface-highlight: 255 255 255;
     --surface-highlight-a: 0.7;
@@ -147,16 +155,16 @@
     --space-24: 96px;
 
     /* Radii: soft, consistent corners. */
-    --radius-xs: 6px;
-    --radius-sm: 8px;
-    --radius-md: 10px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
+    --radius-xs: 4px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 8px;
     --radius-pill: 999px;
-    --radius: 0.5rem;
+    --radius: 0.375rem;
 
     /* Type scale (1.2 for the app; display sizes only on the landing). */
-    --text-2xs: 11px;
+    --text-2xs: 11.5px;
     --text-xs: 12px;
     --text-sm: 14px;
     --text-md: 16px;
@@ -165,17 +173,16 @@
     --text-2xl: 28px;
     --text-3xl: 34px;
 
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --dur-fast: 140ms;
     --dur: 240ms;
     --dur-slow: 560ms;
     --ease-spring: cubic-bezier(0.3, 1.12, 0.5, 1);
-    --grad-accent: linear-gradient(135deg, rgb(var(--stamp-strong)) 0%, rgb(99 102 241) 55%, rgb(var(--accent-2)) 120%);
 
     --mobile-nav-space: calc(104px + env(safe-area-inset-bottom, 0px));
-    --sidebar-w: 256px;
-    --sidebar-w-collapsed: 80px;
+    --sidebar-w: 220px;
+    --sidebar-w-collapsed: 72px;
   }
 
   *,
@@ -237,8 +244,6 @@
     opacity: 1;
   }
 
-  input[type="number"] { font-variant-numeric: tabular-nums; }
-
   :focus-visible {
     outline: 2px solid rgb(var(--stamp));
     outline-offset: 2px;
@@ -265,8 +270,10 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
   }

@@ -2,63 +2,108 @@
 
 Visual system for the JJXCAPITAL web app. Source of truth for tokens is `src/index.css`; Tailwind reads them through `tailwind.config.js`.
 
-## Direction: "Midnight" (fintech premium)
+## Direction: "Night blue" (trading workspace)
 
-A professional fintech workspace: deep navy surfaces lit by a violet-to-cyan accent, soft depth, and motion that makes the product feel alive without getting in the way. The feeling to earn is **seguridad y control**. Brand: the name JJXCAPITAL and the "JX ascendente" mark.
+A professional workspace for P2P traders: navy surfaces, and one blue for the main action, data, selection and the brand. It should sit naturally next to Binance and Bybit without copying either one. The feeling to earn is **seguridad y control**.
 
 Principles:
-- **Depth, not decoration.** Surfaces are layered navy panels with a 1px top highlight and soft neutral shadows; accent glow is reserved for primary actions, the Pro plan and the active navigation item.
-- **One accent gradient** (`--grad-accent`: violet → indigo → cyan) for primary buttons, icon tiles, badges and the active-nav rail. Never on body text.
-- **Numbers in mono** (Fragment Mono, tabular) for amounts, counts and references.
-- **Status as pills** (`.jjx-stamp*`): rounded, tinted, with a dot; the "gain" variant pulses softly.
-- **Currency chips** (`.jjx-currency[data-currency]`) keep one fixed color per currency everywhere.
+- **Figures first.** Amounts are the largest and brightest thing on a screen. Tables beat cards; numeric columns align right.
+- **One accent, two strengths.** Solid blue with white text is reserved for the primary button and the Pro badge. Everything else (icons, active section, links, focus, chart line, hero line, logo) uses light blue, a line or a tint. Green is gain or purchase, red is loss or sale, amber is caution; blue never means profit or loss.
+- **Exchange colors are tags only.** Binance yellow and Bybit orange appear only on their small marks (diamond, dot, BN/BY). JJXCAPITAL is not an official product of either.
+- **One primary button per screen.** Solid blue (`--action`) with white text in both themes, a lit top edge and a short blue glow so it stands out on navy. Everything else is secondary.
+- **Explain on demand.** Method notes live in `.jjx-more` ("Cómo se calculan estas cifras"), not in permanent paragraphs.
+- **Depth from surfaces.** Navy steps, a thin rule and a lit top edge. One soft blue light sits behind the page. No metallic gradients, no floating objects, no cards inside cards.
 
 ## Logo
 
-`public/jjxcapital-mark.svg` (also `favicon.svg`) is a 64×64 navy app tile holding the X of JJX: the falling stroke ends in a J hook (light ink), the rising stroke is a violet→cyan growth line ending in a glowing cyan point. `public/jjxcapital-logo.svg` is the full lockup with the two-tone wordmark (JJX in ink, CAPITAL in ink-3). The mark always keeps its own tile; never recolor the strokes or place it without the tile. Minimum size 16px.
+An X whose rising leg is a J: the two letters of the name, and a line that goes up. Dark tile, white X, blue J and a thin blue edge. Flat, no gradient. The same version works on dark and light: tile `#131B33`, X `#FFFFFF`, J and edge `#6B98FF`. The favicon and the iOS icon have no edge.
+
+Inside the app use `src/components/BrandMark.js`.
+
+- `public/jjxcapital-mark.svg` (light backgrounds) and `jjxcapital-mark-dark.svg` (dark backgrounds): the mark, for 28px and up.
+- `public/favicon.svg`: heavier cut of the same mark for 16–32px. `public/apple-touch-icon.png` is square; iOS rounds it.
+- `public/jjxcapital-logo.svg` (light backgrounds) and `jjxcapital-logo-dark.svg` (dark backgrounds): mark plus name, letters outlined.
+
+The name is set as **JJX** in weight 800 and CAPITAL in 500, dimmer, with 0.01em tracking. Never recolor the mark, add effects or separate the X from the tile. Minimum size 16px.
 
 ## Tokens
 
-Colors are RGB triplets so Tailwind opacity modifiers work: `rgb(var(--stamp) / 0.2)`.
+Colors are RGB triplets so Tailwind opacity modifiers work: `rgb(var(--gain) / 0.13)`.
 
 | Role | Tokens |
 |---|---|
 | Surfaces | `--canvas`, `--canvas-deep`, `--panel`, `--panel-2`, `--panel-3` |
 | Lines | `--rule`, `--rule-strong` |
 | Text | `--ink`, `--ink-2`, `--ink-3`, `--ink-4` |
-| Accent | `--stamp`, `--stamp-strong`, `--stamp-soft`, `--stamp-tint`, `--on-stamp`, `--accent-2` (cyan), `--accent-3` (pink, gradients only) |
+| Action | `--action`, `--on-action` |
+| Blue | `--accent`, `--accent-deep`, `--on-accent` (fills, lines, light), `--stamp*` (blue that is readable as text in each theme) |
+| Hero line | `--headline` (light blue on dark, deep blue on light) |
 | Semantic | `--gain*`, `--loss*`, `--caution*` (base, `-strong`, `-soft`, `-tint`) |
-| Motion | `--ease-out`, `--ease-spring`, `--dur-fast`, `--dur`, `--dur-slow` |
-| Layout | `--sidebar-w` (256px), `--sidebar-w-collapsed` (80px), `--mobile-nav-space` |
+| Motion | `--ease-out`, `--ease-in-out`, `--ease-spring`, `--dur-fast`, `--dur`, `--dur-slow` |
+| Layout | `--sidebar-w` (220px), `--sidebar-w-collapsed` (72px), `--mobile-nav-space` |
 
-Themes: dark "Midnight" is the default; light "Daylight" via `html[data-jjx-theme="light"]`. Both themes define every token.
+Caution is orange so it is never confused with the exchange tags. Dark is the default theme; light via `html[data-jjx-theme="light"]`. Both define every token. Body text keeps at least 4.5:1 contrast in both.
 
-Tailwind remap: legacy palette classes still in components resolve to tokens — gray/slate/zinc → neutral scale, purple/violet/indigo/blue/cyan → accent, green/emerald/teal → gain, red/rose/pink → loss, amber/yellow/orange → caution, `white` → ink, `black` → canvas-deep. New code should use the named classes (`bg-panel`, `text-ink-3`, `border-rule`, `text-gain`…).
+Tailwind remap: legacy palette classes resolve to tokens. Gray/slate/zinc → neutral scale; purple/violet/indigo/blue/sky/cyan/fuchsia → neutral `note` ramp; green/emerald/teal → gain; red/rose/pink → loss; amber/yellow/orange → caution. New code should use the named classes (`bg-panel`, `text-ink-3`, `border-rule`, `text-gain`…).
 
 ## Type
 
-- UI: **Schibsted Grotesk** (self-hosted, `src/assets/fonts/`), `var(--font-sans)`, tight negative tracking on headings.
-- Numbers and references: **Fragment Mono**, `var(--font-mono)`, tabular.
+- **Schibsted Grotesk** (self-hosted) for everything, figures included. Do not add `tabular-nums` to it: that feature separates the decimal comma.
+- **Fragment Mono** only for order IDs, keys and wallet addresses.
 - Minimum text 11.5px; inputs are 16px on mobile to avoid iOS zoom.
+- No small label above a heading and no uppercase labels.
+- Decimals use a comma, thousands a point.
 
 ## Shape
 
-Radii: sm 6 · DEFAULT/md 8 · lg 10 · xl 12 · 2xl 16 · 3xl 20 (Tailwind); panels use `--radius-lg` (16px), landing cards 20–22px, pills 999px.
+Radii are small: 4px for controls inside a group, 6px for buttons and inputs, 8px for panels. Only avatars and count markers are round. Form controls and icon buttons are at least 44px high (main buttons 42px on desktop).
 
 ## Navigation
 
-- **Desktop ≥1100px:** fixed left sidebar (256px) with brand, "Menú" section, six items and a sliding active highlight with a glowing accent rail; footer shows "APIs en solo lectura" and a collapse button (state saved in `localStorage` as `jjx-nav-collapsed`). Collapsed width 80px, icons only.
-- **Tablet 768–1099px:** the sidebar is always icons only.
-- **Mobile <768px:** floating, blurred pill bar at the bottom with a highlight that slides between tabs (spring easing) and short labels (Inicio, Simular, Arbitrajes, Registrar, Historial, Perfil).
-- Accessible names stay the long labels (Resumen, Simulador, Arbitrajes, Operaciones, Historial, Perfil); active tab has `aria-current="page"`.
+- **Desktop ≥1100px:** fixed sidebar, six items, blue sliding highlight with a side bar; footer with "APIs en solo lectura", theme and collapse (state in `localStorage` as `jjx-nav-collapsed`).
+- **Tablet 768–1099px:** sidebar with icons only.
+- **Mobile <768px:** tab bar attached to the bottom edge with short labels.
+- Accessible names stay the long labels; the active item has `aria-current="page"`.
+
+## Screens
+
+- **Resumen:** key figures, then the profit chart and the latest eight operations; beside them, arbitrages in progress with their result, exchanges and Pro. With no operations, "Empieza tu registro" replaces the table.
+- **Profit chart:** realized profit accumulated, one currency at a time, 30 days or everything. Stepped blue line (profit only moves when a sale closes), zero always on the axis, tooltip by mouse, touch or arrow keys, and a hidden table for screen readers. Its totals must match the key figures; undated sales are declared.
+- **Registrar:** three groups (Operación, Importes, Detalles opcionales) and a side panel that stays in view: what you receive, balance before → after, errors and the save button. Currencies come from the arbitrage and are never asked twice.
+- **Historial:** two underlined views (Operaciones, Resultado por arbitraje). Kind tabs, search and Filtros in one bar; active filters stay visible as removable chips. Export opens a dialog. Records are compact rows in one panel, never a card each.
+- **Arbitrajes:** list with each result, split into En curso and Terminados (a select below 1024px). The detail opens with result and ROI, then supporting figures, then one table of movements. Creating happens in a dialog.
+- **Simulador:** Capital, then Precios y comisiones; the result updates as you type and shows each step and the break-even selling price. No submit button.
+- **Perfil:** settings layout, sections beside the content (tabs on phones): Cuenta, Conexiones, Plan y pagos. Usage is one table, not three cards.
+
+One primary button per screen; the rest are secondary.
+
+## Icons
+
+One family, Phosphor, exported from `src/components/ui/icons.js`: two-tone for things, bold for controls. Blue in tiles and headings, ink outline with a blue fill elsewhere; inside buttons, notices and status badges the fill follows the text color. `.jjx-tile` frames an icon that names a figure or a feature. `src/components/ui/marks.js` holds `CoinPair`, `ExchangeName`, `LiveDot`, `DrawnCheck`, `RateRing` and `Spark`. Each currency has its own line and scale; never draw two currencies on one scale.
 
 ## Motion
 
-- **Screen entrance:** each app screen fades in and its blocks rise one after another (60ms stagger, 560ms, ease-out).
-- **Landing:** drifting aurora background, staggered hero entrance, 3D-tilted product window whose chart line draws itself and whose orders slide in, floating notification cards, infinite feature marquee (pauses on hover), count-up stats, scroll-reveal sections, cursor spotlight on feature cards, profit bars that grow when revealed, glowing CTA.
-- **Micro-interactions:** primary buttons shine on hover and press to 0.97; arrows nudge forward; panels brighten their border; sidebar and pill indicators slide; the close button rotates.
-- Everything decorative stops under `prefers-reduced-motion`; scroll reveal only hides content once JavaScript can reveal it again.
+Motion explains a change or confirms an action. It never delays work: everything is clickable as soon as it is visible.
+
+| Moment | Motion |
+|---|---|
+| Opening a screen | Blocks rise 16px in one wave with shrinking gaps (0/40/70/90ms, 360ms) |
+| First Resumen of the visit | Figures count up once (650ms); returning shows them at once |
+| Profit chart | The line draws once (1100ms) when it appears or its currency or period changes |
+| Loading a screen | Skeleton with the shape of the page |
+| Tabs and Compra/Venta | `TabIndicator` slides to the selection (260ms) and can be interrupted |
+| Sidebar | Highlight slides to the item (280ms) |
+| Theme | Page crossfade (260ms) where the browser supports it |
+| Sale detail, "Cómo se calculan…" | Short unfold (200–240ms) |
+| Buttons | Press to 0.97; trailing arrow moves 3px |
+| Resumen | Icons pop and the latest rows fade in once (under 500ms in all) |
+| Saving an operation | The tick draws itself |
+| Landing, first screen | Headline words rise; the product window lands leaning back, its chart draws, then the two chips arrive (1.8s in all). It straightens as the page scrolls and leans to the pointer |
+| Landing, sections | Each block rises once; its picture plays once as it arrives (rows, slider, ticks, bars, closing line) and answers to hover |
+| Landing, loops | Only what keeps arriving: new orders in the window, pulses along the wires, the moving strip and the live dots |
+
+Rules: only the latest rows of Resumen are staggered, never Historial; tab content appears at once; loops belong to the landing (`src/live.css`): they stop off screen, with the "Pausar animaciones" button and under reduced motion. Inside the app a pulse repeats a few times and stops. Under `prefers-reduced-motion` movement, delays and counting are removed. Shared code is in `src/components/ui/motion.js`. Avoid endless scaling loops: they stalled Chrome on older graphics cards.
 
 ## Components (App.css)
 
-Buttons `.jjx-btn` + `-primary` / `-secondary` / `-ghost` / `-lg` / `-block`; `.jjx-icon-button`; `.jjx-link`. Fields `.jjx-field`, `.jjx-input`, `.jjx-input-wrap`. Notices `.jjx-notice-{gain,loss,caution,info}`. Surfaces `.jjx-panel`, `.jjx-receipt` (card with head/rows/foot), `.jjx-inset`, `.jjx-empty`, `.jjx-disclaimer`. Page header `.jjx-page-head`. Screen wrapper `.jjx-screen` handles sidebar and mobile-bar spacing.
+Buttons `.jjx-btn` + `-primary` / `-secondary` / `-ghost` / `-lg` / `-block`; `.jjx-icon-button`; `.jjx-link`. Fields `.jjx-field`, `.jjx-input`, `.jjx-input-wrap`. Tabs `.jjx-tabs` with `<TabIndicator />` as first child. Notices `.jjx-notice-{gain,loss,caution,info}`. Surfaces `.jjx-panel`, `.jjx-inset`, `.jjx-empty`, `.jjx-disclaimer`. Status `.jjx-stamp*`, `.history-kind`. Details on demand `.jjx-more`. Page header `.jjx-page-head`. Screen wrapper `.jjx-screen` handles sidebar and tab-bar spacing.

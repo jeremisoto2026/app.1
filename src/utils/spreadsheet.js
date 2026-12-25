@@ -146,7 +146,7 @@ export const buildProfessionalExcelXml = ({
 <Style ss:ID="Title"><Alignment ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="16" ss:Bold="1" ss:Color="#17243A"/></Style>
 <Style ss:ID="Subtitle"><Alignment ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="9" ss:Color="#52627A"/></Style>
 <Style ss:ID="SummaryLabel"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="9" ss:Bold="1" ss:Color="#52627A"/><Interior ss:Color="#F1F4F9" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D5DEEB"/></Borders></Style>
-<Style ss:ID="SummaryValue"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="12" ss:Bold="1" ss:Color="#5144B8"/><Interior ss:Color="#F8F9FC" ss:Pattern="Solid"/></Style>
+<Style ss:ID="SummaryValue"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="12" ss:Bold="1" ss:Color="#7A5000"/><Interior ss:Color="#F8F9FC" ss:Pattern="Solid"/></Style>
 <Style ss:ID="ReportNote"><Alignment ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="9" ss:Color="#52627A" ss:Italic="1"/></Style>
 <Style ss:ID="TableHeader"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Arial" ss:Size="9" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#24324A" ss:Pattern="Solid"/><Borders><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#53627A"/></Borders></Style>
 <Style ss:ID="Body"><Alignment ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="9" ss:Color="#26354D"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E3E8F0"/></Borders></Style>
@@ -156,7 +156,7 @@ export const buildProfessionalExcelXml = ({
 <Style ss:ID="DateCell" ss:Parent="Body"><NumberFormat ss:Format="dd/mm/yyyy hh:mm"/></Style>
 <Style ss:ID="DateAlt" ss:Parent="BodyAlt"><NumberFormat ss:Format="dd/mm/yyyy hh:mm"/></Style>
 <Style ss:ID="Purchase"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="9" ss:Bold="1" ss:Color="#176B45"/><Interior ss:Color="#EFFAF4" ss:Pattern="Solid"/></Style>
-<Style ss:ID="Sale"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="9" ss:Bold="1" ss:Color="#5144B8"/><Interior ss:Color="#F1EFFF" ss:Pattern="Solid"/></Style>
+<Style ss:ID="Sale"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="9" ss:Bold="1" ss:Color="#7A5000"/><Interior ss:Color="#FFF4D6" ss:Pattern="Solid"/></Style>
 <Style ss:ID="CoverageComplete" ss:Parent="Purchase"/><Style ss:ID="CoveragePartial"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="9" ss:Bold="1" ss:Color="#845500"/><Interior ss:Color="#FFF8E8" ss:Pattern="Solid"/></Style>
 </Styles>
 <Worksheet ss:Name="${xmlEscape(sheetName)}"><Table>${columns}

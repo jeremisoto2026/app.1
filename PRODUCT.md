@@ -34,7 +34,7 @@ Lo primero que debe transmitir es seguridad y control (confirmado por el usuario
 
 ## Brand Commitments
 
-- Se mantienen el nombre JJXCAPITAL y el isotipo (`public/jjxcapital-mark.svg`, `public/jjxcapital-logo.svg`). Colores, tipografía y estilo pueden cambiar por completo (confirmado por el usuario).
+- Se mantiene el nombre JJXCAPITAL. El isotipo se rediseñó en diciembre de 2026 a petición del usuario (`public/jjxcapital-mark.svg`, `public/jjxcapital-logo.svg`; ver DESIGN.md). Colores, tipografía y estilo pueden cambiar por completo (confirmado por el usuario).
 
 ## Evidence on Hand
 

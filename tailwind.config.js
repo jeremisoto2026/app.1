@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 
-// JJXCAPITAL · Comprobante. Every Tailwind colour resolves to a design token
+// JJXCAPITAL · Gold. Every Tailwind colour resolves to a design token
 // (see src/index.css), so legacy utility classes follow the light/dark themes.
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
@@ -37,6 +37,11 @@ const family = (name) => ({
 });
 
 const stamp = family("stamp");
+// Legacy violet/blue utilities are plain emphasis now, not a brand colour.
+const note = {
+  50: token("ink"), 100: token("ink"), 200: token("ink-2"), 300: token("ink-2"), 400: token("ink-2"),
+  500: token("ink-4"), 600: token("ink-4"), 700: token("ink-4"), 800: token("panel-3"), 900: token("panel-3"), 950: token("panel-3"),
+};
 const gain = family("gain");
 const loss = family("loss");
 const caution = family("caution");
@@ -51,13 +56,13 @@ module.exports = {
         mono: ["var(--font-mono)"],
       },
       borderRadius: {
-        sm: "6px",
-        DEFAULT: "8px",
-        md: "8px",
-        lg: "10px",
-        xl: "12px",
-        "2xl": "16px",
-        "3xl": "20px",
+        sm: "4px",
+        DEFAULT: "4px",
+        md: "6px",
+        lg: "6px",
+        xl: "6px",
+        "2xl": "8px",
+        "3xl": "8px",
       },
       boxShadow: {
         sm: "0 1px 2px rgb(var(--shadow-color) / calc(var(--shadow-strength) * 0.6))",
@@ -75,13 +80,13 @@ module.exports = {
         zinc: neutral,
         neutral,
         stone: neutral,
-        purple: stamp,
-        violet: stamp,
-        indigo: stamp,
-        blue: stamp,
-        sky: stamp,
-        cyan: stamp,
-        fuchsia: stamp,
+        purple: note,
+        violet: note,
+        indigo: note,
+        blue: note,
+        sky: note,
+        cyan: note,
+        fuchsia: note,
         green: gain,
         emerald: gain,
         teal: gain,
@@ -107,14 +112,14 @@ module.exports = {
         foreground: token("ink"),
         card: { DEFAULT: token("panel"), foreground: token("ink") },
         popover: { DEFAULT: token("panel-2"), foreground: token("ink") },
-        primary: { DEFAULT: token("stamp-strong"), foreground: token("on-stamp") },
+        primary: { DEFAULT: token("action"), foreground: token("on-action") },
         secondary: { DEFAULT: token("panel-3"), foreground: token("ink") },
         muted: { DEFAULT: token("panel-3"), foreground: token("ink-3") },
         accent: { DEFAULT: token("panel-3"), foreground: token("ink") },
-        destructive: { DEFAULT: token("loss-strong"), foreground: token("on-stamp") },
+        destructive: { DEFAULT: token("loss-strong"), foreground: "#fff" },
         border: token("rule"),
         input: token("rule-strong"),
-        ring: token("stamp"),
+        ring: token("ink-3"),
       },
       keyframes: {
         "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },

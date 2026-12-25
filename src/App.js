@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { firebaseEnvironmentStatus } from "./firebase";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import AuthForms from "./components/AuthForms";
@@ -10,50 +11,41 @@ import ArbitrageSessions from "./components/ArbitrageSessions";
 import Operations from "./components/Operations";
 import History from "./components/History";
 import Profile from "./components/Profile";
+import { prefersReducedMotion } from "./components/ui/motion";
 import SectionErrorBoundary from "./components/SectionErrorBoundary";
 import BinanceP2PAutoSync from "./components/BinanceP2PAutoSync";
 import {
   ArrowRightIcon,
-  ArrowDownTrayIcon,
   ArrowPathIcon,
   BoltIcon,
   CalculatorIcon,
   ChartBarSquareIcon,
   CheckIcon,
-  CheckCircleIcon,
-  CurrencyDollarIcon,
+  CoinsIcon,
+  CrownIcon,
+  DocumentArrowDownIcon,
   LockClosedIcon,
+  PauseIcon,
+  PlugsIcon,
+  ResumeIcon,
   ShieldCheckIcon,
-  SparklesIcon,
+  StackIcon,
+  TrendUpIcon,
+  UserCircleIcon,
   XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "./components/ui/icons";
 import "./App.css";
-
-// Illustrative content for the landing. None of it is real account data.
-const heroOrders = [
-  { exchange: "Binance", code: "BN", type: "Venta", amount: "250,00 USDT", fiat: "255,25 EUR" },
-  { exchange: "Bybit", code: "BY", type: "Compra", amount: "180,00 USDT", fiat: "181,80 EUR" },
-  { exchange: "Binance", code: "BN", type: "Venta", amount: "420,00 USDT", fiat: "430,08 EUR" },
-];
-
-const marqueeItems = [
-  "Binance P2P",
-  "Bybit P2P",
-  "Beneficio FIFO",
-  "USDT",
-  "EUR",
-  "USD",
-  "Sesiones de arbitraje",
-  "Simulador P2P",
-  "Exportación Excel",
-  "APIs de solo lectura",
-];
+import "./live.css";
+import "./night.css";
+import { LiveDot, Spark } from "./components/ui/marks";
+import BrandMark from "./components/BrandMark";
+import { ClosingLine, FeatureTicker, FeatureVisual, HeroPreview, ShieldVisual, StepVisual, Words } from "./components/landing/Visuals";
 
 const stats = [
-  { value: 2, label: "exchanges P2P conectables", suffix: "" },
-  { value: 0, label: "permisos para mover tus fondos", suffix: "" },
-  { value: 300, label: "órdenes en el plan gratuito", suffix: "" },
-  { value: 15, label: "USDT por 30 días de Plan Pro", suffix: "" },
+  { icon: PlugsIcon, value: 2, label: "exchanges P2P conectables", suffix: "" },
+  { icon: LockClosedIcon, value: 0, label: "permisos para mover tus fondos", suffix: "" },
+  { icon: StackIcon, value: 300, label: "órdenes en el plan gratuito", suffix: "" },
+  { icon: CrownIcon, value: 15, label: "USDT por 30 días de Plan Pro", suffix: "" },
 ];
 
 const permissions = [
@@ -67,60 +59,58 @@ const permissions = [
 const features = [
   {
     icon: ArrowPathIcon,
+    visual: "import",
     title: "Importación automática",
     description: "Las órdenes P2P completadas de Binance y Bybit llegan solas a tu historial desde el momento en que conectas cada API.",
-    tag: "Binance + Bybit P2P",
     wide: true,
   },
   {
-    icon: CurrencyDollarIcon,
+    icon: CoinsIcon,
+    visual: "currency",
     title: "Beneficio por moneda",
     description: "Cálculo FIFO que separa USD, USDT, EUR y el resto de divisas.",
-    tag: "Cálculo FIFO",
   },
   {
     icon: CalculatorIcon,
+    visual: "simulator",
     title: "Simula antes de actuar",
     description: "Evalúa operaciones P2P y rutas entre plataformas con sus comisiones, sin ejecutar órdenes.",
-    tag: "Simulación",
   },
   {
     icon: BoltIcon,
+    visual: "arbitrage",
     title: "Sesiones de arbitraje",
     description: "Cada par de monedas en su propio espacio, con compras, ventas, saldo y resultado.",
-    tag: "Arbitrajes",
   },
   {
-    icon: ArrowDownTrayIcon,
+    icon: DocumentArrowDownIcon,
+    visual: "export",
     title: "Historial exportable",
     description: "Busca, filtra y descarga tus registros para revisarlos en una hoja de cálculo cuando lo necesites.",
-    tag: "Exportación Excel",
   },
 ];
 
 const steps = [
-  ["Crea tu cuenta", "Regístrate gratis con tu correo o con Google. No necesitas tarjeta."],
-  ["Conecta tus APIs", "Añade Binance y/o Bybit con claves de solo lectura desde tu perfil."],
-  ["Revisa tus resultados", "Consulta el beneficio por moneda, tus arbitrajes y tu historial en un solo lugar."],
+  [UserCircleIcon, "Crea tu cuenta", "Regístrate gratis con tu correo o con Google. No necesitas tarjeta."],
+  [PlugsIcon, "Conecta tus APIs", "Añade Binance y/o Bybit con claves de solo lectura desde tu perfil."],
+  [TrendUpIcon, "Revisa tus resultados", "Consulta el beneficio por moneda, tus arbitrajes y tu historial en un solo lugar."],
 ];
 
 const sampleProfit = [
-  ["EUR", "+412,30", "gain", 86],
-  ["USDT", "+18,40", "gain", 34],
-  ["USD", "−2,10", "loss", 12],
+  ["EUR", "+412,30", "gain"],
+  ["USDT", "+18,40", "gain"],
+  ["USD", "−2,10", "loss"],
 ];
 
 const BrandLockup = ({ footer = false }) => (
   <a className={"landing-brand" + (footer ? " landing-brand-footer" : "")} href="#inicio" aria-label={footer ? "Volver al inicio de JJXCAPITAL" : "JJXCAPITAL, inicio"}>
     <span className="landing-brand-mark">
-      <img src={`${process.env.PUBLIC_URL}/jjxcapital-mark.svg`} alt="" aria-hidden="true" />
+      <BrandMark />
     </span>
     <span>JJX<span className="jjx-brand-dim">CAPITAL</span></span>
   </a>
 );
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Counts up once the number scrolls into view. Renders the final value when
 // the browser cannot observe visibility (tests, old browsers, reduced motion).
@@ -168,7 +158,7 @@ const useScrollReveal = (active) => {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: 0.04, rootMargin: "0px 0px -2% 0px" });
     document.querySelectorAll("[data-reveal]").forEach((node) => observer.observe(node));
     return () => {
       observer.disconnect();
@@ -177,12 +167,50 @@ const useScrollReveal = (active) => {
   }, [active]);
 };
 
-const trackSpotlight = (event) => {
-  const card = event.target.closest?.(".landing-feature");
-  if (!card) return;
-  const rect = card.getBoundingClientRect();
-  card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-  card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+// Loops only run while they are on screen.
+const useVisibleLoops = (active) => {
+  useEffect(() => {
+    if (!active || typeof window.IntersectionObserver !== "function") return undefined;
+    const observer = new window.IntersectionObserver((entries) => {
+      entries.forEach((entry) => entry.target.classList.toggle("is-playing", entry.isIntersecting));
+    }, { rootMargin: "0px" });
+    document.querySelectorAll("[data-loop]").forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [active]);
+};
+
+// A soft light follows the pointer along the edge of a panel (--mx, --my), and the
+// product window of the hero leans towards it.
+const useSpotlight = () => {
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function" || !window.matchMedia("(hover: hover)").matches || prefersReducedMotion()) return undefined;
+    let frame = 0;
+    let leaning = null;
+    const move = (event) => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const panel = event.target.closest?.(".jjx-panel, .jjx-spot, .jjx-tilt");
+        if (leaning && leaning !== panel) leaning.style.rotate = "";
+        leaning = panel?.classList.contains("jjx-tilt") ? panel : null;
+        if (!panel) return;
+        const box = panel.getBoundingClientRect();
+        if (!leaning) {
+          panel.style.setProperty("--mx", event.clientX - box.left + "px");
+          panel.style.setProperty("--my", event.clientY - box.top + "px");
+          return;
+        }
+        const across = (event.clientX - box.left) / box.width - 0.5;
+        const down = (event.clientY - box.top) / box.height - 0.5;
+        panel.style.rotate = `${(-down).toFixed(3)} ${(across || 0.001).toFixed(3)} 0 ${(Math.hypot(across, down) * 9).toFixed(1)}deg`;
+      });
+    };
+    document.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      document.removeEventListener("pointermove", move);
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
 };
 
 // Free closed beta: no payments until REACT_APP_PAYMENTS_ENABLED is "true".
@@ -193,7 +221,10 @@ const MainApp = () => {
   const [showAuth, setShowAuth] = useState(null);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [selectedSessionId, setSelectedSessionId] = useState("");
+  const [arbitrageToOpen, setArbitrageToOpen] = useState("");
+  const [profileSection, setProfileSection] = useState("account");
   const [scrolled, setScrolled] = useState(false);
+  const [loopsPaused, setLoopsPaused] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(() => {
     try { return window.localStorage.getItem("jjx-nav-collapsed") === "1"; }
     catch { return false; }
@@ -230,10 +261,30 @@ const MainApp = () => {
   }, [user?.uid]);
 
   useScrollReveal(!user);
+  useVisibleLoops(!user);
+  useSpotlight();
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  };
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    if (typeof document.startViewTransition !== "function" || prefersReducedMotion()) { setTheme(next); return; }
+    document.startViewTransition(() => {
+      flushSync(() => setTheme(next));
+      document.documentElement.dataset.jjxTheme = next;
+    });
+  };
+  const openProfile = (section = "account") => {
+    setProfileSection(section);
+    handleTabChange("profile");
+  };
+
+  const openArbitrages = (sessionId = "") => {
+    setArbitrageToOpen(sessionId);
+    handleTabChange("sessions");
   };
 
   const openAuth = (mode) => setShowAuth(mode);
@@ -241,13 +292,8 @@ const MainApp = () => {
 
   if (!user) {
     return (
-      <div className="jjx-landing">
-        <div className="landing-aurora" aria-hidden="true">
-          <span className="landing-aurora-a" />
-          <span className="landing-aurora-b" />
-          <span className="landing-aurora-c" />
-        </div>
-
+      <div className={"jjx-landing" + (loopsPaused ? " is-still" : "")}>
+        <div className="landing-sky" aria-hidden="true" />
         <header className={`landing-header ${scrolled ? "is-scrolled" : ""}`}>
           <div className="landing-header-inner">
             <BrandLockup />
@@ -271,12 +317,12 @@ const MainApp = () => {
           <section className="landing-hero" aria-labelledby="landing-title">
             <div className="landing-hero-copy">
               <span className="landing-pill landing-enter" style={{ "--d": 0 }}>
-                <span className="landing-pill-dot" aria-hidden="true" />
+                <LiveDot />
                 {paymentsPaused ? "Beta gratuita · Plazas limitadas" : "Binance P2P + Bybit P2P · Importación en vivo"}
               </span>
-              <h1 id="landing-title" className="landing-enter" style={{ "--d": 1 }}>
-                Binance + Bybit.
-                <span>Todo tu P2P, bajo control.</span>
+              <h1 id="landing-title">
+                <Words>Binance + Bybit.</Words>
+                <span className="landing-headline"><Words from={2}>Todo tu P2P, bajo control.</Words></span>
               </h1>
               <p className="landing-lead landing-enter" style={{ "--d": 2 }}>
                 Conecta Binance P2P y Bybit P2P con APIs de solo lectura. JJXCAPITAL importa automáticamente las órdenes completadas desde el momento de conexión y las organiza junto a tus sesiones de arbitraje.
@@ -305,81 +351,23 @@ const MainApp = () => {
             </div>
 
             <figure className="landing-hero-visual" aria-label="Vista ilustrativa del panel de JJXCAPITAL">
-              <div className="hero-window">
-                <div className="hero-window-bar" aria-hidden="true">
-                  <span /><span /><span />
-                  <em>JJXCAPITAL · Resumen</em>
-                </div>
-                <div className="hero-window-body">
-                  <div className="hero-kpis">
-                    <div className="hero-kpi">
-                      <span>Beneficio realizado</span>
-                      <strong className="jjx-gain">+412,30 EUR</strong>
-                      <small>FIFO · por moneda</small>
-                    </div>
-                    <div className="hero-kpi">
-                      <span>Operaciones</span>
-                      <strong>128</strong>
-                      <small>Binance + Bybit</small>
-                    </div>
-                  </div>
-                  <div className="hero-chart" aria-hidden="true">
-                    <svg viewBox="0 0 320 96" preserveAspectRatio="none">
-                      <defs>
-                        <linearGradient id="hero-area" x1="0" x2="0" y1="0" y2="1">
-                          <stop offset="0%" stopColor="rgb(124 108 255)" stopOpacity="0.45" />
-                          <stop offset="100%" stopColor="rgb(124 108 255)" stopOpacity="0" />
-                        </linearGradient>
-                        <linearGradient id="hero-line" x1="0" x2="1" y1="0" y2="0">
-                          <stop offset="0%" stopColor="rgb(124 108 255)" />
-                          <stop offset="100%" stopColor="rgb(56 189 248)" />
-                        </linearGradient>
-                      </defs>
-                      <path className="hero-chart-area" d="M0 80 C 30 76, 46 62, 70 64 S 112 48, 140 52 S 186 30, 212 36 S 262 16, 290 18 L 320 10 L 320 96 L 0 96 Z" fill="url(#hero-area)" />
-                      <path className="hero-chart-line" d="M0 80 C 30 76, 46 62, 70 64 S 112 48, 140 52 S 186 30, 212 36 S 262 16, 290 18 L 320 10" fill="none" stroke="url(#hero-line)" strokeWidth="2.5" pathLength="1" />
-                    </svg>
-                  </div>
-                  <ul className="hero-orders">
-                    {heroOrders.map((order, index) => (
-                      <li key={order.amount} style={{ "--d": index }}>
-                        <b className={"hero-exchange hero-exchange-" + order.code.toLowerCase()}>{order.code}</b>
-                        <span>
-                          <strong>{order.type} · {order.exchange} P2P</strong>
-                          <small className="jjx-mono">{order.amount}</small>
-                        </span>
-                        <em className="jjx-mono">{order.fiat}</em>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              <div className="hero-float hero-float-a" aria-hidden="true">
-                <CheckCircleIcon />
-                <span><strong>Nueva orden importada</strong><small>Bybit P2P · 180,00 USDT</small></span>
-              </div>
-              <div className="hero-float hero-float-b" aria-hidden="true">
-                <LockClosedIcon />
-                <span><strong>Solo lectura</strong><small>Sin permisos de retiro</small></span>
-              </div>
-              <figcaption>Ejemplo ilustrativo. No representa datos de una cuenta real.</figcaption>
+              <HeroPreview paused={loopsPaused} />
+              <figcaption>
+                Ejemplo ilustrativo. No representa datos de una cuenta real.
+                <button type="button" className="landing-pause" aria-pressed={loopsPaused} onClick={() => setLoopsPaused(!loopsPaused)}>
+                  {loopsPaused ? <ResumeIcon aria-hidden="true" /> : <PauseIcon aria-hidden="true" />}
+                  {loopsPaused ? "Reanudar animaciones" : "Pausar animaciones"}
+                </button>
+              </figcaption>
             </figure>
           </section>
 
-          <div className="landing-marquee" aria-hidden="true">
-            <div className="landing-marquee-track">
-              {[0, 1].map((copy) => (
-                <ul key={copy}>
-                  {marqueeItems.map((item) => (
-                    <li key={item}><SparklesIcon /> {item}</li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </div>
+          <FeatureTicker />
 
           <section className="landing-stats" aria-label="JJXCAPITAL en cifras">
             {stats.map((stat, index) => (
               <div key={stat.label} data-reveal style={{ "--d": index }}>
+                <stat.icon className="landing-stat-icon" aria-hidden="true" />
                 <strong className="jjx-mono"><CountUp value={stat.value} />{stat.suffix}</strong>
                 <span>{stat.label}</span>
               </div>
@@ -388,29 +376,26 @@ const MainApp = () => {
 
           <section className="landing-section landing-features" id="funciones" aria-labelledby="landing-features-title">
             <div className="landing-section-head" data-reveal>
-              <span className="landing-kicker">Funciones</span>
               <h2 id="landing-features-title">Todo lo esencial, en un panel profesional.</h2>
               <p>Herramientas para organizar operaciones manuales y órdenes P2P sincronizadas, revisar resultados y simular escenarios con claridad.</p>
             </div>
-            <ul className="landing-feature-grid" onMouseMove={trackSpotlight}>
+            <ul className="landing-feature-grid">
               {features.map((feature, index) => {
                 const Icon = feature.icon;
                 return (
-                  <li key={feature.title} className={"landing-feature" + (feature.wide ? " is-wide" : "")} data-reveal style={{ "--d": index % 3 }}>
-                    <span className="landing-feature-icon"><Icon aria-hidden="true" /></span>
-                    <h3>{feature.title}</h3>
+                  <li key={feature.title} className={"landing-feature jjx-spot" + (feature.wide ? " is-wide" : "")} data-reveal style={{ "--d": index % 3 }}>
+                    <FeatureVisual name={feature.visual} />
+                    <h3><span className="jjx-tile"><Icon aria-hidden="true" /></span>{feature.title}</h3>
                     <p>{feature.description}</p>
-                    <span className="landing-feature-tag">{feature.tag}</span>
                   </li>
                 );
               })}
             </ul>
           </section>
 
-          <section className="landing-section landing-split" id="seguridad" aria-labelledby="landing-exchanges-title">
+          <section className="landing-section landing-split landing-band" id="seguridad" aria-labelledby="landing-exchanges-title">
             <div className="landing-section-copy" data-reveal>
-              <span className="landing-kicker">Seguridad</span>
-              <h2 id="landing-exchanges-title">Tus exchanges, en automático. Tus fondos, fuera de alcance.</h2>
+              <h2 id="landing-exchanges-title">Tus exchanges, en automático. <span className="landing-accent">Tus fondos, fuera de alcance.</span></h2>
               <p>
                 Conecta Binance y/o Bybit mediante APIs limitadas a consulta. JJXCAPITAL comprueba las órdenes P2P completadas y las incorpora a tu historial desde el momento en que conectas cada API.
               </p>
@@ -419,16 +404,17 @@ const MainApp = () => {
                 <li><CheckIcon aria-hidden="true" /><span>Permisos de solo lectura: la API no puede crear órdenes, realizar pagos ni liberar activos.</span></li>
                 <li><CheckIcon aria-hidden="true" /><span>Las operaciones quedan organizadas en tu historial y pueden vincularse a sesiones compatibles.</span></li>
               </ul>
-              <button className="jjx-btn jjx-btn-secondary" type="button" onClick={() => openAuth("register")}>
+              <button className="jjx-btn jjx-btn-primary" type="button" onClick={() => openAuth("register")}>
                 Crear cuenta y conectar <ArrowRightIcon aria-hidden="true" />
               </button>
             </div>
 
-            <div className="landing-card landing-permission-card" data-reveal style={{ "--d": 1 }}>
+            <div className="landing-card landing-permission-card jjx-spot" data-reveal style={{ "--d": 1 }}>
               <div className="landing-card-head">
-                <span className="landing-card-icon"><ShieldCheckIcon aria-hidden="true" /></span>
-                <span className="jjx-mono">INTEGRACIONES BINANCE + BYBIT P2P</span>
+                <span className="jjx-tile"><ShieldCheckIcon aria-hidden="true" /></span>
+                <span className="jjx-mono">Integraciones Binance + Bybit P2P</span>
               </div>
+              <ShieldVisual />
               <table>
                 <caption className="sr-only">Permisos de las APIs conectadas</caption>
                 <thead>
@@ -439,8 +425,8 @@ const MainApp = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {permissions.map(([label, allowed]) => (
-                    <tr key={label} className={allowed ? "is-allowed" : "is-denied"}>
+                  {permissions.map(([label, allowed], index) => (
+                    <tr key={label} style={{ "--i": index }} className={allowed ? "is-allowed" : "is-denied"}>
                       <th scope="row">{label}</th>
                       {["Binance", "Bybit"].map((exchange) => (
                         <td key={exchange}>
@@ -460,48 +446,46 @@ const MainApp = () => {
           </section>
 
           <section className="landing-section landing-split landing-split-reverse" aria-labelledby="landing-currencies-title">
-            <div className="landing-card landing-profit-card" data-reveal aria-label="Ejemplo ilustrativo de beneficio por moneda">
+            <div className="landing-card landing-profit-card jjx-spot" data-reveal aria-label="Ejemplo ilustrativo de beneficio por moneda">
               <div className="landing-card-head">
-                <span className="landing-card-icon"><ChartBarSquareIcon aria-hidden="true" /></span>
-                <span className="jjx-mono">BENEFICIO REALIZADO · FIFO</span>
+                <span className="jjx-tile"><ChartBarSquareIcon aria-hidden="true" /></span>
+                <span className="jjx-mono">Beneficio realizado por moneda</span>
               </div>
               <ul>
-                {sampleProfit.map(([currency, amount, tone, width]) => (
-                  <li key={currency}>
+                {sampleProfit.map(([currency, amount, tone], index) => (
+                  <li key={currency} style={{ "--i": index }}>
                     <div className="landing-profit-row">
                       <span className="jjx-currency" data-currency={currency}>{currency}</span>
                       <strong className={"jjx-mono jjx-" + tone}>{amount} {currency}</strong>
                     </div>
-                    <span className="landing-profit-track"><span className={"landing-profit-bar is-" + tone} style={{ "--w": width + "%" }} /></span>
+                    <Spark currency={currency} loss={tone === "loss"} />
                   </li>
                 ))}
               </ul>
               <p className="landing-card-note">Ejemplo ilustrativo · cada divisa por separado</p>
             </div>
             <div className="landing-section-copy" data-reveal style={{ "--d": 1 }}>
-              <span className="landing-kicker">Resultados</span>
-              <h2 id="landing-currencies-title">USD, USDT y EUR no se mezclan como si fueran la misma moneda.</h2>
+              <h2 id="landing-currencies-title">USD, USDT y EUR <span className="landing-accent">no se mezclan</span> como si fueran la misma moneda.</h2>
               <p>
                 El beneficio realizado se calcula por moneda con el método FIFO. Cada importe conserva su divisa, para que sepas cuánto ganas de verdad en cada una.
               </p>
               <dl className="landing-principles">
-                <div><dt>Claridad financiera</dt><dd>Cada resultado en su propia unidad de cuenta, fiat o cripto.</dd></div>
-                <div><dt>Decisiones informadas</dt><dd>Simula resultados y revisa las comisiones antes de sacar conclusiones.</dd></div>
-                <div><dt>Control de tus datos</dt><dd>Consulta tus registros y exporta el historial cuando lo necesites.</dd></div>
+                <div><dt><CoinsIcon aria-hidden="true" />Claridad financiera</dt><dd>Cada resultado en su propia unidad de cuenta, fiat o cripto.</dd></div>
+                <div><dt><CalculatorIcon aria-hidden="true" />Decisiones informadas</dt><dd>Simula resultados y revisa las comisiones antes de sacar conclusiones.</dd></div>
+                <div><dt><DocumentArrowDownIcon aria-hidden="true" />Control de tus datos</dt><dd>Consulta tus registros y exporta el historial cuando lo necesites.</dd></div>
               </dl>
             </div>
           </section>
 
-          <section className="landing-section landing-steps" aria-labelledby="landing-steps-title">
+          <section className="landing-section landing-steps landing-band" aria-labelledby="landing-steps-title">
             <div className="landing-section-head" data-reveal>
-              <span className="landing-kicker">Cómo funciona</span>
               <h2 id="landing-steps-title">En marcha en tres pasos.</h2>
             </div>
-            <ol className="landing-step-list">
-              {steps.map(([title, description], index) => (
-                <li key={title} data-reveal style={{ "--d": index }}>
-                  <span className="landing-step-number jjx-mono">0{index + 1}</span>
-                  <h3>{title}</h3>
+            <ol className="landing-step-list" data-reveal>
+              {steps.map(([Icon, title, description], index) => (
+                <li key={title} className="jjx-spot" style={{ "--i": index }}>
+                  <StepVisual index={index} />
+                  <h3><span className="jjx-tile"><Icon aria-hidden="true" /></span>{index + 1}. {title}</h3>
                   <p>{description}</p>
                 </li>
               ))}
@@ -510,11 +494,10 @@ const MainApp = () => {
 
           <section className="landing-section landing-pricing" id="precios" aria-labelledby="landing-pricing-title">
             <div className="landing-section-head" data-reveal>
-              <span className="landing-kicker">Precios</span>
               <h2 id="landing-pricing-title">Empieza gratis. Amplía cuando lo necesites.</h2>
             </div>
             <div className="landing-plan-grid">
-              <article className="landing-plan" data-reveal>
+              <article className="landing-plan jjx-spot" data-reveal>
                 <h3>Gratuito</h3>
                 <p className="landing-plan-price"><strong className="jjx-mono">0 €</strong><span>/ siempre</span></p>
                 <p className="landing-plan-copy">Para registrar, revisar y organizar tus operaciones.</p>
@@ -527,7 +510,7 @@ const MainApp = () => {
               </article>
               <article className="landing-plan is-pro" data-reveal style={{ "--d": 1 }}>
                 <span className="landing-plan-badge">{paymentsPaused ? "Tras la beta" : "Pro"}</span>
-                <h3>JJXCAPITAL Pro</h3>
+                <h3><CrownIcon aria-hidden="true" /> JJXCAPITAL Pro</h3>
                 <p className="landing-plan-price"><strong className="jjx-mono">15 USDT</strong><span>/ 30 días</span></p>
                 <p className="landing-plan-copy">{paymentsPaused
                   ? "Llegará al terminar la beta gratuita. Durante la beta no se cobra nada."
@@ -543,7 +526,8 @@ const MainApp = () => {
           </section>
 
           <section className="landing-cta" aria-labelledby="landing-cta-title" data-reveal>
-            <div className="landing-cta-glow" aria-hidden="true" />
+            <ClosingLine />
+            <span className="landing-cta-mark" aria-hidden="true"><BrandMark /></span>
             <h2 id="landing-cta-title">Todo empieza con un buen registro.</h2>
             <p>Crea tu cuenta y organiza tus operaciones desde un espacio de trabajo claro y profesional.</p>
             <div className="landing-cta-actions">
@@ -586,7 +570,9 @@ const MainApp = () => {
       <div className="app-backdrop" aria-hidden="true" />
       <NavigationBar
         activeTab={activeTab}
-        onTabChange={handleTabChange}
+        onTabChange={(tab) => tab === "profile" ? openProfile() : tab === "sessions" ? openArbitrages() : handleTabChange(tab)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         collapsed={navCollapsed}
         onToggleCollapsed={() => setNavCollapsed((current) => !current)}
       />
@@ -597,21 +583,21 @@ const MainApp = () => {
             {activeTab === "dashboard" && (
               <Dashboard
                 theme={theme}
-                onToggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")}
-                onOpenProfile={() => handleTabChange("profile")}
+                onToggleTheme={toggleTheme}
+                onOpenProfile={openProfile}
                 onOpenOperations={() => handleTabChange("operations")}
                 onOpenHistory={() => handleTabChange("history")}
-                onOpenArbitrages={() => handleTabChange("sessions")}
+                onOpenArbitrages={openArbitrages}
               />
             )}
             {activeTab === "simulator" && <UnifiedSimulator />}
-            {activeTab === "sessions" && <ArbitrageSessions onOpenOperations={(sessionId) => {
+            {activeTab === "sessions" && <ArbitrageSessions initialSelectedId={arbitrageToOpen} onOpenOperations={(sessionId) => {
               setSelectedSessionId(sessionId);
               handleTabChange("operations");
             }} />}
-            {activeTab === "operations" && <Operations initialSessionId={selectedSessionId} onOpenArbitrages={() => handleTabChange("sessions")} />}
+            {activeTab === "operations" && <Operations initialSessionId={selectedSessionId} onOpenArbitrages={() => openArbitrages()} />}
             {activeTab === "history" && <History />}
-            {activeTab === "profile" && <Profile />}
+            {activeTab === "profile" && <Profile initialSection={profileSection} />}
           </div>
         </SectionErrorBoundary>
       </main>

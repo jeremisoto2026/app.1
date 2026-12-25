@@ -2,7 +2,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../contexts/AuthContext";
-import { ArrowDownTrayIcon, PlusIcon, CheckCircleIcon, PlayIcon, TrashIcon, BoltIcon, DocumentPlusIcon } from "@heroicons/react/24/outline";
+import { CoinPair, ExchangeName, LiveDot } from "./ui/marks";
+import { BoltIcon, ArrowDownTrayIcon, PlusIcon, CheckCircleIcon, PlayIcon, TrashIcon, DocumentPlusIcon, PencilSquareIcon } from "./ui/icons";
+import { TabIndicator } from "./ui/motion";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { calculateArbitrageSessionResult, calculateDashboardMetrics, getAccountingCryptoAmount, getOperationDate } from "../utils/financialCalculations";
 import { buildProfessionalExcelXml, downloadExcelXml } from "../utils/spreadsheet";
 import { formatCurrencyAmount } from "../utils/numberFormatting";
@@ -17,15 +20,24 @@ const formatDate = (value) => {
   return date ? date.toLocaleString("es-ES") : "Fecha no disponible";
 };
 
-export default function ArbitrageSessions({ onOpenOperations }) {
+const preciseRate = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 8 });
+const MOVES_STEP = 15;
+const toneOf = (value) => (value > 0 ? "text-gain" : value < 0 ? "text-loss" : "");
+const percent = (value) => value.toFixed(2).replace(".", ",") + " %";
+const plural = (count, one, many) => count + " " + (count === 1 ? one : many);
+
+export default function ArbitrageSessions({ onOpenOperations, initialSelectedId = "" }) {
   const { user } = useAuth();
   const [sessions, setSessions] = useState([]);
   const [operations, setOperations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(initialSelectedId);
+  const [moves, setMoves] = useState("all");
+  const [visibleMoves, setVisibleMoves] = useState(MOVES_STEP);
   const [showCapitalEditor, setShowCapitalEditor] = useState(false);
   const [capitalDraft, setCapitalDraft] = useState("");
   const [draft, setDraft] = useState({ name: "", strategy: "Comercio P2P", initialCapitalType: "fiat", fiat: "EUR", crypto: "USDT", initialCapital: "" });
@@ -38,6 +50,7 @@ export default function ArbitrageSessions({ onOpenOperations }) {
       return;
     }
     setLoading(true);
+    setLoadFailed(false);
     setError("");
     try {
       const [sessionSnapshot, operationSnapshot] = await Promise.all([
@@ -53,6 +66,7 @@ export default function ArbitrageSessions({ onOpenOperations }) {
       setOperations(savedOperations);
       setSelected(current => records.some(item => item.id === current) ? current : (records.find(item => item.status === "active")?.id || records[0]?.id || ""));
     } catch (loadError) {
+      setLoadFailed(true);
       console.error("Error loading arbitrages:", loadError);
       setError(loadError?.code === "permission-denied"
         ? "Firebase ha rechazado el acceso. Hay que desplegar las reglas de Firestore actualizadas para sesiones y operaciones."
@@ -74,6 +88,17 @@ export default function ArbitrageSessions({ onOpenOperations }) {
     setSelected(duplicateActiveSession.id);
     setShowCreate(false);
   };
+  const openSession = (id) => {
+    setSelected(id);
+    setShowCapitalEditor(false);
+    setCapitalDraft("");
+    setMoves("all");
+    setVisibleMoves(MOVES_STEP);
+  };
+  const resultById = useMemo(
+    () => Object.fromEntries(sessions.map(item => [item.id, calculateArbitrageSessionResult(item, operations)])),
+    [sessions, operations]
+  );
   const selectedSession = sessions.find(item => item.id === selected);
   const sessionOperations = useMemo(
     () => selectedSession ? operations.filter(item => item.sessionId === selectedSession.id) : [],
@@ -389,222 +414,216 @@ export default function ArbitrageSessions({ onOpenOperations }) {
     }
   };
 
-  const renderOperationTable = (items, type) => (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-left text-sm">
-        <thead className="text-xs uppercase tracking-wide text-slate-500">
-          <tr>
-            <th className="px-3 py-3 font-medium">Fecha</th>
-            <th className="px-3 py-3 font-medium">Cantidad cripto</th>
-            <th className="px-3 py-3 font-medium">Precio</th>
-            <th className="px-3 py-3 font-medium">Importe fiat</th>
-            <th className="px-3 py-3 font-medium">Plataforma</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.length === 0 ? (
-            <tr><td colSpan="5" className="px-3 py-6 text-center text-slate-500">Todavía no hay {type.toLowerCase()} en este arbitraje.</td></tr>
-          ) : items.map(item => (
-            <tr key={item.id} className="border-t border-white/[0.06] text-slate-300">
-              <td className="px-3 py-3 whitespace-nowrap">{formatDate(item.timestamp)}</td>
-              <td className="px-3 py-3 whitespace-nowrap">{money(item.crypto_amount, item.crypto || selectedSession.crypto)}</td>
-              <td className="px-3 py-3 whitespace-nowrap">{money(item.exchange_rate, selectedSession.fiat)}</td>
-              <td className="px-3 py-3 whitespace-nowrap">{money(item.fiat_amount, item.fiat || selectedSession.fiat)}</td>
-              <td className="px-3 py-3">{item.exchange || "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-
   if (loading) {
-    return <div className="mx-auto max-w-6xl px-4 py-16 text-center text-slate-400" role="status">Cargando tus arbitrajes y operaciones…</div>;
+    return (
+      <div className="jjx-screen"><div className="mx-auto max-w-6xl space-y-5">
+        <header className="jjx-page-head"><h1><BoltIcon aria-hidden="true" />Mis arbitrajes</h1></header>
+        <p className="sr-only" role="status">Cargando tus arbitrajes y operaciones…</p>
+        <div className="arbitrage-layout" aria-hidden="true">
+          <div className="jjx-panel history-loading">{[0, 1, 2].map((row) => <div key={row} className="jjx-skeleton" />)}</div>
+          <div className="jjx-panel history-loading">{[0, 1, 2, 3, 4].map((row) => <div key={row} className="jjx-skeleton" />)}</div>
+        </div>
+      </div></div>
+    );
   }
 
   const buyOperations = sessionOperations.filter(item => item.operation_type === "Compra");
   const sellOperations = sessionOperations.filter(item => item.operation_type === "Venta");
 
+  const moveTabs = [["all", "Todos", sessionOperations], ["buy", "Compras", buyOperations], ["sell", "Ventas", sellOperations]];
+  const shownMoves = moveTabs.find(([id]) => id === moves)[2];
+  const pair = (item) => (item.fiat || "EUR") + " / " + (item.crypto || "USDT");
+  const isActive = selectedSession?.status === "active";
+  const startsWithCrypto = selectedSession?.initialCapitalType === "crypto";
+  const hasCapital = Number(selectedSession?.initialCapital) > 0;
+  const capitalCurrency = selectedSession?.initialCapitalCurrency || (startsWithCrypto ? selectedSession?.crypto : selectedSession?.fiat) || "EUR";
+
   return (
     <div className="jjx-screen"><div className="mx-auto max-w-6xl space-y-5">
       <header className="jjx-page-head">
           <div>
-            <h1>Mis arbitrajes</h1>
-            <p>Cada arbitraje tiene su par de monedas, sus compras y ventas, su saldo y su resultado. Al terminarlo, queda guardado con todo su historial.</p>
+            <h1><BoltIcon aria-hidden="true" />Mis arbitrajes</h1>
+            <p>Cada par de monedas, con sus propias compras, ventas y resultado.</p>
           </div>
-          <button type="button" onClick={() => setShowCreate(value => !value)} className="jjx-button-primary"><PlusIcon className="h-4 w-4" /> Nuevo arbitraje</button>
+          <button type="button" onClick={() => { setError(""); setShowCreate(true); }} disabled={loadFailed} className={selectedSession ? "jjx-button-secondary" : "jjx-button-primary"}><PlusIcon className="h-4 w-4" /> Nuevo arbitraje</button>
       </header>
 
-      {error && <div role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/5 px-4 py-3 text-sm text-rose-200">{error}</div>}
+      {error && !showCreate && <div role="alert" className="jjx-notice jjx-notice-loss">{error}</div>}
 
-      {showCreate && (
-        <form onSubmit={createSession} className="jjx-panel grid grid-cols-1 gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3">
-          <label className="text-sm text-slate-300">Nombre (opcional)
-            <input value={draft.name} onChange={e => setDraft(v => ({ ...v, name: e.target.value }))} maxLength={80} placeholder="EUR / USDT · turno de mañana" className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-white focus:border-violet-400 focus:outline-none" />
-          </label>
-          <label className="text-sm text-slate-300">Tipo de arbitraje
-            <select value={draft.strategy} onChange={e => setDraft(v => ({ ...v, strategy: e.target.value }))} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-white focus:border-violet-400 focus:outline-none">
-              {ARBITRAGE_TYPES.map(type => <option key={type}>{type}</option>)}
-            </select>
-          </label>
-          <label className="text-sm text-slate-300">Iniciar arbitraje con
-            <select value={draft.initialCapitalType} onChange={e => setDraft(v => ({ ...v, initialCapitalType: e.target.value, initialCapital: "" }))} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-white focus:border-violet-400 focus:outline-none">
-              <option value="fiat">Moneda Fiat</option>
-              <option value="crypto">Criptomoneda</option>
-            </select>
-          </label>
-          {draft.initialCapitalType === "fiat" ? <>
-            <label className="text-sm text-slate-300">Moneda inicial (Fiat)
-              <select value={draft.fiat} onChange={e => setDraft(v => ({ ...v, fiat: e.target.value, initialCapital: "" }))} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-white focus:border-violet-400 focus:outline-none">
-                {FIAT_CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}
-              </select>
-            </label>
-            <label className="text-sm text-slate-300">Cripto a operar
-              <select value={draft.crypto} onChange={e => setDraft(v => ({ ...v, crypto: e.target.value, initialCapital: "" }))} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-white focus:border-violet-400 focus:outline-none">
-                {CRYPTO_CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}
-              </select>
-            </label>
-          </> : <>
-            <label className="text-sm text-slate-300">Moneda inicial (Cripto)
-              <select value={draft.crypto} onChange={e => setDraft(v => ({ ...v, crypto: e.target.value, initialCapital: "" }))} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-white focus:border-violet-400 focus:outline-none">
-                {CRYPTO_CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}
-              </select>
-            </label>
-            <label className="text-sm text-slate-300">Fiat para las operaciones
-              <select value={draft.fiat} onChange={e => setDraft(v => ({ ...v, fiat: e.target.value, initialCapital: "" }))} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-white focus:border-violet-400 focus:outline-none">
-                {FIAT_CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}
-              </select>
-            </label>
-          </>}
-          <label className="text-sm text-slate-300">Capital inicial (opcional) · {draft.initialCapitalType === "crypto" ? draft.crypto : draft.fiat}
-            <input
-              type="number"
-              min="0"
-              step="any"
-              value={draft.initialCapital}
-              onChange={e => setDraft(v => ({ ...v, initialCapital: e.target.value }))}
-              placeholder="Déjalo vacío si aún no lo sabes"
-              className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-white focus:border-violet-400 focus:outline-none"
-            />
-            <span className="mt-1 block text-xs leading-5 text-slate-500">No es obligatorio. Puedes registrar operaciones sin este dato y añadirlo más adelante para calcular el ROI.</span>
-          </label>
-          {duplicateActiveSession && <div role="alert" className="sm:col-span-2 lg:col-span-3 rounded-xl border border-amber-400/25 bg-amber-400/5 px-4 py-3 text-sm text-amber-100">
-            Ya existe un arbitraje activo para <strong>{draft.fiat} / {draft.crypto}</strong> ({duplicateActiveSession.name}). No puedes crear otro con el mismo par mientras esté en curso. <button type="button" onClick={openExistingSession} className="font-semibold underline underline-offset-2">Abrir el arbitraje existente</button> o termínalo antes de iniciar una nueva sesión.
-          </div>}
-          <div className="flex items-end gap-2">
-            <button disabled={saving || Boolean(duplicateActiveSession)} type="submit" className="jjx-button-primary flex-1">{saving ? "Guardando…" : duplicateActiveSession ? "Ya existe una sesión activa" : "Crear arbitraje"}</button>
-            <button type="button" onClick={() => setShowCreate(false)} className="jjx-button-secondary">Cancelar</button>
-          </div>
-          <p className="sm:col-span-2 lg:col-span-3 text-xs leading-5 text-slate-500">El tipo de inicio determina si la primera operación será una compra o una venta. El capital inicial es opcional: si no lo conoces, déjalo vacío; podrás registrar compras y ventas normalmente y completarlo más adelante. Los flujos reflejan solo los movimientos anotados, no el saldo real de tu exchange.</p>
-        </form>
-      )}
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[0.82fr_1.55fr]">
-        <section className="jjx-panel p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-white">Tus arbitrajes</h2>
-            <span className="rounded-full border border-white/10 px-2.5 py-1 text-xs text-slate-400">{sessions.length}</span>
-          </div>
-          <p className="mb-4 mt-1 text-xs text-slate-500">Selecciona uno para consultar sus propios números.</p>
-          {sessions.length === 0 ? (
-            <div className="py-7 text-sm text-slate-400">Todavía no tienes arbitrajes. Crea uno, por ejemplo EUR / USDT, para empezar.</div>
-          ) : (
-            <div className="space-y-2">
-              {sessions.map(item => (
-                <button key={item.id} type="button" onClick={() => { setSelected(item.id); setShowCapitalEditor(false); setCapitalDraft(""); }} className={"w-full rounded-xl border p-4 text-left transition " + (selected === item.id ? "border-violet-400/40 bg-violet-400/10" : "border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.05]")}>
-                  <span className="flex items-center justify-between gap-2">
-                    <strong className="truncate text-sm text-white">{item.name}</strong>
-                    <span className={"text-xs " + (item.status === "active" ? "text-emerald-300" : "text-slate-400")}>{item.status === "active" ? "En curso" : "Terminado"}</span>
-                  </span>
-                  <span className="mt-2 block text-xs text-slate-400">{item.fiat || "EUR"} / {item.crypto || "USDT"} · {item.strategy || "Comercio P2P"}</span>
-                  <span className="mt-1 block text-xs text-slate-500">{operations.filter(op => op.sessionId === item.id).length} movimientos registrados</span>
-                </button>
-              ))}
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent className="jjx-edit-dialog sm:max-w-[560px] bg-panel border border-rule text-white">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-white">Nuevo arbitraje</DialogTitle>
+            <DialogDescription className="text-gray-400">Elige el par y con qué moneda empiezas. Lo demás es opcional.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={createSession} className="arbitrage-create">
+            {error && <div role="alert" className="jjx-notice jjx-notice-loss is-wide">{error}</div>}
+            <div className="operation-field is-wide">
+              <span id="arbitrage-start-label" className="operation-label">Empiezas con</span>
+              <div className="operation-side is-neutral" role="group" aria-labelledby="arbitrage-start-label">
+                <TabIndicator />
+                {[["fiat", "Moneda fiat"], ["crypto", "Criptomoneda"]].map(([type, label]) => (
+                  <button key={type} type="button" aria-pressed={draft.initialCapitalType === type} onClick={() => setDraft(v => ({ ...v, initialCapitalType: type, initialCapital: "" }))}>{label}</button>
+                ))}
+              </div>
+              <p className="operation-hint">{draft.initialCapitalType === "crypto" ? "La primera operación será una venta." : "La primera operación será una compra."}</p>
             </div>
-          )}
-        </section>
-
-        <section className="space-y-5">
-          {!selectedSession ? (
-            <div className="jjx-panel p-8 text-center">
-              <BoltIcon className="mx-auto h-9 w-9 text-violet-300" />
-              <h2 className="mt-3 text-lg font-semibold text-white">Crea tu primer arbitraje</h2>
-              <p className="mt-2 text-sm text-slate-400">Por ejemplo, EUR / USDT hoy y USDC / VES mañana. Cada uno conservará sus propias operaciones.</p>
-              <button type="button" onClick={() => setShowCreate(true)} className="jjx-button-primary mt-5"><PlusIcon className="h-4 w-4" /> Crear arbitraje</button>
+            <label className="operation-field"><span className="operation-label">Moneda fiat</span>
+              <select value={draft.fiat} onChange={e => setDraft(v => ({ ...v, fiat: e.target.value, initialCapital: "" }))} className="jjx-select">{FIAT_CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}</select>
+            </label>
+            <label className="operation-field"><span className="operation-label">Criptomoneda</span>
+              <select value={draft.crypto} onChange={e => setDraft(v => ({ ...v, crypto: e.target.value, initialCapital: "" }))} className="jjx-select">{CRYPTO_CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}</select>
+            </label>
+            <label className="operation-field"><span className="operation-label">Tipo de arbitraje</span>
+              <select value={draft.strategy} onChange={e => setDraft(v => ({ ...v, strategy: e.target.value }))} className="jjx-select">{ARBITRAGE_TYPES.map(type => <option key={type}>{type}</option>)}</select>
+            </label>
+            <label className="operation-field"><span className="operation-label">Capital inicial ({draft.initialCapitalType === "crypto" ? draft.crypto : draft.fiat}), opcional</span>
+              <input type="number" inputMode="decimal" min="0" step="any" value={draft.initialCapital} onChange={e => setDraft(v => ({ ...v, initialCapital: e.target.value }))} placeholder="Puedes añadirlo después" className="jjx-input" />
+            </label>
+            <label className="operation-field is-wide"><span className="operation-label">Nombre, opcional</span>
+              <input value={draft.name} onChange={e => setDraft(v => ({ ...v, name: e.target.value }))} maxLength={80} placeholder="EUR / USDT · turno de mañana" className="jjx-input" />
+            </label>
+            {duplicateActiveSession && (
+              <div role="alert" className="jjx-notice jjx-notice-caution is-wide">
+                <p>Ya tienes un arbitraje en curso con {draft.fiat} / {draft.crypto}: {duplicateActiveSession.name}. Termínalo antes de crear otro con el mismo par. <button type="button" onClick={openExistingSession} className="font-semibold underline underline-offset-2">Abrir el existente</button></p>
+              </div>
+            )}
+            <div className="arbitrage-create-actions is-wide">
+              <button type="button" onClick={() => setShowCreate(false)} className="jjx-button-secondary">Cancelar</button>
+              <button disabled={saving || Boolean(duplicateActiveSession)} type="submit" className="jjx-button-primary">{saving ? "Guardando…" : "Crear arbitraje"}</button>
             </div>
-          ) : (
-            <>
-              <div className="jjx-panel p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <span className="jjx-eyebrow">{selectedSession.status === "active" ? "ARBITRAJE EN CURSO" : "ARBITRAJE TERMINADO"}</span>
-                    <h2 className="mt-2 text-2xl font-semibold text-white">{selectedSession.name}</h2>
-                    <p className="mt-1 text-sm text-slate-400">{selectedSession.strategy || "Comercio P2P"} · {selectedSession.fiat || "EUR"} / {selectedSession.crypto || "USDT"}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedSession.status === "active" && <button type="button" onClick={() => onOpenOperations?.(selectedSession.id)} className="jjx-button-primary"><DocumentPlusIcon className="h-4 w-4" /> Registrar compra/venta</button>}
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => {
-                        setCapitalDraft(Number(selectedSession.initialCapital) > 0 ? String(selectedSession.initialCapital) : "");
-                        setShowCapitalEditor(value => !value);
-                      }}
-                      className="jjx-button-secondary"
-                    >
-                      {Number(selectedSession.initialCapital) > 0 ? "Editar capital inicial" : "Registrar capital inicial"}
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {!selectedSession && loadFailed ? (
+        <button type="button" onClick={loadData} className="jjx-button-secondary">Volver a intentar</button>
+      ) : !selectedSession ? (
+        <div className="jjx-empty">
+          <span className="jjx-tile"><BoltIcon aria-hidden="true" /></span>
+          <strong>Crea tu primer arbitraje</strong>
+          <p>Por ejemplo, EUR / USDT. Cada arbitraje guarda sus propias compras, ventas y resultado.</p>
+          <button type="button" onClick={() => setShowCreate(true)} className="jjx-button-primary mt-2"><PlusIcon className="h-4 w-4" /> Crear arbitraje</button>
+        </div>
+      ) : (
+      <div className="arbitrage-layout">
+        {sessions.length > 1 && (
+          <select className="jjx-select arbitrage-picker" aria-label="Elegir arbitraje" value={selected} onChange={e => openSession(e.target.value)}>
+            {sessions.map(item => <option key={item.id} value={item.id}>{item.name} · {pair(item)}{item.status === "active" ? "" : " · Terminado"}</option>)}
+          </select>
+        )}
+        <nav className="jjx-panel arbitrage-list" aria-label="Tus arbitrajes">
+          {[["En curso", activeSessions], ["Terminados", sessions.filter(item => item.status !== "active")]].filter(([, items]) => items.length > 0).map(([title, items]) => (
+            <section key={title}>
+              <h2>{title} <small>{items.length}</small></h2>
+              <ul>
+                {items.map(item => (
+                  <li key={item.id}>
+                    <button type="button" aria-current={selected === item.id ? "true" : undefined} onClick={() => openSession(item.id)}>
+                      <CoinPair fiat={item.fiat} crypto={item.crypto} />
+                      <strong>{item.name}</strong>
+                      <span>{pair(item)}</span>
+                      <b className={toneOf(resultById[item.id].profit)}>{money(resultById[item.id].profit, resultById[item.id].baseCurrency)}</b>
                     </button>
-                    <button type="button" onClick={exportSession} className="jjx-button-secondary"><ArrowDownTrayIcon className="h-4 w-4" /> Exportar Excel</button>
-                    {selectedSession.status === "active"
-                      ? <button type="button" disabled={saving} onClick={() => setSessionStatus("closed")} className="jjx-button-secondary"><CheckCircleIcon className="h-4 w-4" /> Terminar</button>
-                      : <button type="button" disabled={saving} onClick={() => setSessionStatus("active")} className="jjx-button-secondary"><PlayIcon className="h-4 w-4" /> Reabrir</button>}
-                    <button type="button" disabled={saving || stats.count > 0} onClick={removeSession} aria-label="Eliminar arbitraje vacío" title={stats.count > 0 ? "Un arbitraje con movimientos se conserva en el historial" : "Eliminar arbitraje vacío"} className="jjx-button-secondary disabled:cursor-not-allowed disabled:opacity-40"><TrashIcon className="h-4 w-4" /></button>
-                  </div>
-                </div>
-                {showCapitalEditor && (
-                  <form onSubmit={saveSessionCapital} className="mt-5 grid grid-cols-1 gap-3 rounded-xl border border-violet-400/20 bg-violet-400/5 p-4 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-                    <label className="text-sm text-slate-300">Capital inicial ({selectedSession.initialCapitalType === "crypto" ? selectedSession.crypto : selectedSession.fiat})
-                      <input
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={capitalDraft}
-                        onChange={e => setCapitalDraft(e.target.value)}
-                        placeholder="Importe inicial"
-                        className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-white focus:border-violet-400 focus:outline-none"
-                      />
-                      <span className="mt-1 block text-xs text-slate-500">Puedes corregirlo después; se usará como referencia para los saldos y el ROI de esta sesión.</span>
-                    </label>
-                    <button type="submit" disabled={saving} className="jjx-button-primary">{saving ? "Guardando…" : "Guardar capital"}</button>
-                    <button type="button" disabled={saving} onClick={() => setShowCapitalEditor(false)} className="jjx-button-secondary">Cancelar</button>
-                  </form>
-                )}
-                <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-5">
-                  <div className="jjx-inset"><p className="jjx-field-label">Capital inicial</p><p className="mt-2 text-lg font-semibold text-white">{Number(selectedSession.initialCapital) > 0 ? money(selectedSession.initialCapital, selectedSession.initialCapitalCurrency || (selectedSession.initialCapitalType === "crypto" ? selectedSession.crypto : selectedSession.fiat) || "EUR") : "No registrado"}</p><p className="mt-1 text-xs text-slate-500">{selectedSession.initialCapitalType === "crypto" ? "Inicio por criptomoneda" : "Inicio por fiat"}</p></div>
-                  <div className="jjx-inset"><p className="jjx-field-label">{selectedSession.initialCapitalType === "crypto" && !(Number(selectedSession.initialCapital) > 0) ? "Variación neta en cripto" : "Beneficio / pérdida en moneda base"}</p><p className={"mt-2 text-lg font-semibold " + (stats.profit >= 0 ? "text-emerald-300" : "text-rose-300")}>{money(stats.profit, stats.baseCurrency || selectedSession.initialCapitalCurrency || selectedSession.fiat || "EUR")}</p><p className="mt-1 text-xs text-slate-500">{selectedSession.initialCapitalType === "crypto" ? (Number(selectedSession.initialCapital) > 0 ? "Resultado neto en cripto" : "Compras menos ventas registradas") : "FIFO · ventas emparejadas"}</p></div>
-                  <div className="jjx-inset"><p className="jjx-field-label">Beneficio equivalente en cripto</p><p className={"mt-2 text-lg font-semibold " + (stats.profitCrypto >= 0 ? "text-emerald-300" : "text-rose-300")}>{money(stats.profitCrypto, selectedSession.crypto || "USDT")}</p><p className="mt-1 text-xs text-slate-500">{selectedSession.initialCapitalType === "crypto" ? "Beneficio en la moneda base" : "Equivalencia estimada"}</p></div>
-                  <div className="jjx-inset"><p className="jjx-field-label">{Number(selectedSession.initialCapital) > 0 ? "Saldo fiat estimado" : "Flujo neto fiat"}</p><p className={"mt-2 text-lg font-semibold " + (stats.fiatBalance >= 0 ? "text-white" : "text-rose-300")}>{money(stats.fiatBalance, selectedSession.fiat || "EUR")}</p></div>
-                  <div className="jjx-inset"><p className="jjx-field-label">{Number(selectedSession.initialCapital) > 0 ? "Cripto neta" : "Variación neta cripto"}</p><p className="mt-2 text-lg font-semibold text-white">{money(stats.cryptoBalance, selectedSession.crypto || "USDT")}</p></div>
-                </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                  <span>{stats.count} movimientos · Compras: {money(stats.buyFiat, selectedSession.fiat || "EUR")} · Ventas: {money(stats.sellFiat, selectedSession.fiat || "EUR")}</span>
-                  <span>{Number.isFinite(stats.percentage) ? `ROI sobre capital inicial: ${stats.percentage.toFixed(2)}%` : "ROI pendiente: registra el capital inicial cuando lo conozcas."}</span>
-                </div>
-              </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </nav>
 
-              <div className="jjx-panel p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-semibold text-white">Compras</h3><span className="text-xs text-slate-500">{buyOperations.length} registros</span></div>
-                {renderOperationTable(buyOperations, "compras")}
+        <div className="arbitrage-detail">
+          <section className="jjx-panel arbitrage-summary" aria-labelledby="arbitrage-title">
+            <header>
+              <CoinPair fiat={selectedSession.fiat} crypto={selectedSession.crypto} />
+              <div>
+                <h2 id="arbitrage-title">{selectedSession.name}</h2>
+                <p><span className={"jjx-stamp " + (isActive ? "jjx-stamp-gain" : "jjx-stamp-muted")}>{isActive && <LiveDot />}{isActive ? "En curso" : "Terminado"}</span> {pair(selectedSession)} · {selectedSession.strategy || "Comercio P2P"}</p>
               </div>
-              <div className="jjx-panel p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-semibold text-white">Ventas</h3><span className="text-xs text-slate-500">{sellOperations.length} registros</span></div>
-                {renderOperationTable(sellOperations, "ventas")}
+              <div className="arbitrage-actions">
+                {isActive && <button type="button" onClick={() => onOpenOperations?.(selectedSession.id)} className="jjx-button-primary"><DocumentPlusIcon className="h-4 w-4" /> Registrar compra/venta</button>}
+                <button type="button" onClick={exportSession} disabled={saving} className="jjx-button-secondary"><ArrowDownTrayIcon className="h-4 w-4" /> Exportar Excel</button>
+                {isActive
+                  ? <button type="button" disabled={saving} onClick={() => setSessionStatus("closed")} className="jjx-button-secondary"><CheckCircleIcon className="h-4 w-4" /> Terminar</button>
+                  : <button type="button" disabled={saving} onClick={() => setSessionStatus("active")} className="jjx-button-secondary"><PlayIcon className="h-4 w-4" /> Reabrir</button>}
+                {stats.count === 0 && <button type="button" disabled={saving} onClick={removeSession} aria-label="Eliminar arbitraje vacío" title="Eliminar arbitraje vacío" className="jjx-button-secondary"><TrashIcon className="h-4 w-4" /></button>}
               </div>
-              <p className="px-1 text-xs leading-5 text-slate-500">Puedes operar sin registrar capital inicial. El FIFO solo calcula beneficio sobre ventas cubiertas por compras anteriores registradas en este arbitraje; si vendes cripto que ya tenías fuera del registro, su coste de adquisición no se puede deducir automáticamente. Los flujos muestran los movimientos anotados y el ROI queda pendiente hasta que indiques el capital inicial.</p>
-            </>
-          )}
-        </section>
+            </header>
+
+            <div className="arbitrage-result">
+              <div>
+                <span>{startsWithCrypto && !hasCapital ? "Variación neta en cripto" : "Resultado"}</span>
+                <strong className={toneOf(stats.profit)}>{stats.profit > 0 ? "+" : ""}{money(stats.profit, stats.baseCurrency || capitalCurrency)}</strong>
+              </div>
+              <div>
+                <span>ROI</span>
+                <strong className={Number.isFinite(stats.percentage) ? toneOf(stats.percentage) : ""}>{Number.isFinite(stats.percentage) ? percent(stats.percentage) : "—"}</strong>
+              </div>
+            </div>
+
+            <dl className="arbitrage-stats">
+              <div>
+                <dt>Capital inicial
+                  <button type="button" disabled={saving} aria-expanded={showCapitalEditor} aria-label={hasCapital ? "Editar capital inicial" : "Registrar capital inicial"} title={hasCapital ? "Editar capital inicial" : "Registrar capital inicial"} onClick={() => { setCapitalDraft(hasCapital ? String(selectedSession.initialCapital) : ""); setShowCapitalEditor(value => !value); }}><PencilSquareIcon aria-hidden="true" /></button>
+                </dt>
+                <dd>{hasCapital ? money(selectedSession.initialCapital, capitalCurrency) : "Sin registrar"}</dd>
+              </div>
+              <div><dt>{hasCapital ? "Saldo fiat estimado" : "Flujo neto fiat"}</dt><dd className={stats.fiatBalance < 0 ? "text-loss" : ""}>{money(stats.fiatBalance, selectedSession.fiat || "EUR")}</dd></div>
+              <div><dt>{hasCapital ? "Cripto neta" : "Variación neta cripto"}</dt><dd>{money(stats.cryptoBalance, selectedSession.crypto || "USDT")}</dd></div>
+              <div><dt>Equivalente en cripto</dt><dd>{money(stats.profitCrypto, selectedSession.crypto || "USDT")}</dd></div>
+              <div><dt>Total comprado</dt><dd>{money(stats.buyFiat, selectedSession.fiat || "EUR")}</dd></div>
+              <div><dt>Total vendido</dt><dd>{money(stats.sellFiat, selectedSession.fiat || "EUR")}</dd></div>
+            </dl>
+
+            {showCapitalEditor && (
+              <form onSubmit={saveSessionCapital} className="arbitrage-capital">
+                <label className="operation-field"><span className="operation-label">Capital inicial ({startsWithCrypto ? selectedSession.crypto : selectedSession.fiat})</span>
+                  <input type="number" inputMode="decimal" min="0" step="any" value={capitalDraft} onChange={e => setCapitalDraft(e.target.value)} placeholder="Importe inicial" className="jjx-input" />
+                </label>
+                <button type="submit" disabled={saving} className="jjx-button-primary">{saving ? "Guardando…" : "Guardar capital"}</button>
+                <button type="button" disabled={saving} onClick={() => setShowCapitalEditor(false)} className="jjx-button-secondary">Cancelar</button>
+                <p className="operation-hint">Sirve de referencia para los saldos y el ROI. Puedes corregirlo después.</p>
+              </form>
+            )}
+          </section>
+
+          <section className="jjx-panel arbitrage-moves" aria-labelledby="arbitrage-moves-title">
+            <header>
+              <h2 id="arbitrage-moves-title">Movimientos</h2>
+              <div className="jjx-tabs" role="group" aria-label="Tipo de movimiento">
+                <TabIndicator />
+                {moveTabs.map(([id, label, items]) => (
+                  <button key={id} type="button" aria-pressed={moves === id} onClick={() => { setMoves(id); setVisibleMoves(MOVES_STEP); }}>{label} <small>{items.length}</small></button>
+                ))}
+              </div>
+            </header>
+            {shownMoves.length === 0 ? (
+              <p className="arbitrage-moves-empty">{moves === "all" ? "Todavía no hay movimientos en este arbitraje." : moves === "buy" ? "Todavía no hay compras en este arbitraje." : "Todavía no hay ventas en este arbitraje."}</p>
+            ) : (
+              <table className="arbitrage-table">
+                <thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Plataforma</th><th scope="col">Cantidad</th><th scope="col">Precio</th><th scope="col">Importe</th></tr></thead>
+                <tbody>
+                  {shownMoves.slice(0, visibleMoves).map(item => (
+                    <tr key={item.id}>
+                      <td className="is-date">{formatDate(item.timestamp)}</td>
+                      <td className="is-kind"><span className={"history-kind" + (item.operation_type === "Venta" ? " is-sale" : "")}>{item.operation_type || "—"}</span></td>
+                      <td className="is-exchange"><ExchangeName name={item.exchange} /></td>
+                      <td className="is-qty">{money(item.crypto_amount, item.crypto || selectedSession.crypto)}</td>
+                      <td className="is-rate">{item.exchange_rate ? preciseRate.format(item.exchange_rate) : "—"}</td>
+                      <td className="is-fiat">{money(item.fiat_amount, item.fiat || selectedSession.fiat)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {shownMoves.length > visibleMoves && (
+              <button type="button" className="arbitrage-more" onClick={() => setVisibleMoves(count => count + MOVES_STEP)}>Ver {Math.min(MOVES_STEP, shownMoves.length - visibleMoves)} más de {shownMoves.length}</button>
+            )}
+          </section>
+          <details className="jjx-more px-1"><summary>Cómo se calculan estas cifras</summary><p>{plural(stats.count, "movimiento registrado", "movimientos registrados")}. {startsWithCrypto ? "Al empezar con cripto, el resultado es la cripto que has ganado o perdido." : "El resultado solo cuenta ventas cubiertas por compras anteriores de este arbitraje (FIFO)."} Si vendes cripto que ya tenías fuera del registro, su coste no se puede deducir. Los saldos muestran lo anotado, no el saldo real de tu exchange, y el ROI necesita el capital inicial.</p></details>
+        </div>
       </div>
+      )}
     </div>
     </div>
   );

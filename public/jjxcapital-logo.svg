@@ -1,39 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" role="img" aria-labelledby="title">
   <title id="title">JJXCAPITAL</title>
-  <desc id="desc">Control y análisis de operaciones P2P en Binance y Bybit.</desc>
-  <defs>
-    <radialGradient id="jjx-bg" cx="600" cy="120" r="700" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#241D5C"/>
-      <stop offset=".55" stop-color="#0B1022"/>
-      <stop offset="1" stop-color="#060913"/>
-    </radialGradient>
-  </defs>
-  <rect width="1200" height="760" rx="24" fill="url(#jjx-bg)"/>
-  <svg x="480" y="150" width="240" height="240" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="jjx-tile" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#1A1F3D"/>
-      <stop offset="1" stop-color="#0A0E1D"/>
-    </linearGradient>
-    <linearGradient id="jjx-rim" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFFFFF" stop-opacity=".22"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".04"/>
-    </linearGradient>
-    <linearGradient id="jjx-rise" x1="15.5" y1="44" x2="47" y2="17" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#6D5BFF"/>
-      <stop offset="1" stop-color="#38BDF8"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#jjx-tile)"/>
-  <rect x=".75" y=".75" width="62.5" height="62.5" rx="15.25" stroke="url(#jjx-rim)" stroke-width="1.5"/>
-  <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M20 14 L41 38 C44.5 42 44 48.5 39 50 C36 50.9 33.4 49.6 32.4 47.2" stroke="#E9ECF8" stroke-width="7"/>
-    <path d="M15.5 44 L26 32.5 L32.5 37 L47 17" stroke="#0F1430" stroke-width="12.5"/>
-    <path d="M15.5 44 L26 32.5 L32.5 37 L47 17" stroke="url(#jjx-rise)" stroke-width="7"/>
-  </g>
-  <circle cx="47" cy="17" r="9" fill="#38BDF8" fill-opacity=".18"/>
-  <circle cx="47" cy="17" r="5" fill="#A5F3FC"/>
-  </svg>
-  <text x="600" y="520" text-anchor="middle" font-family="Schibsted Grotesk, Inter, Segoe UI, sans-serif" font-size="76" font-weight="800" letter-spacing="7"><tspan fill="#F0F3FC">JJX</tspan><tspan fill="#8E99B8">CAPITAL</tspan></text>
-  <text x="600" y="584" text-anchor="middle" fill="#8E99B8" font-family="Schibsted Grotesk, Inter, Segoe UI, sans-serif" font-size="24" font-weight="600" letter-spacing="6">BINANCE + BYBIT P2P · BAJO CONTROL</text>
+  <rect width="64" height="64" rx="14" fill="#131B33"/>
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#6B98FF" stroke-width="1.5" stroke-opacity=".6"/>
+  <path fill="#FFFFFF" d="M15.64 14.14L26.45 14.14L32.68 22.44L27.28 29.65ZM41.61 34.35L53.24 49.86L42.43 49.86L36.21 41.56Z"/>
+  <path fill="#6B98FF" d="M42.43 14.14H53.24L29.87 45.31A11.37 11.37 0 0 1 9.39 38.49H18.04A2.73 2.73 0 0 0 22.95 40.12Z"/>
+  <path fill="#0E152B" d="M91.26 46.1Q88.26 46.1 86.12 45.23Q83.99 44.36 82.61 42.48Q81.22 40.61 80.45 37.57L87.09 36.27Q87.51 38.46 88.33 39.54Q89.15 40.63 91 40.63Q92.82 40.63 93.61 39.64Q94.4 38.66 94.4 36.88L94.4 24.58L83.47 24.58L83.47 18.88L101.08 18.88L101.08 36.88Q101.08 39.79 100.19 41.61Q99.3 43.43 97.83 44.4Q96.37 45.38 94.65 45.74Q92.93 46.1 91.26 46.1ZM114.74 46.1Q111.74 46.1 109.6 45.23Q107.47 44.36 106.09 42.48Q104.71 40.61 103.93 37.57L110.57 36.27Q111 38.46 111.81 39.54Q112.63 40.63 114.48 40.63Q116.3 40.63 117.09 39.64Q117.88 38.66 117.88 36.88L117.88 24.58L106.95 24.58L106.95 18.88L124.56 18.88L124.56 36.88Q124.56 39.79 123.67 41.61Q122.78 43.43 121.31 44.4Q119.85 45.38 118.13 45.74Q116.41 46.1 114.74 46.1ZM127.43 45.6L137.07 31.7L127.43 18.88L135.87 18.88L141.47 27.03L146.46 18.88L154.76 18.88L145.68 31.94L155.94 45.6L147.45 45.6L141.32 36.66L135.77 45.6Z"/>
+  <path fill="#545E7C" d="M170.91 46.06Q167.07 46.06 164.19 44.29Q161.31 42.52 159.73 39.38Q158.14 36.25 158.14 32.13Q158.14 28.12 159.67 25.03Q161.2 21.94 164.05 20.18Q166.9 18.42 170.87 18.42Q175.01 18.42 178.05 20.54Q181.09 22.67 182.08 26.9L177.92 27.88Q177.18 24.74 175.31 23.24Q173.43 21.74 170.83 21.74Q168.16 21.74 166.28 23.08Q164.39 24.43 163.4 26.79Q162.41 29.14 162.41 32.22Q162.41 35.36 163.43 37.73Q164.45 40.11 166.31 41.43Q168.16 42.74 170.7 42.74Q173.45 42.74 175.43 41.1Q177.4 39.46 177.98 36.51L182.26 37.57Q181.17 41.7 178.12 43.88Q175.06 46.06 170.91 46.06ZM184.02 45.6L195.02 18.88L199.44 18.88L210.38 45.6L206.11 45.6L197.21 22.56L188.28 45.6ZM190.05 37.23L190.05 33.98L204.33 33.98L204.33 37.23ZM214.01 45.6L214.01 18.88L224.38 18.88Q229.08 18.88 231.42 20.82Q233.77 22.76 233.77 26.47Q233.77 30.11 231.39 32.07Q229 34.04 224.16 34.04L218 34.04L218 45.6ZM218 30.83L224.29 30.83Q226.94 30.83 228.34 29.68Q229.74 28.53 229.74 26.51Q229.74 24.69 228.47 23.39Q227.2 22.09 224.25 22.09L218 22.09ZM236.69 45.6L236.69 42.43L240.29 42.43L240.29 22.05L236.69 22.05L236.69 18.88L247.86 18.88L247.86 22.05L244.28 22.05L244.28 42.43L247.86 42.43L247.86 45.6ZM260.28 45.6L260.28 22.2L250.77 22.2L250.77 18.88L273.83 18.88L273.83 22.2L264.27 22.2L264.27 45.6ZM271.3 45.6L282.3 18.88L286.71 18.88L297.66 45.6L293.39 45.6L284.49 22.56L275.56 45.6ZM277.33 37.23L277.33 33.98L291.61 33.98L291.61 37.23ZM301.29 45.6L301.29 18.88L305.28 18.88L305.28 42.28L318.51 42.28L318.51 45.6Z"/>
 </svg>

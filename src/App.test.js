@@ -61,7 +61,7 @@ describe("authentication dialog lifecycle", () => {
     });
 
     expect(container.textContent).toContain("Binance + Bybit.");
-    expect(container.textContent).toContain("INTEGRACIONES BINANCE + BYBIT P2P");
+    expect(container.textContent).toContain("Integraciones Binance + Bybit P2P");
     expect(container.textContent).toContain("APIs de solo lectura");
     expect(container.textContent).toContain("Importación automática");
   });

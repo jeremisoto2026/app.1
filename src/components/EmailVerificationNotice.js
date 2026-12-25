@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
+import { EnvelopeIcon } from "./ui/icons";
 import { useAuth } from "../contexts/AuthContext";
 
 const EmailVerificationNotice = () => {

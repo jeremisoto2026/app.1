@@ -19,7 +19,7 @@ import {
 } from "./ui/select";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Badge } from "./ui/badge";
-import { CalculatorIcon, TrashIcon, ChartBarIcon } from "@heroicons/react/24/outline";
+import { CalculatorIcon, TrashIcon, ChartBarIcon } from "./ui/icons";
 
 
 const ArbitrageSimulator = () => {
