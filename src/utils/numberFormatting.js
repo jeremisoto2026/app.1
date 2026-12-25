@@ -1,6 +1,9 @@
 const DEFAULT_CRYPTO_FRACTION_DIGITS = 3;
 const MAX_CRYPTO_FRACTION_DIGITS = 8;
 
+// One unit of these is worth far more than a dollar, so three decimals would hide real money.
+const FRACTION_DIGITS_BY_CURRENCY = { BTC: 8, ETH: 6, BNB: 6, SOL: 5, LTC: 5 };
+
 const CRYPTO_CURRENCY_CODES = new Set([
   "USDT",
   "USDC",
@@ -27,19 +30,20 @@ export const formatFiatAmount = (value) => {
   }).format(Number.isFinite(number) ? number : 0);
 };
 
-export const formatCryptoAmount = (value) => {
+export const formatCryptoAmount = (value, currency) => {
   const number = toFiniteNumber(value);
   if (!Number.isFinite(number) || number === 0) return "0";
 
   const absolute = Math.abs(number);
-  let fractionDigits = DEFAULT_CRYPTO_FRACTION_DIGITS;
+  const usualDigits = FRACTION_DIGITS_BY_CURRENCY[String(currency || "").trim().toUpperCase()] || DEFAULT_CRYPTO_FRACTION_DIGITS;
+  let fractionDigits = usualDigits;
 
   // Keep ordinary amounts compact, but don't round a small, non-zero balance to zero.
-  if (absolute < 0.5 * (10 ** -DEFAULT_CRYPTO_FRACTION_DIGITS)) {
+  if (absolute < 0.5 * (10 ** -usualDigits)) {
     const extraDigits = Math.max(0, Math.floor(-Math.log10(absolute)));
     fractionDigits = Math.min(
       MAX_CRYPTO_FRACTION_DIGITS,
-      DEFAULT_CRYPTO_FRACTION_DIGITS + extraDigits
+      usualDigits + extraDigits
     );
   }
 
@@ -64,6 +68,6 @@ export const formatCryptoAmount = (value) => {
 export const formatCurrencyAmount = (value, currency) => {
   const code = String(currency || "").trim().toUpperCase();
   return CRYPTO_CURRENCY_CODES.has(code)
-    ? formatCryptoAmount(value)
+    ? formatCryptoAmount(value, code)
     : formatFiatAmount(value);
 };

@@ -103,6 +103,23 @@ describe("Binance P2P sync endpoint", () => {
     binance.assertReadOnlyPermissions.mockResolvedValue(true);
   });
 
+  test("looks back far enough to import orders that were still open at the last sync", async () => {
+    integrationState.connectedAt = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    await syncBinanceP2P({ method: "POST", headers: {}, body: {} }, {});
+    const { startTimestamp } = binance.fetchHistory.mock.calls[0][0];
+    expect(startTimestamp).toBe(integrationState.lastSyncAt.getTime() - 3 * 60 * 60 * 1000);
+  });
+
+  test("a resumed first import continues from the end of its own window, without a gap", async () => {
+    const windowEnd = Date.now() - 6 * 60 * 60 * 1000;
+    Object.assign(integrationState, {
+      connectedAt: new Date(windowEnd - 60 * 60 * 1000), lastSyncAt: null,
+      initialBackfillComplete: false, backfillEndTimestamp: windowEnd, nextBuyPage: 3, nextSellPage: null,
+    });
+    await syncBinanceP2P({ method: "POST", headers: {}, body: {} }, {});
+    expect(payments.commitWrites.mock.calls.at(-1)[0][0].data.lastSyncAt.getTime()).toBe(windowEnd);
+  });
+
   test("restores sync state, decrypts credentials, acquires a lock and completes an empty history sync", async () => {
     const response = {};
     await syncBinanceP2P({ method: "POST", headers: {}, body: {} }, response);

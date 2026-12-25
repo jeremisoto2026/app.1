@@ -4,7 +4,7 @@ import { db } from "../firebase";
 import { AnimatedFigure } from "./ui/motion";
 import { useAuth } from "../contexts/AuthContext";
 import ProfitChart from "./ProfitChart";
-import { countUndatedSales, groupRealizedSales } from "../utils/profitSeries";
+import { groupRealizedSales } from "../utils/profitSeries";
 import { calculateArbitrageSessionResult, calculateDashboardSummaryMetrics, getOperationDate } from "../utils/financialCalculations";
 import { isProSubscriptionActive } from "../utils/planLimits";
 import { formatCurrencyAmount } from "../utils/numberFormatting";
@@ -220,7 +220,6 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
   );
 
   const salesByCurrency = useMemo(() => groupRealizedSales(metrics.realizedProfitByOperation), [metrics.realizedProfitByOperation]);
-  const undatedSales = useMemo(() => countUndatedSales(metrics.realizedProfitByOperation), [metrics.realizedProfitByOperation]);
 
   const formatAmount = (amount, currency) => `${formatCurrencyAmount(amount, currency)} ${currency}`;
 
@@ -334,16 +333,16 @@ const Dashboard = ({ onOpenProfile, onOpenOperations, onOpenHistory, onOpenArbit
           <details className="jjx-more">
             <summary>Cómo se calculan estas cifras</summary>
             <ul>
-              <li><strong>Beneficio:</strong> cada moneda por separado. En fiat se calcula por FIFO; en cripto, según el resultado neto de su sesión.</li>
-              <li><strong>Cerradas:</strong> ventas cubiertas y ciclos cripto completados. Excluye ventas parciales y ciclos sin recompra.</li>
-              <li><strong>Tasa de éxito:</strong> {metrics.closedSales ? `${metrics.winningSales || 0} de ${metrics.closedSales} operaciones cerradas con resultado positivo. No representa una garantía futura.` : "se calculará al cerrar ventas cubiertas o completar ciclos cripto."}</li>
+              <li><strong>Beneficio:</strong> cada moneda por separado y por FIFO. Si empiezas con fiat se cierra al vender; si empiezas con cripto, al recomprar.</li>
+              <li><strong>Cerradas:</strong> ventas y recompras con todo su coste conocido. Lo vendido y aún sin recomprar no cuenta como ganancia ni pérdida.</li>
+              <li><strong>Tasa de éxito:</strong> {metrics.closedSales ? `${metrics.winningSales || 0} de ${metrics.closedSales} operaciones cerradas con resultado positivo. No representa una garantía futura.` : "se calculará al cerrar la primera venta o recompra."}</li>
             </ul>
           </details>
         </section>
 
         <div className="dashboard-main">
           <div className="dashboard-lead">
-          {Object.keys(salesByCurrency).length > 0 && <ProfitChart salesByCurrency={salesByCurrency} undated={undatedSales} />}
+          {Object.keys(salesByCurrency).length > 0 && <ProfitChart salesByCurrency={salesByCurrency} />}
           {metrics.totalOperations > 0 ? (
             <section className="jjx-panel dashboard-recent" aria-labelledby="dashboard-recent-heading">
               <header className="dashboard-block-head">

@@ -6,7 +6,7 @@ import { CoinPair, ExchangeName, LiveDot } from "./ui/marks";
 import { BoltIcon, ArrowDownTrayIcon, PlusIcon, CheckCircleIcon, PlayIcon, TrashIcon, DocumentPlusIcon, PencilSquareIcon } from "./ui/icons";
 import { TabIndicator } from "./ui/motion";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
-import { calculateArbitrageSessionResult, calculateDashboardMetrics, getAccountingCryptoAmount, getOperationDate } from "../utils/financialCalculations";
+import { calculateArbitrageSessionResult, calculateDashboardMetrics, calculateDashboardSummaryMetrics, getAccountingCryptoAmount, getOperationDate } from "../utils/financialCalculations";
 import { buildProfessionalExcelXml, downloadExcelXml } from "../utils/spreadsheet";
 import { formatCurrencyAmount } from "../utils/numberFormatting";
 import { loadBybitPreviewOperations } from "../utils/bybitP2POperations";
@@ -306,9 +306,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
       const capitalCurrency = selectedSession.initialCapitalCurrency || (isCryptoStart ? cryptoCurrency : fiatCurrency);
       const baseCurrency = stats.baseCurrency || capitalCurrency || fiatCurrency;
       const roiLabel = Number.isFinite(stats.percentage) ? stats.percentage.toFixed(2) + "%" : "Pendiente";
-      const profitLabel = isCryptoStart && !hasInitialCapital
-        ? "Variación neta en cripto"
-        : "Beneficio / pérdida en moneda base";
+      const profitLabel = "Beneficio / pérdida en moneda base";
       const fiatBalanceLabel = hasInitialCapital ? "Saldo fiat estimado" : "Flujo neto fiat";
       const cryptoBalanceLabel = isCryptoStart && hasInitialCapital ? "Cripto neta" : "Variación neta cripto";
 
@@ -320,7 +318,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
         ["Par de monedas", fiatCurrency + " / " + cryptoCurrency, "", ""],
         ["Inicio por", isCryptoStart ? "Criptomoneda" : "Fiat", "", ""],
         ["Capital inicial", hasInitialCapital ? initialCapital : "No registrado", hasInitialCapital ? capitalCurrency : "", ""],
-        [profitLabel, stats.profit, baseCurrency, isCryptoStart && !hasInitialCapital ? "Compras menos ventas registradas" : "FIFO · ventas emparejadas"],
+        [profitLabel, stats.profit, baseCurrency, isCryptoStart ? "FIFO · recompras emparejadas" : "FIFO · ventas emparejadas"],
         ["Beneficio equivalente en cripto", stats.profitCrypto, cryptoCurrency, "Equivalencia estimada"],
         [fiatBalanceLabel, stats.fiatBalance, fiatCurrency, "Flujo calculado con los movimientos registrados"],
         [cryptoBalanceLabel, stats.cryptoBalance, cryptoCurrency, "No representa el saldo real del exchange"],
@@ -334,7 +332,8 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
         (!selectedSession.crypto || String(item.crypto || "").toUpperCase() === String(selectedSession.crypto).toUpperCase()) &&
         (!selectedSession.fiat || String(item.fiat || "").toUpperCase() === String(selectedSession.fiat).toUpperCase())
       );
-      const fifoMetrics = calculateDashboardMetrics(accountingOperations);
+      const fifoMetrics = calculateDashboardSummaryMetrics(accountingOperations, [selectedSession]);
+      const closingType = isCryptoStart ? "Compra" : "Venta";
       const sortedOperations = [...accountingOperations].sort((a, b) => {
         const dateA = getOperationDate(a.timestamp)?.getTime() ?? Number.POSITIVE_INFINITY;
         const dateB = getOperationDate(b.timestamp)?.getTime() ?? Number.POSITIVE_INFINITY;
@@ -347,10 +346,10 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
         "Cobertura FIFO", "Fecha y hora"
       ];
       const operationRows = sortedOperations.map(item => {
-        const realization = item.operation_type === "Venta" ? fifoMetrics.realizedProfitByOperation?.[item.id] : null;
+        const realization = item.operation_type === closingType ? fifoMetrics.realizedProfitByOperation?.[item.id] : null;
         const knownProfit = realization && realization.matchedQuantity > 0;
-        const costCoverage = item.operation_type !== "Venta"
-          ? "No aplica (compra)"
+        const costCoverage = item.operation_type !== closingType
+          ? (isCryptoStart ? "No aplica (venta)" : "No aplica (compra)")
           : !realization
             ? "No calculable"
             : realization.fullyMatched
@@ -397,7 +396,9 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
           name: "Movimientos y FIFO",
           title: "JJXCAPITAL · Movimientos del arbitraje",
           subtitle: "Detalle cronológico de compras y ventas · " + operationRows.length + " registros",
-          note: "El beneficio realizado y el coste emparejado se calculan con FIFO usando las compras registradas en esta sesión. Las operaciones sin coste conocido se identifican expresamente.",
+          note: (isCryptoStart
+            ? "El beneficio se calcula al recomprar: la cantidad emparejada es el fiat gastado, y el coste, la cripto que vendiste para obtenerlo (FIFO)."
+            : "El beneficio realizado y el coste emparejado se calculan con FIFO usando las compras registradas en esta sesión.") + " Las operaciones sin coste conocido se identifican expresamente.",
           headers: operationHeaders,
           rows: operationRows,
           numericColumns: [2, 4, 6, 7, 9, 10, 11, 12],
@@ -552,7 +553,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
 
             <div className="arbitrage-result">
               <div>
-                <span>{startsWithCrypto && !hasCapital ? "Variación neta en cripto" : "Resultado"}</span>
+                <span>Resultado</span>
                 <strong className={toneOf(stats.profit)}>{stats.profit > 0 ? "+" : ""}{money(stats.profit, stats.baseCurrency || capitalCurrency)}</strong>
               </div>
               <div>
@@ -620,7 +621,7 @@ export default function ArbitrageSessions({ onOpenOperations, initialSelectedId 
               <button type="button" className="arbitrage-more" onClick={() => setVisibleMoves(count => count + MOVES_STEP)}>Ver {Math.min(MOVES_STEP, shownMoves.length - visibleMoves)} más de {shownMoves.length}</button>
             )}
           </section>
-          <details className="jjx-more px-1"><summary>Cómo se calculan estas cifras</summary><p>{plural(stats.count, "movimiento registrado", "movimientos registrados")}. {startsWithCrypto ? "Al empezar con cripto, el resultado es la cripto que has ganado o perdido." : "El resultado solo cuenta ventas cubiertas por compras anteriores de este arbitraje (FIFO)."} Si vendes cripto que ya tenías fuera del registro, su coste no se puede deducir. Los saldos muestran lo anotado, no el saldo real de tu exchange, y el ROI necesita el capital inicial.</p></details>
+          <details className="jjx-more px-1"><summary>Cómo se calculan estas cifras</summary><p>{plural(stats.count, "movimiento registrado", "movimientos registrados")}. {startsWithCrypto ? "Al empezar con cripto, el resultado es la cripto que ganas o pierdes al recomprar con lo que cobraste (FIFO). Lo vendido y aún sin recomprar no cuenta." : "El resultado solo cuenta ventas cubiertas por compras anteriores de este arbitraje (FIFO)."} Si vendes cripto que ya tenías fuera del registro, su coste no se puede deducir. Los saldos muestran lo anotado, no el saldo real de tu exchange, y el ROI necesita el capital inicial.</p></details>
         </div>
       </div>
       )}

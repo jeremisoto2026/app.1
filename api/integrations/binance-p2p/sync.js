@@ -14,6 +14,9 @@ const integrationPathFor = (uid) => "users/" + uid + "/privateIntegrations/binan
 const operationsPathFor = (uid) => "users/" + uid + "/operations";
 const sessionsPathFor = (uid) => "users/" + uid + "/sessions";
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Orders are listed by a date the exchange sets before they finish. Looking back a few
+// hours picks up the ones that were still open last time; known orders are skipped.
+const SYNC_OVERLAP_MS = 3 * 60 * 60 * 1000;
 const MAX_PAGES_PER_SIDE_PER_REQUEST = 2;
 const LOOKUP_CHUNK = 30;
 const LOCK_MS = 5 * 60 * 1000;
@@ -282,7 +285,7 @@ async function syncBinanceP2P(req, res) {
       startTimestamp = Math.max(
         connectionFloor,
         requestNow - 29 * DAY_MS,
-        previousSync ? previousSync.getTime() - 10 * 60 * 1000 : defaultStart
+        previousSync ? previousSync.getTime() - SYNC_OVERLAP_MS : defaultStart
       );
       endTimestamp = requestNow;
       buyPage = 1;
@@ -378,7 +381,7 @@ async function syncBinanceP2P(req, res) {
       updated.nextBuyPage = nextBuyPage;
       updated.nextSellPage = nextSellPage;
       if (bothDone) {
-        updated.lastSyncAt = new Date();
+        updated.lastSyncAt = new Date(endTimestamp);
         updated.backfillStartTimestamp = null;
         updated.backfillEndTimestamp = null;
         updated.nextBuyPage = null;

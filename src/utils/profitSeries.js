@@ -2,7 +2,7 @@ import { getOperationDate } from "./financialCalculations";
 
 const WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
-// Groups realized sales by currency, oldest first. Currencies are never mixed.
+// Groups closed results by currency, oldest first. Currencies are never mixed.
 export const groupRealizedSales = (realizedProfitByOperation = {}) => {
   const byCurrency = {};
   Object.values(realizedProfitByOperation || {}).forEach((sale) => {
@@ -12,15 +12,6 @@ export const groupRealizedSales = (realizedProfitByOperation = {}) => {
   });
   Object.values(byCurrency).forEach((sales) => sales.sort((a, b) => a.time - b.time));
   return byCurrency;
-};
-
-// Realized sales that cannot be placed in time, per currency.
-export const countUndatedSales = (realizedProfitByOperation = {}) => {
-  const counts = {};
-  Object.values(realizedProfitByOperation || {}).forEach((sale) => {
-    if (sale?.currency && sale.matchedQuantity > 0 && !getOperationDate(sale.timestamp)) counts[sale.currency] = (counts[sale.currency] || 0) + 1;
-  });
-  return counts;
 };
 
 // Running total of the sales inside the period. "month" uses the same 30-day
