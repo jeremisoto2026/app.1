@@ -1,12 +1,15 @@
-/* JJXCAPITAL · night blue and gold. Loaded last: surfaces, landing sections and entrances.
-   Gold is for the main action, the hero line and the brand. Blue is for data and selection.
+/* JJXCAPITAL · night blue. Loaded last: surfaces, landing sections and entrances.
+   Solid blue is only for the main action; data and selection use lines, tints and light blue.
    Loops (live.css) are only used where something keeps arriving; the rest plays once. */
 
 /* ───────── Buttons and fields ───────── */
 .jjx-btn-primary:not(:disabled),
 .jjx-button-primary:not(:disabled) { font-weight: 700; }
 .jjx-btn-primary:hover:not(:disabled),
-.jjx-button-primary:hover:not(:disabled) { background: color-mix(in srgb, rgb(var(--action)) 84%, white); }
+.jjx-button-primary:hover:not(:disabled) { background: color-mix(in srgb, rgb(var(--action)) 90%, black); }
+/* The page is blue too, so the main button gets its own light to stay the first thing seen. */
+.jjx-btn-primary.jjx-btn-primary:not(:disabled),
+.jjx-button-primary.jjx-button-primary:not(:disabled) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 22px -10px rgb(var(--accent) / 0.85) !important; }
 .jjx-link { color: rgb(var(--stamp)); }
 .jjx-input:focus, .jjx-select:focus-visible { border-color: rgb(var(--accent)); box-shadow: 0 0 0 3px rgb(var(--accent) / 0.24); }
 .jjx-spinner { border-top-color: rgb(var(--accent)); }
@@ -20,8 +23,8 @@
 .operation-form legend > svg,
 .landing-stat-icon,
 .landing-ticker svg { color: rgb(var(--stamp)); }
-/* The crown is the Pro mark, and Pro is gold. */
-.landing-plan.is-pro h3 svg, .dashboard-pro h2 > svg { color: rgb(var(--gold)); }
+/* The crown is the Pro mark. */
+.landing-plan.is-pro h3 svg, .dashboard-pro h2 > svg { color: rgb(var(--stamp)); }
 .landing-plan.is-pro h3 svg [opacity="0.2"], .dashboard-pro h2 > svg [opacity="0.2"] { fill: currentColor; }
 .jjx-panel, .jjx-receipt, .landing-card, .landing-plan, .landing-feature, .hero-window {
   background: rgb(var(--panel));

@@ -1,5 +1,5 @@
-/* JJXCAPITAL · Night blue and gold.
-   Navy surfaces, blue for data and selection, gold only for the main action and the brand.
+/* JJXCAPITAL · Night blue.
+   Navy surfaces, one blue for the main action, data, selection and the brand.
    Tokens are RGB triplets so Tailwind can apply alpha (rgb(var(--x) / a)). */
 
 @font-face {
@@ -61,13 +61,12 @@
     --stamp-soft: 190 209 255;
     --stamp-tint: 24 38 82;
     --on-stamp: 8 14 34;
-    --action: 255 205 60;
-    --on-action: 28 20 4;
+    --action: 58 104 240;
+    --on-action: 255 255 255;
     --accent: 92 141 255;
     --accent-deep: 58 104 240;
     --on-accent: 255 255 255;
-    --gold: 255 205 60;
-    --headline: 255 205 60;
+    --headline: 134 170 255;
 
     --gain: 38 205 145;
     --gain-strong: 16 185 129;
@@ -90,7 +89,7 @@
     --surface-highlight-a: 0.05;
   }
 
-  /* Daylight: cool white surfaces. Gold stays a fill here: it is not readable as text on white. */
+  /* Daylight: cool white surfaces. */
   html[data-jjx-theme="light"] {
     color-scheme: light;
     --canvas: 245 247 252;
@@ -110,12 +109,11 @@
     --stamp-soft: 28 60 165;
     --stamp-tint: 228 236 255;
     --on-stamp: 255 255 255;
-    --action: 255 200 48;
-    --on-action: 28 20 4;
+    --action: 46 92 230;
+    --on-action: 255 255 255;
     --accent: 46 92 230;
     --accent-deep: 46 92 230;
     --on-accent: 255 255 255;
-    --gold: 184 120 0;
     --headline: 36 78 208;
 
     --gain: 4 112 81;

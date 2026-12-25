@@ -2,21 +2,21 @@
 
 Visual system for the JJXCAPITAL web app. Source of truth for tokens is `src/index.css`; Tailwind reads them through `tailwind.config.js`.
 
-## Direction: "Night blue and gold" (trading workspace)
+## Direction: "Night blue" (trading workspace)
 
-A professional workspace for P2P traders: navy surfaces, blue for data and selection, and gold kept for the main action and the brand. It should sit naturally next to Binance and Bybit without copying either one. Gold stands out because it is scarce. The feeling to earn is **seguridad y control**.
+A professional workspace for P2P traders: navy surfaces, and one blue for the main action, data, selection and the brand. It should sit naturally next to Binance and Bybit without copying either one. The feeling to earn is **seguridad y control**.
 
 Principles:
 - **Figures first.** Amounts are the largest and brightest thing on a screen. Tables beat cards; numeric columns align right.
-- **Two accents with separate jobs.** Blue marks icons, the active section, links, focus and the chart line. Gold marks the primary button, the hero line (dark theme), the Pro plan and the logo. Green is gain or purchase, red is loss or sale, amber is caution; neither blue nor gold ever means profit or loss.
+- **One accent, two strengths.** Solid blue with white text is reserved for the primary button and the Pro badge. Everything else (icons, active section, links, focus, chart line, hero line, logo) uses light blue, a line or a tint. Green is gain or purchase, red is loss or sale, amber is caution; blue never means profit or loss.
 - **Exchange colors are tags only.** Binance yellow and Bybit orange appear only on their small marks (diamond, dot, BN/BY). JJXCAPITAL is not an official product of either.
-- **One primary button per screen.** Flat gold (`--action`) with dark text in both themes. Everything else is secondary.
+- **One primary button per screen.** Solid blue (`--action`) with white text in both themes, a lit top edge and a short blue glow so it stands out on navy. Everything else is secondary.
 - **Explain on demand.** Method notes live in `.jjx-more` ("Cómo se calculan estas cifras"), not in permanent paragraphs.
-- **Depth from surfaces.** Navy steps, a thin rule and a lit top edge. One soft blue light sits behind the page. No metallic gradients, no gold glows (they turn brown on dark), no floating objects, no cards inside cards.
+- **Depth from surfaces.** Navy steps, a thin rule and a lit top edge. One soft blue light sits behind the page. No metallic gradients, no floating objects, no cards inside cards.
 
 ## Logo
 
-An X whose rising leg is a J: the two letters of the name, and a line that goes up. Dark tile, white X, gold J and a thin gold edge. Flat, no gradient. The same version works on dark and light: tile `#131B33`, X `#FFFFFF`, J and edge `#FFCD3C`. The favicon and the iOS icon have no edge.
+An X whose rising leg is a J: the two letters of the name, and a line that goes up. Dark tile, white X, blue J and a thin blue edge. Flat, no gradient. The same version works on dark and light: tile `#131B33`, X `#FFFFFF`, J and edge `#6B98FF`. The favicon and the iOS icon have no edge.
 
 Inside the app use `src/components/BrandMark.js`.
 
@@ -37,12 +37,12 @@ Colors are RGB triplets so Tailwind opacity modifiers work: `rgb(var(--gain) / 0
 | Text | `--ink`, `--ink-2`, `--ink-3`, `--ink-4` |
 | Action | `--action`, `--on-action` |
 | Blue | `--accent`, `--accent-deep`, `--on-accent` (fills, lines, light), `--stamp*` (blue that is readable as text in each theme) |
-| Gold | `--action` (buttons, Pro edge), `--gold` (gold icons), `--headline` (hero line: gold on dark, blue on light, where gold is not readable) |
+| Hero line | `--headline` (light blue on dark, deep blue on light) |
 | Semantic | `--gain*`, `--loss*`, `--caution*` (base, `-strong`, `-soft`, `-tint`) |
 | Motion | `--ease-out`, `--ease-in-out`, `--ease-spring`, `--dur-fast`, `--dur`, `--dur-slow` |
 | Layout | `--sidebar-w` (220px), `--sidebar-w-collapsed` (72px), `--mobile-nav-space` |
 
-Caution is orange so it is never confused with gold. Dark is the default theme; light via `html[data-jjx-theme="light"]`. Both define every token. Body text keeps at least 4.5:1 contrast in both.
+Caution is orange so it is never confused with the exchange tags. Dark is the default theme; light via `html[data-jjx-theme="light"]`. Both define every token. Body text keeps at least 4.5:1 contrast in both.
 
 Tailwind remap: legacy palette classes resolve to tokens. Gray/slate/zinc → neutral scale; purple/violet/indigo/blue/sky/cyan/fuchsia → neutral `note` ramp; green/emerald/teal → gain; red/rose/pink → loss; amber/yellow/orange → caution. New code should use the named classes (`bg-panel`, `text-ink-3`, `border-rule`, `text-gain`…).
 
@@ -75,11 +75,11 @@ Radii are small: 4px for controls inside a group, 6px for buttons and inputs, 8p
 - **Simulador:** Capital, then Precios y comisiones; the result updates as you type and shows each step and the break-even selling price. No submit button.
 - **Perfil:** settings layout, sections beside the content (tabs on phones): Cuenta, Conexiones, Plan y pagos. Usage is one table, not three cards.
 
-One primary (gold) button per screen; the rest are secondary.
+One primary button per screen; the rest are secondary.
 
 ## Icons
 
-One family, Phosphor, exported from `src/components/ui/icons.js`: two-tone for things, bold for controls. Blue in tiles and headings, ink outline with a blue fill elsewhere; the Pro crown is gold; inside buttons, notices and status badges the fill follows the text color. `.jjx-tile` frames an icon that names a figure or a feature. `src/components/ui/marks.js` holds `CoinPair`, `ExchangeName`, `LiveDot`, `DrawnCheck`, `RateRing` and `Spark`. Each currency has its own line and scale; never draw two currencies on one scale.
+One family, Phosphor, exported from `src/components/ui/icons.js`: two-tone for things, bold for controls. Blue in tiles and headings, ink outline with a blue fill elsewhere; inside buttons, notices and status badges the fill follows the text color. `.jjx-tile` frames an icon that names a figure or a feature. `src/components/ui/marks.js` holds `CoinPair`, `ExchangeName`, `LiveDot`, `DrawnCheck`, `RateRing` and `Spark`. Each currency has its own line and scale; never draw two currencies on one scale.
 
 ## Motion
 

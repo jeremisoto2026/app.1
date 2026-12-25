@@ -1,4 +1,4 @@
-/* JJXCAPITAL · Gold
+/* JJXCAPITAL · Night blue
    Shell, shared primitives, motion, landing and the Resumen screen.
    Tokens live in index.css; Profile screens extend this in Profile.css. */
 
@@ -1144,9 +1144,9 @@
 .landing-brand-mark { display: block; width: 38px; height: 38px; border-radius: 6px; }
 .landing-brand svg { display: block; width: 38px; height: 38px; }
 .jjx-mark-tile { fill: #131b33; }
-.jjx-mark-ring { fill: none; stroke: #ffcd3c; stroke-width: 1.5; stroke-opacity: 0.55; }
+.jjx-mark-ring { fill: none; stroke: #6b98ff; stroke-width: 1.5; stroke-opacity: 0.55; }
 .jjx-mark-x { fill: #fff; }
-.jjx-mark-j { fill: #ffcd3c; }
+.jjx-mark-j { fill: #6b98ff; }
 .jjx-brand-dim { font-weight: 500; color: rgb(var(--ink-3)); }
 
 .landing-main { position: relative; z-index: 1; display: block; }
